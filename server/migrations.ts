@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Server | migrations.ts
 ===============================================================================
- Version:   1.4.0
+ Version:   1.5.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-07
- Updated:   2026-11-28
+ Updated:   2026-12-05
 
  Purpose:
      Numbered changes to the database, run once each at start-up, in
@@ -37,6 +37,9 @@
 
                                   A check-off remembers whose jar got its
                                   piece.
+
+ 1.5.0    2026-12-05   joshua    A table for school lunch days.
+                        claude
 ===============================================================================
 */
 
@@ -162,6 +165,16 @@ export const STEPS: Step[] = [
       db.exec(`
         CREATE TABLE chalk_notes (id TEXT PRIMARY KEY, text TEXT NOT NULL, strokes TEXT NOT NULL, color TEXT NOT NULL,
           by TEXT, at INTEGER NOT NULL);
+      `);
+    }
+  },
+  {
+    // school lunch: each menu's days (server/lunch/lunch.ts)
+    name: 'school lunch',
+    run(db) {
+      db.exec(`
+        CREATE TABLE lunch_days (menu TEXT NOT NULL, date TEXT NOT NULL, entrees TEXT NOT NULL, box TEXT NOT NULL,
+          PRIMARY KEY (menu, date));
       `);
     }
   }

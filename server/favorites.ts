@@ -130,7 +130,7 @@
                                   Notes column too.
 
  1.5.0    2026-12-05   joshua    A screen's language: any in LANGUAGES.
-                        claude
+                        claude    The school lunch menus a screen shows.
 ===============================================================================
 */
 
@@ -737,6 +737,12 @@ export function setup({
   screenSetting('arrows', v => v === 'always' || v === 'fade' || v === 'never', 'Pick always, fade or never');
   // how many quiet minutes a page swiped to stays before going back to the calendar (0: it stays)
   screenSetting('backafter', v => [0, 1, 2, 5, 10].includes(v as number), 'Pick 0, 1, 2, 5 or 10 minutes');
+  // the school lunch menus it shows (server/lunch/lunch.ts); null: the board's own choice
+  screenSetting(
+    'lunchshow',
+    v => Array.isArray(v) && v.length <= 8 && v.every(x => typeof x === 'string' && /^[a-z0-9]{1,16}$/.test(x)),
+    'Pick up to 8 menus'
+  );
 
   // ------------------------------ //
   // | The − / + / Fit buttons | //

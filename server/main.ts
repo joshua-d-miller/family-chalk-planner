@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Server | main.ts (the start)
 ===============================================================================
- Version:   1.4.0
+ Version:   1.5.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-06
- Updated:   2026-11-28
+ Updated:   2026-12-05
 
  Purpose:
      Family Chalk Planner: a chalkboard-style family wall calendar. This
@@ -88,6 +88,9 @@
 
                                   A screen's overnight screen off through Home
                                   Assistant or FreeKiosk.
+
+ 1.5.0    2026-12-05   joshua    School lunch (server/lunch/lunch.ts).
+                        claude
 ===============================================================================
 */
 
@@ -117,6 +120,7 @@ import * as month from './month.ts';
 import * as art from './art.ts';
 import * as theme from './theme.ts';
 import * as meals from './meals.ts';
+import * as lunch from './lunch/lunch.ts';
 import * as jars from './jars.ts';
 import * as chores from './chores.ts';
 import * as reminders from './reminders.ts';
@@ -416,6 +420,16 @@ const months = month.setup({ app, db, kv, broadcast, chalk: clipart.CHALK, pictu
 art.setup({ app, db, month: months, broadcast });
 theme.setup({ app, kv, broadcast });
 meals.setup({ app, db, broadcast });
+// school lunch: its pictures kept with the uploads, so they ride along with the backups
+lunch.setup({
+  app,
+  db,
+  kv,
+  broadcast,
+  today: clock.today,
+  dir: path.join(cfg.backupDir, 'media', 'lunch'),
+  ...cfg.lunch
+});
 const jarsOf = jars.setup({ app, db, broadcast });
 chores.setup({
   app,

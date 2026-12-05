@@ -31,6 +31,8 @@ import { readMenu } from '../server/lunch/ocr.ts';
 import { nutrisliceLink, nutrisliceWeek, daysFromNutrislice } from '../server/lunch/nutrislice.ts';
 import { remade, svgAsPng } from '../server/images.ts';
 import { PNG } from './sample-pictures.ts';
+import http from 'node:http';
+import { startServer, pairAdmin, client } from './helpers.ts';
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
 // ------------------ //
@@ -188,12 +190,12 @@ test('a heading with nothing under it is no day', () => {
 // ----------------------- //
 // A small menu drawn here (2 × 2 days), made a JPEG like a scan, and read  //
 // back: the real OCR, with no file from any school.                        //
-export async function menuPicture(): Promise<Buffer> {
+export async function menuPicture(month = 'December', dishes = ['Walking Taco', 'Cheese Quesadilla']): Promise<Buffer> {
   const days = [
-    ['Tuesday, December 1', 40, 60],
-    ['Wednesday, December 2', 840, 60],
-    ['Tuesday, December 8', 40, 860],
-    ['Wednesday, December 9', 840, 860]
+    [`Tuesday, ${month} 1`, 40, 60],
+    [`Wednesday, ${month} 2`, 840, 60],
+    [`Tuesday, ${month} 8`, 40, 860],
+    [`Wednesday, ${month} 9`, 840, 860]
   ] as const;
   const text = (t: string, x: number, y: number, size = 34) =>
     `<text x="${x}" y="${y}" font-family="DejaVu Sans, Arial, sans-serif" font-size="${size}" fill="#000">${t}</text>`;
@@ -204,8 +206,8 @@ export async function menuPicture(): Promise<Buffer> {
         [
           text(h, x, y, 40),
           text('Today&#8217;s Entree Choices', x, y + 90),
-          text('1. Walking Taco', x, y + 150),
-          text('2. Cheese Quesadilla', x, y + 210),
+          text('1. ' + dishes[0], x, y + 150),
+          text('2. ' + dishes[1], x, y + 210),
           text('Featured Veggie &amp; Fruit Sides', x, y + 290),
           text('Apple Slices', x, y + 350)
         ].join('')
@@ -277,4 +279,263 @@ test('a Nutrislice week read into its days', () => {
   ]);
   for (const odd of [null, 'a string', 42, { days: 'no' }, { days: [null, { date: '2026-12-07' }] }])
     assert.deepEqual(daysFromNutrislice(odd), []);
+});
+
+// ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
+// -------------------- //
+// | The board's routes | //
+// -------------------- //
+// A board with a stand-in Google Drive and Nutrislice (the same server):    //
+// each Drive file id answers its own way.                                   //
+const BOARD = 3973;
+const STANDIN = 5973;
+const base = `http://127.0.0.1:${BOARD}`;
+// this month and next (the board reads a menu's year as the one nearest today)
+const NAMES = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December'
+];
+const ymOf = (d: Date) => d.toISOString().slice(0, 7);
+const now = new Date();
+const THIS = ymOf(now);
+const NEXT = ymOf(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)));
+const nameOf = (ym: string) => NAMES[Number(ym.slice(5)) - 1];
+const DRIVE = (id: string) => `https://drive.google.com/file/d/${id}/view?usp=sharing`;
+const ID = {
+  dec: 'decembermenu_aaaaaaaaaaaa',
+  dec2: 'decembermenu_bbbbbbbbbbbb',
+  jan: 'januarymenu_aaaaaaaaaaaaa',
+  page: 'notsharedmenu_aaaaaaaaaaa',
+  big: 'bigfilemenu_aaaaaaaaaaaaa',
+  nopic: 'nopicturemenu_aaaaaaaaaaa',
+  text: 'notapdfmenu_aaaaaaaaaaaaa'
+};
+let board: Awaited<ReturnType<typeof startServer>>;
+let standin: http.Server;
+let cookie = '';
+const { api, post } = client(base, () => cookie);
+const json = async (p: string) => (await api(p)).json();
+
+test.before(async () => {
+  const files: Record<string, Buffer> = {
+    [ID.dec]: pdfAround(await menuPicture(nameOf(THIS))),
+    [ID.dec2]: pdfAround(await menuPicture(nameOf(THIS), ['Fish Sticks', 'Bean Burrito'])),
+    [ID.jan]: pdfAround(await menuPicture(nameOf(NEXT), ['Chicken Nuggets', 'Grilled Cheese'])),
+    [ID.page]: Buffer.from('<!DOCTYPE html><html><body>Sign in</body></html>'),
+    [ID.big]: Buffer.concat([Buffer.from('%PDF-1.4\n'), Buffer.alloc(26 * 1024 * 1024)]),
+    [ID.nopic]: Buffer.from('%PDF-1.4\n1 0 obj\n<< /Length 3 >>\nstream\nabc\nendstream\nendobj\n%%EOF\n'),
+    [ID.text]: Buffer.from('just some words')
+  };
+  standin = http.createServer((req, res) => {
+    const u = new URL(req.url || '/', 'http://x');
+    if (u.pathname === '/uc') {
+      const f = files[u.searchParams.get('id') || ''];
+      if (!f) return res.writeHead(404).end();
+      return res.writeHead(200, { 'Content-Type': 'application/octet-stream' }).end(f);
+    }
+    // a Nutrislice week: Pizza every weekday
+    const m = /^\/menu\/api\/weeks\/school\/lincoln\/menu-type\/lunch\/(\d{4})\/(\d{2})\/(\d{2})\/$/.exec(u.pathname);
+    if (!m) return res.writeHead(404).end();
+    const monday = Date.UTC(+m[1], +m[2] - 1, +m[3]);
+    const days = [0, 1, 2, 3, 4].map(i => ({
+      date: new Date(monday + i * 86400e3).toISOString().slice(0, 10),
+      menu_items: [{ is_section_title: false, food: { name: 'Pizza' } }]
+    }));
+    res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ days }));
+  });
+  await new Promise<void>(r => standin.listen(STANDIN, '127.0.0.1', r));
+  board = await startServer(BOARD, {
+    LUNCH_DRIVE_HOST: `http://127.0.0.1:${STANDIN}`,
+    LUNCH_NUTRISLICE_HOST: `http://127.0.0.1:${STANDIN}`
+  });
+  cookie = await pairAdmin(base, board.data);
+  await post('/api/chores/people', {
+    people: [
+      { id: 'p1', name: 'Ava', kid: true },
+      { id: 'p2', name: 'Ben', kid: true }
+    ]
+  });
+});
+test.after(async () => {
+  await board?.stop();
+  standin?.close();
+});
+
+// a menu's newest month, once it's been read
+async function readOf(id: string) {
+  for (let i = 0; i < 600; i++) {
+    const m = (await json('/api/lunch')).menus.find((x: { id: string }) => x.id === id);
+    const newest = m.months[0];
+    if (newest && newest.state !== 'reading') return newest;
+    await new Promise(r => setTimeout(r, 200));
+  }
+  throw new Error('never read');
+}
+const menu = (over: Record<string, unknown> = {}) => ({
+  name: 'Lincoln',
+  color: '#9CC9E6',
+  people: ['p1'],
+  kind: 'pdf',
+  ...over
+});
+
+test('menus are saved with their limits', async () => {
+  assert.deepEqual(await json('/api/lunch'), { menus: [], show: null }, 'nothing until a menu is added');
+  const bad = async (menus: unknown, error: RegExp) => {
+    const r = await post('/api/lunch', { menus });
+    assert.equal(r.status, 400, JSON.stringify(menus));
+    assert.match((await r.json()).error, error);
+  };
+  await bad(
+    Array.from({ length: 9 }, () => menu()),
+    /8/
+  );
+  await bad([menu({ name: '' })], /name/);
+  await bad([menu({ name: 'x'.repeat(41) })], /name/);
+  await bad([menu({ color: '#123456' })], /color/);
+  await bad([menu({ people: ['nobody'] })], /people/);
+  await bad([menu({ kind: 'fax' })], /link/);
+  await bad([menu({ kind: 'nutrislice', link: 'https://evil.example/menu/a/lunch' })], /Google Drive or Nutrislice/);
+  const r = await post('/api/lunch', { menus: [menu(), menu({ name: 'Ridge', people: ['p2'] })], show: null });
+  assert.equal(r.status, 200);
+  const { menus } = await r.json();
+  assert.deepEqual(
+    menus.map((m: { name: string; people: string[]; months: unknown[] }) => [m.name, m.people, m.months]),
+    [
+      ['Lincoln', ['p1'], []],
+      ['Ridge', ['p2'], []]
+    ]
+  );
+  assert.ok(menus.every((m: { id: string }) => /^[a-z0-9]{1,16}$/.test(m.id)));
+  await post('/api/lunch', { menus: [] });
+});
+
+test(
+  'a Drive PDF menu is read into its month; another paste replaces only that month',
+  { timeout: 300_000 },
+  async () => {
+    const { menus } = await (await post('/api/lunch', { menus: [menu()] })).json();
+    const id = menus[0].id;
+    const paste = (file: string) => post('/api/lunch/pdf', { id, link: DRIVE(file) });
+
+    assert.equal((await paste(ID.dec)).status, 202);
+    const dec = await readOf(id);
+    assert.equal(dec.state, 'ok', dec.problem);
+    assert.equal(dec.ym, THIS);
+    const pic = await api(dec.picture);
+    assert.equal(pic.status, 200);
+    assert.equal(pic.headers.get('content-type'), 'image/jpeg');
+    const days = async (ym: string) =>
+      (await json('/api/lunch/days?ym=' + ym)).days.map((d: { date: string; entrees: string[] }) => [
+        d.date,
+        d.entrees
+      ]);
+    assert.deepEqual(
+      await days(THIS),
+      ['01', '02', '08', '09'].map(d => [`${THIS}-${d}`, ['Walking Taco', 'Cheese Quesadilla']])
+    );
+
+    // next month pasted early: this month's stay
+    await paste(ID.jan);
+    assert.equal((await readOf(id)).ym, NEXT);
+    assert.equal((await days(THIS)).length, 4);
+    assert.deepEqual((await days(NEXT))[0], [`${NEXT}-01`, ['Chicken Nuggets', 'Grilled Cheese']]);
+
+    // this month pasted again: its days are the new ones, next month's stay
+    await paste(ID.dec2);
+    assert.equal((await readOf(id)).ym, THIS);
+    assert.deepEqual((await days(THIS))[0], [`${THIS}-01`, ['Fish Sticks', 'Bean Burrito']]);
+    assert.equal((await days(THIS)).length, 4);
+    assert.equal((await days(NEXT)).length, 4);
+    const months = (await json('/api/lunch')).menus[0].months.map((m: { ym: string }) => m.ym);
+    assert.deepEqual(months, [THIS, NEXT], 'one entry a month');
+
+    // a removed menu takes its days and pictures with it
+    await post('/api/lunch', { menus: [] });
+    assert.deepEqual(await days(THIS), []);
+    assert.equal((await api(dec.picture)).status, 404);
+  }
+);
+
+test('a link that isn’t a readable PDF menu says why', { timeout: 60_000 }, async () => {
+  const { menus } = await (await post('/api/lunch', { menus: [menu()] })).json();
+  const id = menus[0].id;
+  for (const [file, problem] of [
+    [ID.page, 'That link isn’t shared with “Anyone with the link”'],
+    [ID.text, 'That file isn’t a PDF'],
+    [ID.big, 'That PDF is bigger than 25 MB'],
+    [ID.nopic, 'That PDF has no picture of a menu in it']
+  ]) {
+    assert.equal((await post('/api/lunch/pdf', { id, link: DRIVE(file) })).status, 202);
+    const m = await readOf(id);
+    assert.deepEqual([m.state, m.problem], ['problem', problem], file);
+  }
+  assert.deepEqual((await json('/api/lunch/days?ym=' + THIS)).days, [], 'nothing shown');
+  for (const link of [
+    'https://evil.example/file/d/decembermenu_aaaaaaaaaaaa/view',
+    'https://drive.google.com/file/d/short/view',
+    `http://127.0.0.1:${STANDIN}/uc?id=${ID.dec}`
+  ]) {
+    const r = await post('/api/lunch/pdf', { id, link });
+    assert.equal(r.status, 400, link);
+    assert.equal((await r.json()).error, 'That isn’t a Google Drive or Nutrislice menu link');
+  }
+  for (const link of [
+    `https://drive.google.com/open?id=${ID.page}`,
+    `https://drive.google.com/uc?id=${ID.page}&export=download`
+  ])
+    assert.equal((await post('/api/lunch/pdf', { id, link })).status, 202, link);
+  await readOf(id);
+  assert.equal((await post('/api/lunch/pdf', { id: 'nope', link: DRIVE(ID.dec) })).status, 404);
+  await post('/api/lunch', { menus: [] });
+});
+
+test('a Nutrislice menu’s weeks are read', { timeout: 30_000 }, async () => {
+  const link = 'https://springfield.nutrislice.com/menu/lincoln/lunch';
+  const { menus } = await (await post('/api/lunch', { menus: [menu({ kind: 'nutrislice', link })] })).json();
+  assert.equal(menus[0].link, link);
+  // this month's first Monday
+  let first = new Date(THIS + '-01T12:00:00Z');
+  while (first.getUTCDay() !== 1) first = new Date(+first + 86400e3);
+  const date = first.toISOString().slice(0, 10);
+  let days: { menu: string; date: string; entrees: string[] }[] = [];
+  for (let i = 0; i < 100 && !days.some(d => d.date === date); i++) {
+    days = (await json('/api/lunch/days?ym=' + THIS)).days;
+    await new Promise(r => setTimeout(r, 100));
+  }
+  const monday = days.find(d => d.date === date);
+  assert.deepEqual(monday && [monday.menu, monday.entrees], [menus[0].id, ['Pizza']]);
+  await post('/api/lunch', { menus: [] });
+});
+
+test('each screen picks its menus; a wall reads but changes nothing', async () => {
+  const { menus } = await (await post('/api/lunch', { menus: [menu()], show: [] })).json();
+  assert.deepEqual((await json('/api/lunch')).show, [], 'the board’s own choice');
+  assert.equal((await post('/api/lunchshow', { value: [menus[0].id] })).status, 200);
+  assert.deepEqual((await json('/api/lunchshow')).mine, [menus[0].id]);
+  assert.equal((await post('/api/lunchshow', { value: 'all' })).status, 400);
+
+  // a wall
+  const start = await fetch(base + '/api/pair/start', { method: 'POST', headers: { 'X-Chalk': '1' } });
+  const pairCookie = (start.headers.get('set-cookie') || '').split(';')[0];
+  const { code } = await start.json();
+  assert.equal((await post('/api/devices/approve', { code, name: 'Wall', role: 'view' })).status, 200);
+  const st = await fetch(base + '/api/pair/status', { headers: { cookie: pairCookie } });
+  const wall = client(base, st.headers.getSetCookie()[0].split(';')[0]);
+  assert.equal((await wall.api('/api/lunch')).status, 200);
+  assert.equal((await wall.api('/api/lunch/days?ym=' + THIS)).status, 200);
+  assert.equal((await wall.post('/api/lunch', { menus: [] })).status, 403);
+  assert.equal((await wall.post('/api/lunch/pdf', { id: menus[0].id, link: DRIVE(ID.dec) })).status, 403);
+  assert.equal((await wall.post('/api/lunchshow', { value: [] })).status, 403);
+  await post('/api/lunch', { menus: [], show: null });
 });

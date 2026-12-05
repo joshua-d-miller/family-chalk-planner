@@ -37,7 +37,8 @@
                         claude
 
  1.5.0    2026-12-05   joshua    The board's language: any in LANGUAGES.
-                        claude
+                        claude    Stand-ins for Google Drive and Nutrislice
+                                  (school lunch), in the tests only.
 ===============================================================================
 */
 
@@ -152,7 +153,12 @@ export function readConfig(env: NodeJS.ProcessEnv, appDir: string, dataDir: stri
     },
     trustProxy: env.TRUST_PROXY || 'loopback, uniquelocal', // the reverse proxy, for the client address
     allowPrivateLinks: env.ALLOW_PRIVATE_LINKS === '1', // tests only
-    testRoutes: env.NODE_ENV === 'test'
+    testRoutes: env.NODE_ENV === 'test',
+    // stand-ins for Google Drive and Nutrislice, in the tests only
+    lunch:
+      env.NODE_ENV === 'test'
+        ? { driveHost: env.LUNCH_DRIVE_HOST || undefined, nutrisliceHost: env.LUNCH_NUTRISLICE_HOST || undefined }
+        : {}
   };
   const c = cfg.calendar;
   if (c.provider === 'google' && !cfg.google.id)
