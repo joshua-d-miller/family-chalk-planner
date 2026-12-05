@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Server | backup.ts
 ===============================================================================
- Version:   1.2.8
+ Version:   1.5.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-06
- Updated:   2026-11-24
+ Updated:   2026-12-05
 
  Purpose:
      Nightly snapshot of the database (a consistent copy, taken while the
@@ -17,6 +17,13 @@
      changes, so a backup always has the key that matches it. A different
      key that's already there is never thrown away: an older database may
      need it.
+
+     From the admin console (⚙️ Board → 💾 Backup): a download, one .tar
+     with the database, the key and the pictures (media/); and a restore,
+     of an uploaded backup or a copy in the backup folder. A restore is
+     checked first, the board as it was is kept as a copy (so it can be
+     undone), and the database and key are swapped in as the board starts
+     again (applyRestore, before the database opens).
 
  Used by:
      server/main.ts
@@ -31,13 +38,24 @@
  1.2.8    2026-11-24   joshua    The encryption key's backup copy is read
                         claude    and written in one step each
                                   (server/files.ts).
+
+ 1.5.0    2026-12-05   joshua    Download and restore in the admin console:
+                        claude    one .tar with the database, the key and the
+                                  pictures; a restore is checked, kept undoable
+                                  and swapped in as the board starts again.
 ===============================================================================
 */
 
 import fs from 'node:fs';
 import path from 'node:path';
-import type { DatabaseSync } from 'node:sqlite';
-import { readIfThere, writeWhole } from './files.ts';
+import crypto from 'node:crypto';
+import { Transform } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
+import { DatabaseSync } from 'node:sqlite';
+import type { Express, Request } from 'express';
+import { inside, readIfThere, writeWhole } from './files.ts';
+import { readTar, writeTar } from './tar.ts';
+import { SCHEMA_VERSION } from './migrations.ts';
 
 const KEEP_SNAPSHOTS = 14;
 
@@ -46,17 +64,23 @@ const KEEP_SNAPSHOTS = 14;
 // | Nightly snapshot and the key | //
 // -------------------------------- //
 export function setup({
+  app,
   db,
   dataDir,
   backupDir,
+  mediaDir,
   secretFromEnv,
-  today
+  today,
+  audit
 }: {
+  app: Express;
   db: DatabaseSync;
   dataDir: string;
   backupDir: string;
+  mediaDir: string;
   secretFromEnv: boolean; // SECRET_KEY is set: there's no key file to copy
   today: () => string;
+  audit: (req: Request, event: string, o?: { target?: string; detail?: string }) => void;
 }) {
   const keyFile = path.join(dataDir, 'secret.key');
   const keyBackup = path.join(backupDir, 'secret.key');
@@ -130,7 +154,247 @@ export function setup({
   backupKey();
   snapshot();
   setInterval(snapshot, 10 * 60 * 1000); // makes one per day, shortly after midnight
+  routes({ app, db, dataDir, backupDir, mediaDir, keyFile: secretFromEnv ? null : keyFile, today, audit });
   return { keyInfo };
+}
+
+// ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
+// ----------------------------------------------- //
+// | Download and restore, in the admin console | //
+// ----------------------------------------------- //
+// A backup is one tar: chalkboard.db, secret.key (not with SECRET_KEY) and  //
+// media/ (uploads, lunch menu pictures). A restore is checked, the board as //
+// it is now is kept as a copy (so it can be undone), the pictures are added //
+// to media/, and the database and key are set aside in data/restore/ for    //
+// applyRestore() to swap in when the board starts again.                    //
+const COPY = /^chalkboard-(?:before-restore-)?(\d{4}-\d{2}-\d{2})(?:-\d{6})?\.db$/;
+const NAME = /^(?!\.\.?$)[\w.-]{1,100}$/;
+const MAX_UPLOAD = 2 * 1024 ** 3;
+const NOT_BACKUP = 'That isn’t a board backup';
+const NEWER = 'That backup is from a newer version of the board: update this one first';
+const fail = (msg: string) => Object.assign(new Error(msg), { status: 400 });
+
+// where a tar entry goes in media/, or null when it isn't one of the board's
+function mediaPath(mediaDir: string, name: string) {
+  const parts = name.split('/');
+  if (parts[0] !== 'media') return null;
+  if (parts.length === 2 && NAME.test(parts[1])) return inside(mediaDir, parts[1]);
+  if (parts.length === 3 && parts[1] === 'lunch' && NAME.test(parts[2])) return inside(mediaDir, 'lunch/' + parts[2]);
+  return null;
+}
+
+// a board's database that this board can use, or a 400 saying why not
+function checkDb(file: string) {
+  let v: number;
+  try {
+    const d = new DatabaseSync(file, { readOnly: true });
+    try {
+      const ok = (d.prepare('PRAGMA quick_check').get() as { quick_check: string }).quick_check;
+      const tables = (d.prepare(`SELECT name FROM sqlite_master WHERE type = 'table'`).all() as { name: string }[]).map(
+        t => t.name
+      );
+      if (ok !== 'ok' || !tables.includes('kv') || !tables.includes('people')) throw fail(NOT_BACKUP);
+      v = (d.prepare('PRAGMA user_version').get() as { user_version: number }).user_version;
+    } finally {
+      d.close();
+    }
+  } catch {
+    throw fail(NOT_BACKUP);
+  }
+  if (v > SCHEMA_VERSION) throw fail(NEWER);
+}
+
+function routes({
+  app,
+  db,
+  dataDir,
+  backupDir,
+  mediaDir,
+  keyFile,
+  today,
+  audit
+}: {
+  app: Express;
+  db: DatabaseSync;
+  dataDir: string;
+  backupDir: string;
+  mediaDir: string;
+  keyFile: string | null;
+  today: () => string;
+  audit: (req: Request, event: string, o?: { target?: string; detail?: string }) => void;
+}) {
+  const copyFile = (name: unknown) => (typeof name === 'string' && COPY.test(name) ? inside(backupDir, name) : null);
+  const vacuumInto = (file: string) => db.exec(`VACUUM INTO '${file.replace(/'/g, "''")}'`);
+  const temp = (ext: string) => path.join(dataDir, `.backup-${crypto.randomBytes(6).toString('hex')}${ext}`);
+  const mediaFiles = (sub: string) => {
+    const dir = path.join(mediaDir, sub);
+    let names: string[] = [];
+    try {
+      names = fs.readdirSync(dir).filter(n => NAME.test(n) && fs.statSync(path.join(dir, n)).isFile());
+    } catch {
+      /* no pictures yet */
+    }
+    return names.map(n => ({ name: `media/${sub ? sub + '/' : ''}${n}`, file: path.join(dir, n) }));
+  };
+
+  // ---- the copies in the backup folder, newest first ----
+  app.get('/api/backup/copies', (_req, res) => {
+    let names: string[] = [];
+    try {
+      names = fs.readdirSync(backupDir).filter(n => COPY.test(n));
+    } catch {
+      /* no backup folder yet */
+    }
+    const copies = names
+      .map(name => {
+        const st = fs.statSync(path.join(backupDir, name));
+        return { name, date: new Date(st.mtimeMs).toISOString(), size: st.size };
+      })
+      .sort((a, b) => b.date.localeCompare(a.date));
+    res.set('Cache-Control', 'no-store').json({ copies });
+  });
+
+  // ---- the download: a copy made now, or one from the backup folder ----
+  app.get('/api/backup/download', async (req, res) => {
+    const want = String(req.query.copy || 'now');
+    let dbFile: string | null;
+    let made: string | null = null;
+    if (want === 'now') {
+      made = dbFile = temp('.db');
+      vacuumInto(made);
+    } else dbFile = copyFile(want);
+    if (!dbFile || !fs.existsSync(dbFile)) return res.status(404).json({ error: 'No such copy' });
+    const files = [{ name: 'chalkboard.db', file: dbFile }];
+    if (keyFile && fs.existsSync(keyFile)) files.push({ name: 'secret.key', file: keyFile });
+    files.push(...mediaFiles(''), ...mediaFiles('lunch'));
+    const date = want === 'now' ? today() : COPY.exec(want)![1];
+    audit(req, 'backup.download', { target: want });
+    res.set({
+      'Content-Type': 'application/x-tar',
+      'Content-Disposition': `attachment; filename="chalk-planner-${date}.tar"`,
+      'Cache-Control': 'no-store'
+    });
+    try {
+      await writeTar(res, files);
+    } catch (e) {
+      console.error('Chalk Planner: backup download stopped:', (e as Error).message);
+      res.destroy();
+    } finally {
+      if (made) fs.rmSync(made, { force: true });
+    }
+  });
+
+  // ---- restore: an uploaded backup, or a copy from the backup folder ----
+  let busy = false;
+  app.post('/api/backup/restore', async (req, res) => {
+    if (busy) return res.status(409).json({ error: 'A restore is already under way' });
+    busy = true;
+    const upload = temp('.tar');
+    const staged = temp('');
+    let restarting = false;
+    try {
+      fs.mkdirSync(staged, { recursive: true, mode: 0o700 });
+      let from: string;
+      let hasKey = false;
+      if (req.is('application/json')) {
+        const f = copyFile(req.body?.copy);
+        if (!f || !fs.existsSync(f)) throw fail('No such copy');
+        checkDb(f);
+        fs.copyFileSync(f, path.join(staged, 'chalkboard.db'));
+        from = req.body.copy;
+      } else {
+        // streamed to a file, never held in memory; at most 2 GB
+        let got = 0;
+        const limit = new Transform({
+          transform(chunk: Buffer, _e, cb) {
+            got += chunk.length;
+            cb(got > MAX_UPLOAD ? Object.assign(new Error('That file is over 2 GB'), { status: 413 }) : null, chunk);
+          }
+        });
+        await pipeline(req, limit, fs.createWriteStream(upload, { mode: 0o600 }));
+        // 1. the database and key, then the check
+        try {
+          readTar(upload, (name, _size, copyTo) => {
+            if (name === 'chalkboard.db') copyTo(path.join(staged, 'chalkboard.db'));
+            if (name === 'secret.key' && keyFile) {
+              copyTo(path.join(staged, 'secret.key'));
+              hasKey = true;
+            }
+          });
+        } catch {
+          throw fail(NOT_BACKUP);
+        }
+        if (!fs.existsSync(path.join(staged, 'chalkboard.db'))) throw fail(NOT_BACKUP);
+        checkDb(path.join(staged, 'chalkboard.db'));
+        from = 'an uploaded backup';
+      }
+      // 2. the board as it is now, kept so this can be undone
+      const stamp = new Date().toISOString().slice(11, 19).replace(/:/g, '');
+      fs.mkdirSync(backupDir, { recursive: true });
+      const before = path.join(backupDir, `chalkboard-before-restore-${today()}-${stamp}.db`);
+      vacuumInto(before);
+      fs.chmodSync(before, 0o600);
+      // 3. the backup's pictures added to media/ (one already there is kept)
+      if (!req.is('application/json'))
+        readTar(upload, (name, _size, copyTo) => {
+          const dest = mediaPath(mediaDir, name);
+          if (!dest || fs.existsSync(dest)) return;
+          fs.mkdirSync(path.dirname(dest), { recursive: true });
+          copyTo(dest + '.part');
+          fs.renameSync(dest + '.part', dest);
+        });
+      // 4. set aside, whole, for the next start; then the restart
+      const restore = path.join(dataDir, 'restore');
+      fs.rmSync(restore, { recursive: true, force: true });
+      fs.writeFileSync(path.join(staged, 'about.json'), JSON.stringify({ from, before: path.basename(before) }));
+      fs.renameSync(staged, restore);
+      audit(req, 'backup.restore', { target: from, detail: hasKey ? 'with its key' : undefined });
+      console.log(`Chalk Planner: restoring ${from}; the board as it was is in ${path.basename(before)}`);
+      res.json({ restarting: true });
+      restarting = true;
+      setTimeout(() => process.exit(3), 400); // the service manager starts it again (deploy/docker-entrypoint.sh, systemd)
+    } catch (e) {
+      const status = (e as { status?: number }).status;
+      if (!status) console.error('Chalk Planner: restore failed:', (e as Error).message);
+      if (!res.headersSent)
+        res.status(status || 500).json({ error: status ? (e as Error).message : 'The restore failed' });
+    } finally {
+      fs.rmSync(upload, { force: true });
+      fs.rmSync(staged, { recursive: true, force: true });
+      if (!restarting) busy = false;
+    }
+  });
+}
+
+// ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
+// -------------------------------- //
+// | A restore, when the board starts | //
+// -------------------------------- //
+// Before the database opens: the set-aside key and database replace the     //
+// board's (the old database's -wal/-shm removed). The key goes first, so a  //
+// stop halfway leaves the database still waiting in restore/ for next time. //
+// Returns what was restored (for the activity log, which is in the        //
+// database), or null.                                                     //
+export function applyRestore(dataDir: string): { from: string; before: string } | null {
+  const dir = path.join(dataDir, 'restore');
+  const dbFile = path.join(dir, 'chalkboard.db');
+  if (!fs.existsSync(dbFile)) {
+    fs.rmSync(dir, { recursive: true, force: true });
+    return null;
+  }
+  let about = { from: 'a backup', before: '' };
+  try {
+    about = JSON.parse(fs.readFileSync(path.join(dir, 'about.json'), 'utf8'));
+  } catch {
+    /* restored all the same */
+  }
+  const key = path.join(dir, 'secret.key');
+  if (fs.existsSync(key)) fs.renameSync(key, path.join(dataDir, 'secret.key'));
+  for (const s of ['-wal', '-shm']) fs.rmSync(path.join(dataDir, 'chalkboard.db' + s), { force: true });
+  fs.renameSync(dbFile, path.join(dataDir, 'chalkboard.db'));
+  fs.rmSync(dir, { recursive: true, force: true });
+  console.log(`Chalk Planner: restored ${about.from}`);
+  return about;
 }
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //

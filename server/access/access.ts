@@ -135,7 +135,7 @@
 
  1.5.0    2026-12-05   joshua    A screen picks the school lunch menus
                         claude    it shows (family screens too); /lunch
-                                  is a board page.
+                                  is a board page. Backups are the admin's.
 ===============================================================================
 */
 
@@ -766,7 +766,8 @@ export function setup(
     /^\/calendar\/status$/,
     /^\/trash$/,
     /^\/notes$/,
-    /^\/updates/
+    /^\/updates/,
+    /^\/backup\//
   ];
   // ---------------------------------- //
   // | Every /api request passes here | //

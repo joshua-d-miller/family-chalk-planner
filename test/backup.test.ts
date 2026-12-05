@@ -27,7 +27,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { DatabaseSync } from 'node:sqlite';
 import { readTar, writeTar } from '../server/tar.ts';
+import { applyRestore } from '../server/backup.ts';
+import { SCHEMA_VERSION } from '../server/migrations.ts';
+import { startServer, pairAdmin, client } from './helpers.ts';
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
 // ------------- //
@@ -90,3 +94,187 @@ test('names come through as written (the caller decides which to keep)', async (
   assert.deepEqual(Object.keys(got), ['../evil']);
   fs.rmSync(dir, { recursive: true });
 });
+
+// ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
+// ---------------------------------------- //
+// | Download and restore, on a real board | //
+// ---------------------------------------- //
+const BOARD = 3979;
+const base = `http://127.0.0.1:${BOARD}`;
+const GIF = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
+let board: Awaited<ReturnType<typeof startServer>>;
+let cookie = '';
+const { api, post } = client(base, () => cookie);
+const people = async () =>
+  ((await (await api('/api/chores')).json()).people as { name: string }[]).map(p => p.name).sort();
+const restoreTar = (body: Buffer) =>
+  api('/api/backup/restore', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-tar' },
+    body: new Uint8Array(body)
+  });
+// a restore exits with 3 and the service manager starts the board again: here, the test does
+async function restarted() {
+  assert.equal(await board.exited, 3, 'the board restarts');
+  board = await startServer(BOARD, {}, board.data);
+  assert.ok(board.up, 'and answers again');
+}
+
+test.before(async () => {
+  board = await startServer(BOARD);
+  cookie = await pairAdmin(base, board.data);
+});
+test.after(() => board.stop());
+
+let saved: Buffer;
+let picture = '';
+test('a download made now holds the database, the key and the pictures', async () => {
+  await post('/api/chores/people', { people: [{ id: 'p1', name: 'Ava' }] });
+  const up = await api('/api/media', { method: 'POST', body: new Uint8Array(GIF) });
+  assert.equal(up.status, 200, await up.clone().text());
+  picture = (await up.json()).src.split('/').pop();
+  const r = await api('/api/backup/download?copy=now');
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get('content-type'), 'application/x-tar');
+  assert.match(
+    r.headers.get('content-disposition') || '',
+    /^attachment; filename="chalk-planner-\d{4}-\d{2}-\d{2}\.tar"$/
+  );
+  saved = Buffer.from(await r.arrayBuffer());
+  const dir = tmp();
+  fs.writeFileSync(path.join(dir, 'b.tar'), saved);
+  const got = readAll(path.join(dir, 'b.tar'), dir);
+  assert.ok(got['chalkboard.db']);
+  // the key, when the board has made one (it's made the first time a password is saved)
+  const key = path.join(board.data, 'secret.key');
+  assert.deepEqual(got['secret.key'], fs.existsSync(key) ? fs.readFileSync(key) : undefined);
+  assert.ok(got['media/' + picture], 'the uploaded picture');
+  fs.writeFileSync(path.join(dir, 'c.db'), got['chalkboard.db']);
+  const d = new DatabaseSync(path.join(dir, 'c.db'), { readOnly: true });
+  assert.ok(d.prepare(`SELECT 1 FROM sqlite_master WHERE name = 'kv'`).get());
+  d.close();
+});
+
+test('what isn’t a backup is refused, and the board carries on', async () => {
+  const dir = tmp();
+  const bad = async (body: Buffer, error: string) => {
+    const r = await restoreTar(body);
+    assert.equal(r.status, 400);
+    assert.equal((await r.json()).error, error);
+  };
+  await bad(GIF, 'That isn’t a board backup');
+  await bad(saved.subarray(0, 3000), 'That isn’t a board backup');
+  await bad(Buffer.alloc(0), 'That isn’t a board backup');
+  // a tar with no database, or one that isn't the board's
+  await bad(fs.readFileSync(await tarOf(dir, { 'notes.txt': Buffer.from('hi') })), 'That isn’t a board backup');
+  const other = path.join(dir, 'other.db');
+  new DatabaseSync(other).exec('CREATE TABLE things (x)');
+  await bad(
+    fs.readFileSync(await tarOf(dir, { 'chalkboard.db': fs.readFileSync(other) })),
+    'That isn’t a board backup'
+  );
+  // from a newer board
+  const newer = path.join(dir, 'newer.db');
+  fs.writeFileSync(newer, readAll(writeBack(dir, saved), dir)['chalkboard.db']);
+  new DatabaseSync(newer).exec(`PRAGMA user_version = ${SCHEMA_VERSION + 1}`);
+  await bad(
+    fs.readFileSync(await tarOf(dir, { 'chalkboard.db': fs.readFileSync(newer) })),
+    'That backup is from a newer version of the board: update this one first'
+  );
+  assert.equal((await api('/api/today')).status, 200, 'still running');
+  assert.ok(!fs.existsSync(path.join(board.data, 'restore')), 'nothing set aside');
+  assert.ok(!fs.readdirSync(board.data).some(n => n.startsWith('.backup-')), 'nothing left over');
+});
+
+test('only an admin may download or restore', async () => {
+  const start = await fetch(base + '/api/pair/start', { method: 'POST', headers: { 'X-Chalk': '1' } });
+  const pairCookie = (start.headers.get('set-cookie') || '').split(';')[0];
+  const { code } = await start.json();
+  assert.equal((await post('/api/devices/approve', { code, name: 'Kitchen', role: 'family' })).status, 200);
+  const st = await fetch(base + '/api/pair/status', { headers: { cookie: pairCookie } });
+  const screen = client(base, st.headers.getSetCookie()[0].split(';')[0]);
+  for (const who of [screen, client(base)]) {
+    assert.ok([401, 403].includes((await who.api('/api/backup/copies')).status));
+    assert.ok([401, 403].includes((await who.api('/api/backup/download?copy=now')).status));
+    assert.ok([401, 403].includes((await who.post('/api/backup/restore', { copy: 'x' })).status));
+  }
+  assert.equal((await screen.api('/api/backup/copies')).status, 403);
+});
+
+test('a backup restored: the board restarts as it was, and the restore can be undone', async () => {
+  // a person and a picture added after the download; a tar entry that tries to leave media/
+  await post('/api/chores/people', {
+    people: [
+      { id: 'p1', name: 'Ava' },
+      { id: 'p2', name: 'Ben' }
+    ]
+  });
+  assert.deepEqual(await people(), ['Ava', 'Ben']);
+  const dir = tmp();
+  const entries = readAll(writeBack(dir, saved), dir);
+  const sneaky = await tarOf(dir, {
+    ...entries,
+    '../escaped.txt': Buffer.from('x'),
+    'media/../../x.txt': Buffer.from('x')
+  });
+  const r = await restoreTar(fs.readFileSync(sneaky));
+  assert.equal(r.status, 200, await r.clone().text());
+  assert.deepEqual(await r.json(), { restarting: true });
+  await restarted();
+  assert.deepEqual(await people(), ['Ava'], 'Ben came after the backup');
+  assert.ok(!fs.existsSync(path.join(board.data, 'restore')));
+  assert.ok(!fs.existsSync(path.join(board.data, 'escaped.txt')) && !fs.existsSync(path.join(board.data, 'x.txt')));
+  assert.equal((await api('/api/media/' + picture)).status, 200, 'the picture is there');
+
+  // the board before the restore is a copy, and restoring it brings Ben back
+  const { copies } = await (await api('/api/backup/copies')).json();
+  const before = copies.find((c: { name: string }) => c.name.startsWith('chalkboard-before-restore-'));
+  assert.ok(before && before.size > 0, JSON.stringify(copies));
+  assert.ok(
+    copies.some((c: { name: string }) => /^chalkboard-\d{4}-\d{2}-\d{2}\.db$/.test(c.name)),
+    'the nightly one'
+  );
+  assert.equal((await post('/api/backup/restore', { copy: before.name })).status, 200);
+  await restarted();
+  assert.deepEqual(await people(), ['Ava', 'Ben']);
+  const { log } = await (await api('/api/security')).json();
+  assert.ok(JSON.stringify(log).includes('backup.restore'), 'in Activity');
+  assert.equal((await post('/api/backup/restore', { copy: '../chalkboard.db' })).status, 400);
+});
+
+test('a restore set aside is swapped in when the board starts, key first', () => {
+  const dir = tmp();
+  fs.mkdirSync(path.join(dir, 'restore'));
+  for (const [f, v] of [
+    ['chalkboard.db', 'old'],
+    ['chalkboard.db-wal', 'wal'],
+    ['chalkboard.db-shm', 'shm'],
+    ['secret.key', 'old key'],
+    ['restore/chalkboard.db', 'new'],
+    ['restore/secret.key', 'new key']
+  ])
+    fs.writeFileSync(path.join(dir, f), v);
+  assert.ok(applyRestore(dir));
+  assert.equal(fs.readFileSync(path.join(dir, 'chalkboard.db'), 'utf8'), 'new');
+  assert.equal(fs.readFileSync(path.join(dir, 'secret.key'), 'utf8'), 'new key');
+  assert.ok(!fs.existsSync(path.join(dir, 'chalkboard.db-wal')) && !fs.existsSync(path.join(dir, 'restore')));
+  // nothing waiting: nothing done
+  assert.equal(applyRestore(dir), null);
+  // stopped after the key went in: the database still goes in next time, the key stays
+  fs.mkdirSync(path.join(dir, 'restore'));
+  fs.writeFileSync(path.join(dir, 'restore', 'chalkboard.db'), 'newer');
+  assert.ok(applyRestore(dir));
+  assert.equal(fs.readFileSync(path.join(dir, 'chalkboard.db'), 'utf8'), 'newer');
+  assert.equal(fs.readFileSync(path.join(dir, 'secret.key'), 'utf8'), 'new key');
+  // a database never fully set aside (no restore/chalkboard.db): ignored and cleared
+  fs.mkdirSync(path.join(dir, 'restore'));
+  fs.writeFileSync(path.join(dir, 'restore', 'secret.key'), 'half');
+  assert.equal(applyRestore(dir), null);
+  assert.equal(fs.readFileSync(path.join(dir, 'secret.key'), 'utf8'), 'new key');
+});
+
+function writeBack(dir: string, tar: Buffer) {
+  const f = path.join(dir, 'back-' + Math.random().toString(36).slice(2) + '.tar');
+  fs.writeFileSync(f, tar);
+  return f;
+}

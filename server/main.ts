@@ -89,8 +89,9 @@
                                   A screen's overnight screen off through Home
                                   Assistant or FreeKiosk.
 
- 1.5.0    2026-12-05   joshua    School lunch (server/lunch/lunch.ts).
-                        claude
+ 1.5.0    2026-12-05   joshua    School lunch (server/lunch/lunch.ts);
+                        claude    a restore from the admin console goes in
+                                  before the database opens.
 ===============================================================================
 */
 
@@ -165,6 +166,8 @@ const VERSION = 'v' + pkg.version;
 // What the console saved is put into ENV here, so every module below reads  //
 // its settings the same way. Not for the command-line tools, which work on  //
 // the stored values themselves.                                             //
+// a restore from the admin console, set aside before the restart, goes in first (server/backup.ts)
+const restored = backup.applyRestore(DATA_DIR);
 const db = openDatabase(DATA_DIR);
 // puts what the console saved into ENV (not for the command-line tools below, which work on the stored values)
 const boardSettings = settings.setup({
@@ -295,12 +298,20 @@ if (process.argv.includes('--reset-admin')) {
 // Nightly snapshot of the database (a consistent copy while running), for   //
 // restic or OneDrive                                                        //
 const { keyInfo } = backup.setup({
+  app,
   db,
   dataDir: DATA_DIR,
   backupDir: cfg.backupDir,
+  mediaDir: path.join(cfg.backupDir, 'media'),
   secretFromEnv: !!ENV.SECRET_KEY,
-  today: clock.today
+  today: clock.today,
+  audit: who.audit
 });
+if (restored)
+  who.audit(null, 'backup.restore', {
+    target: restored.from,
+    detail: `restored; the board before it is ${restored.before}`
+  });
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
 // ---------------- //
