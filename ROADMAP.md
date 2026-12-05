@@ -1,6 +1,6 @@
 # Roadmap
 
-Plans for the next releases. The working plan for 1.4.0 is [PLAN-1.4.0.md](PLAN-1.4.0.md).
+Plans for the next releases. The working plan for 1.5.0 is [PLAN-1.5.0.md](PLAN-1.5.0.md).
 
 ## Where things went
 - **1.3.0: the screens, the photos and the chalk look**: released. Details: [PLAN-1.3.0.md](PLAN-1.3.0.md).
@@ -9,6 +9,9 @@ Plans for the next releases. The working plan for 1.4.0 is [PLAN-1.4.0.md](PLAN-
 - **1.4.0: kids & family** (below): routines and picture chores, jars that fill themselves with streaks, 🌟 My
   day, countdowns between activities, big days and chalk notes are built; Firefox and WebKit run in CI.
   Details: [PLAN-1.4.0.md](PLAN-1.4.0.md).
+- **1.5.0: try it first, keep what the kids make**: planned. A demo in the browser, backup and restore in the
+  console, pieces from past months in Draw, kids' drawings as stickers (kept in their own `kids-drawings.db`),
+  school lunch, a Home Assistant page, wake on motion, a Proxmox script and more. Details: [PLAN-1.5.0.md](PLAN-1.5.0.md).
 - **Still to do from 1.3.0:** trying the screen off on a real FreeKiosk tablet (built and tested in 1.4.0, against
   FreeKiosk's API and a real Home Assistant), a processor-use budget, and the design pass at 1440p, 4K and on the
   Apolosign (each needs hardware), and the demo on the site.
@@ -145,7 +148,10 @@ Ship as betas first (beta.1: Screens, beta.2: Kids & family) on our board and Co
 - Existing boards don't change after updating unless someone turns a feature on. The exception is the arrows
   fading on family screens.
 
-## 1.5.0 — Photos (with Colby)
+## Photos (with Colby), first planned as 1.5.0
+Most of this came in 1.3.0. Still to do: big-day mode with the person's Immich photos, and Live Photos. The
+posts and listings below now follow 1.5.0 (see [PLAN-1.5.0.md](PLAN-1.5.0.md)).
+
 
 - **Several photo sources:** Immich albums, Immich people, favorites and searches, plus iCloud and Google shared
   albums. Only the albums the admin approves ever show.

@@ -1,0 +1,119 @@
+# 1.5.0 plan — Try it first, keep what the kids make
+
+The working plan for 1.5.0, from a brainstorm with Josh (2026-12-03 to 12-05). The headline is **a demo that runs
+in the browser**, so people can try the board before adding it to their homelab. After 1.5.0 ships, we ask for
+feedback (Reddit and the Home Assistant forum).
+
+Same rules as 1.3.0 and 1.4.0: nothing changes after an update unless someone turns it on, everything a screen
+sends is checked on the server, and each feature comes with Spanish words, a test, the user guide and the
+changelog. Each piece gets its own short design when we reach it; this plan holds what's already decided.
+
+## Already there before 1.5.0
+- **Nightly backup**: `server/backup.ts` copies `chalkboard.db` into `data/backup` each night (14 kept), with
+  the encryption key. Uploaded pictures and GIFs already live in `data/backup/media`. What's missing is getting
+  a backup out, or putting one back, without a terminal.
+- **Every month's drawings are kept**: the `strokes` table holds each month's (and week's) art under its key
+  (`2025-10`), and nothing deletes old months. The stamp library (`stamps`) already offers saved pieces to place.
+- **Calendar links**: any iCal / webcal feed works (`docs/calendars.md`), so a school that publishes its lunch
+  menu as a calendar already works.
+- **Swiping through pinned pages** (1.3.0) and the **good-morning card** after the overnight hours: the
+  Home Assistant page and the month drawing itself in build on them.
+- **The chalk looks** for pictures and **uploads** in ⭐ Pictures: stickers from kids' drawings build on them.
+- **Spanish** is one file, `shared/i18n-es.ts`, typed against the English words.
+- **`deploy/install.sh`** sets up a Debian machine: the Proxmox script calls it.
+
+## What 1.5.0 holds, in order
+Easiest first; the demo last so it shows everything else. **Step 0 comes first anyway.**
+
+0. **A throwaway demo spike.** Run the board in a browser with no server, to learn how much of the server the
+   demo has to stand in for. It's the riskiest part of the release, and what it finds may change how the rest is
+   built. Thrown away after; its findings go in this plan.
+1. **How to add a language.** A section in CONTRIBUTING.md: copy `shared/i18n-es.ts`, translate it, check it
+   with the type check (which lists any missing words), and open a pull request. Docs only.
+2. **School lunch.**
+   - Docs: a school menu published as a calendar link works today; say so in `docs/calendars.md`.
+   - **Nutrislice**, which many districts use and which has no calendar feed: a source that takes the
+     district and school (from the menu page's address) and turns each school day's menu into an all-day entry
+     ("🍕 Lunch: pizza") on the days and in Notes. Nutrislice has no documented feed: it reads the data its own
+     menu pages use, so it must fail quietly (keep the last menu, say why in the log) when that changes.
+3. **Backup and restore in the admin console.**
+   - **Download backup**: the newest nightly copy, or one made now, with the key.
+   - **Restore**: upload a backup or pick a nightly copy. It replaces everything and restarts the board, so it
+     says so plainly and asks once more. Never a merge.
+   - Works in Docker and the Home Assistant add-on (check how the add-on's own backups see the files).
+4. **🗂️ From past months, in Draw.** A menu in ✏️ Draw with the pieces from earlier months, last year's same
+   month first (last October's when decorating October). You place each piece yourself, as with a stamp, so
+   nothing lands on the wrong day. Nothing is copied automatically.
+5. **A Home Assistant page.** One more page to swipe to: a Home Assistant dashboard, full screen, with no
+   menu on the left (Home Assistant's kiosk mode). The board's security rules allow framing only the Home
+   Assistant address the admin gives.
+6. **A seasonal doodle pack.** New doodles ship with the release (the coming season's), as the 1.3.0 Doodles
+   pack did. Each release after brings one, so the board keeps feeling new. No download service.
+7. **Kids' drawings become stickers, kept in `kids-drawings.db`.**
+   - **📷 From a drawing** in ✏️ Draw → ⭐ Pictures, on a tablet or phone (a kid's tablet too): the back camera
+     opens; drag the corners onto the paper and it's straightened; the paper goes and the lines turn to chalk;
+     a lighter / darker slider fixes shadows before saving; pick a chalk look and a name ("Nora's dragon"); it
+     draws itself onto the board stroke by stroke.
+   - **The camera photo is never kept.** Only the finished sticker (it may show a hand, a face or a room).
+   - **`data/kids-drawings.db`**, a second SQLite file holding **only the drawings**: each sticker's picture
+     (inside the file), its name, the kid's first name and the date. Nothing about the calendar: where a sticker
+     sits on a month stays in `chalkboard.db`, which points to the drawing's id.
+   - **An independent feature**: one documented table with a version number, so another project (a photo frame,
+     a printed yearbook) can read it with any SQLite tool without the board.
+   - **Local only.** Nothing is ever sent anywhere: no sharing to the project.
+   - Its own nightly copy beside the calendar's (`kids-drawings-2026-12-05.db`), and its own download and
+     restore in the console; restoring one never touches the other.
+   - With the file missing, the board still works; placed stickers show as an empty spot.
+8. **The month draws itself in.** The first time anyone looks at the board in a new month (the first tap or
+   wake after the 1st begins, like the good-morning card), the grid and the month's name write themselves on
+   in chalk: about 3 seconds, a tap skips it, none with reduced motion, and a switch for each screen.
+9. **Wake on motion.** A screen that's dark in the overnight hours (or dimmed) wakes when someone walks in:
+   - **In Fully Kiosk**: Fully's own motion event (its camera motion detection, a Fully Plus feature), with no
+     Home Assistant needed.
+   - **Anywhere else**: a Home Assistant motion entity chosen for the screen in the console.
+   - **Chrome's camera**: opt-in for each screen only, never on by default. Needs HTTPS and camera permission;
+     no frame ever leaves the screen, and the console says the camera is in use.
+10. **A Proxmox helper script, and a name for the board.**
+    - An LXC script in the community-scripts style that calls `deploy/install.sh`, submitted to their testing
+      repo (DevScripts) first, as their rules ask; it needs testing by others there before it's promoted.
+    - A guide to giving the board a name on the home network (`chalk.home.lan`): a DNS entry in Pi-hole,
+      AdGuard or the router, and HTTPS through a reverse proxy. HTTPS is what keeps screens awake and lets
+      the camera features work.
+11. **The demo in the browser** (the headline). Built on what step 0 learned: sample family data, the real
+    board, nothing to install. It needs a home on Josh's site (still to decide).
+
+**Alongside the whole release:** the hardware checks still to do (sharpness at 1440p, 4K and on the Apolosign, the
+processor-use budget, the screen off on a real FreeKiosk tablet).
+
+**After it ships:** ask for feedback on r/homeassistant and the Home Assistant forum. r/selfhosted takes projects
+younger than three months only in its weekly New Project thread (the first commit was 2026-10-20): check its
+rules then, and post the demo link.
+
+## Decisions
+- **The demo is the headline**, and the call for feedback waits for it.
+- **Kids' drawings stay on the family's board.** Sharing them with the project was dropped: too dicey.
+- **Only the drawings move to `kids-drawings.db`.** Routines, streaks, jars and chalk notes stay in
+  `chalkboard.db`.
+- **Past months are placed by hand** from a menu, never copied onto the new month, because the days move
+  (October 1 is a Wednesday in 2025, a Thursday in 2026).
+- **New doodle packs ship with releases**, not downloaded.
+- **TypeScript stays.** Node runs it as plain JavaScript and the wall's browser only runs JavaScript; the speed
+  that matters is what a wall draws and downloads, which the hardware checks measure.
+- **The month drawing itself in is off on boards that update** (the rule above) and on for new boards (my call:
+  Josh may flip it).
+
+## Left to each piece's design
+- The demo: how it stands in for the server (step 0 decides), where it's hosted, and whether it resets.
+- Nutrislice: how the console asks for the school, and how far ahead it reads.
+- Restore in the Home Assistant add-on, and how a restore checks a file really is a board backup.
+- From past months: how far back it looks, and whether it shows the week views' art too.
+- Stickers from drawings: whether a kid's tablet needs a grown-up's OK before a sticker is kept.
+- Wake on motion: how long a screen stays awake after the last motion.
+
+## Not in 1.5.0
+- Big-day mode with the person's Immich photos, and Live Photos (left from the old 1.5.0 Photos list).
+- An agenda view (phones already have one), grocery lists, carpools, jar payouts, board history, year at a
+  glance, print the month, a read-only link, a health line in the console, a beta channel.
+
+## Progress
+(Nothing yet.)
