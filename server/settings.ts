@@ -72,7 +72,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import { readIfThere, writeIfNew } from './files.ts';
-import { LANGUAGES } from '../shared/i18n.ts';
+import { LANGUAGES } from '../shared/languages.ts';
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
 // -------------------- //

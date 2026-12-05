@@ -90,7 +90,7 @@ import { ICONS } from './icons.ts';
 import { inside } from './files.ts';
 import { CSP_BOARD } from './access/access.ts';
 import { BOARD_FONTS, CLASSIC_FONT } from '../shared/fonts.ts';
-import { isLanguage } from '../shared/i18n.ts';
+import { isLanguage } from '../shared/languages.ts';
 
 const require = createRequire(import.meta.url);
 
@@ -459,6 +459,7 @@ export function setup({
       }
     };
     app.get('/i18n.js', (_req, res, next) => sendJs('i18n.ts', res, next));
+    app.get('/languages.js', (_req, res, next) => sendJs('languages.ts', res, next));
     app.get('/i18n-:code.js', (req, res, next) => {
       const code = req.params.code;
       if (!isLanguage(code) || code === 'en') return next();

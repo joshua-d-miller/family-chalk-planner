@@ -137,7 +137,7 @@
 import type { Express, Request } from 'express';
 import type { Kv } from './kv.ts';
 import { rightPages } from './extras.ts';
-import { isLanguage } from '../shared/i18n.ts';
+import { isLanguage } from '../shared/languages.ts';
 
 const MAX = 3; // pinned to the bar (Home, 3 pages and More on a phone)
 

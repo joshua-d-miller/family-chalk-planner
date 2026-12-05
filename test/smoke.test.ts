@@ -744,6 +744,7 @@ test('languages: the list decides what a screen may pick and what the console ca
   assert.equal(es.status, 200);
   assert.match(es.headers.get('content-type') || '', /javascript/);
   assert.match(await es.text(), /export default/);
+  assert.match(await (await api('/languages.js')).text(), /export const LANGUAGES/);
   for (const p of ['/i18n-xx.js', '/i18n-en.js', '/i18n-..%2Fconfig.js', '/i18n-..%2F..%2Fpackage.js'])
     assert.equal((await api(p)).status, 404, p);
   assert.equal((await post('/api/lang', { lang: null })).status, 200);

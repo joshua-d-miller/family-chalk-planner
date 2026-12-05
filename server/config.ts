@@ -42,7 +42,7 @@
 */
 
 import path from 'node:path';
-import { isLanguage } from '../shared/i18n.ts';
+import { isLanguage } from '../shared/languages.ts';
 import type { Country } from './holidays.ts';
 import type { CalendarConfig } from './calendar/source.ts';
 import type { MoreAlbum } from './photos/photos.ts';

@@ -30,7 +30,8 @@ import test from 'node:test';
 import assert from 'node:assert';
 import fs from 'node:fs';
 import path from 'node:path';
-import { setDictionary, tr, language, LANGUAGES, isLanguage } from '../shared/i18n.ts';
+import { setDictionary, tr, language } from '../shared/i18n.ts';
+import { LANGUAGES, isLanguage } from '../shared/languages.ts';
 import type { Dict } from '../shared/i18n.ts';
 import ES from '../shared/i18n-es.ts';
 
