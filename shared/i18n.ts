@@ -2,17 +2,18 @@
 ===============================================================================
  Family Chalk Planner | Shared | i18n.ts
 ===============================================================================
- Version:   1.2.0
+ Version:   1.5.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-21
- Updated:   2026-11-21
+ Updated:   2026-12-05
 
  Purpose:
      The board in another language. The screens are written in English;
      in another language each piece of English text on the page is swapped
      for its translation as it appears (the text between tags, and the
      words in labels, titles and placeholders), using that language's
-     dictionary (English → the language: shared/i18n-es.ts). Wording with
+     dictionary (English → the language: shared/i18n-<code>.ts, one for
+     each language in LANGUAGES). Wording with
      numbers or names in it is a pattern: "{#0} days" → "{0} días" ({#0}: a
      number; {0}: anything). Parts joined with " · " or " — ", and words
      after an emoji, are translated part by part.
@@ -23,7 +24,7 @@
  How it fits:
      The screens start it in web/src/main.tsx; the admin console loads this
      same file at /i18n.js (served with the types stripped, server/pages.ts)
-     and its dictionary at /i18n-es.js. Which language: /api/lang (this
+     and its dictionary at /i18n-<code>.js. Which language: /api/lang (this
      screen's choice, else the board's).
 
  Used by:
@@ -37,10 +38,27 @@
  -------   ----------   -------   --------------------------------------------
  1.2.0    2026-11-21   joshua    New file.
                         claude
+
+ 1.5.0    2026-12-05   joshua    One list of languages (LANGUAGES), isLanguage
+                        claude    and languageName.
 ===============================================================================
 */
 
 export type Dict = Record<string, string>;
+
+// ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
+// ------------- //
+// | Languages | //
+// ------------- //
+// Every language the board speaks, each named in its own words. A new     //
+// language is a line here and its dictionary, shared/i18n-<code>.ts       //
+// (CONTRIBUTING.md → Adding a language).                                  //
+export const LANGUAGES: readonly (readonly [code: string, name: string])[] = [
+  ['en', 'English'],
+  ['es', 'Español']
+];
+export const isLanguage = (v: unknown): v is string => typeof v === 'string' && LANGUAGES.some(([c]) => c === v);
+export const languageName = (code: string) => LANGUAGES.find(([c]) => c === code)?.[1] || 'English';
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
 // ------------------ //

@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Shared | i18n-es.ts
 ===============================================================================
- Version:   1.4.0
+ Version:   1.5.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-21
- Updated:   2026-11-28
+ Updated:   2026-12-05
 
  Purpose:
      The board in Spanish: each piece of English on the screens and in the
@@ -39,12 +39,15 @@
  1.4.0     2026-11-28   joshua    The words for kids & family: routines, My
                         claude    day, timers until a time, big days, chalk
                                   notes, the garland.
+
+ 1.5.0    2026-12-05   joshua    The dictionary is the file's default export,
+                        claude    as every language's is.
 ===============================================================================
 */
 
 import type { Dict } from './i18n.ts';
 
-export const ES: Dict = {
+const ES: Dict = {
   'There’s no page here.': 'Aquí no hay ninguna página.',
   'Back to the calendar': 'Volver al calendario',
   'This screen is paired to show the board only. Sign in to edit.':
@@ -1789,3 +1792,5 @@ export const ES: Dict = {
   'Nothing in this style: try another word, or the other style':
     'Nada en este estilo: prueba otra palabra, o el otro estilo'
 };
+
+export default ES;

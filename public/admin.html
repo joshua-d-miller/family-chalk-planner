@@ -1643,7 +1643,7 @@ button:disabled{opacity:.5;cursor:default}
   import { startTranslating } from './i18n.js';
   fetch('api/lang', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
     if (!d || d.lang !== 'es') return;
-    return import('./i18n-es.js').then(function (m) { startTranslating(m.ES, 'es'); });
+    return import('./i18n-es.js').then(function (m) { startTranslating(m.default, 'es'); });
   }).catch(function () {});
 </script>
 </body>

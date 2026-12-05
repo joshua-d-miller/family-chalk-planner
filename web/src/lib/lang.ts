@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | Helpers | lang.ts
 ===============================================================================
- Version:   1.3.0
+ Version:   1.5.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-21
- Updated:   2026-11-26
+ Updated:   2026-12-05
 
  Purpose:
      This screen's language: the board's (⚙️ Board in the admin console),
@@ -27,6 +27,9 @@
 
  1.3.0    2026-11-26   joshua    The Spanish dictionary is downloaded only by
                         claude    a screen that speaks Spanish.
+
+ 1.5.0    2026-12-05   joshua    Each dictionary is its file's default export.
+                        claude
 ===============================================================================
 */
 
@@ -61,7 +64,7 @@ const remember = (l: Lang) => {
 export async function startLanguage() {
   if (remembered() === 'es')
     try {
-      startTranslating((await import('../../../shared/i18n-es.ts')).ES, 'es');
+      startTranslating((await import('../../../shared/i18n-es.ts')).default, 'es');
     } catch {
       /* couldn't be fetched (offline): English until the next load */
     }

@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Tests | i18n.test.ts
 ===============================================================================
- Version:   1.2.0
+ Version:   1.5.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-21
- Updated:   2026-11-21
+ Updated:   2026-12-05
 
  Purpose:
      The board's wording in Spanish (shared/i18n.ts with shared/i18n-es.ts):
@@ -20,13 +20,19 @@
  -------   ----------   -------   --------------------------------------------
  1.2.0    2026-11-21   joshua    New file.
                         claude
+
+ 1.5.0    2026-12-05   joshua    Every language's file: in the list, its
+                        claude    placeholders kept, what's left to translate.
 ===============================================================================
 */
 
 import test from 'node:test';
 import assert from 'node:assert';
-import { setDictionary, tr, language } from '../shared/i18n.ts';
-import { ES } from '../shared/i18n-es.ts';
+import fs from 'node:fs';
+import path from 'node:path';
+import { setDictionary, tr, language, LANGUAGES, isLanguage } from '../shared/i18n.ts';
+import type { Dict } from '../shared/i18n.ts';
+import ES from '../shared/i18n-es.ts';
 
 test('Spanish: exact wording, patterns, parts and emoji', () => {
   setDictionary(ES, 'es');
@@ -59,4 +65,50 @@ test('English: everything as it is', () => {
   setDictionary(null);
   assert.equal(language(), 'en');
   assert.equal(tr('Settings'), 'Settings');
+});
+
+// ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
+// ------------------------ //
+// | Every language's file | //
+// ------------------------ //
+// One list says which languages there are; each has its dictionary file.    //
+// Spanish is the complete one, so the others are checked against it: what's //
+// missing is reported (it stays English), never failed.                     //
+const SHARED = path.join(import.meta.dirname, '..', 'shared');
+const others = () => LANGUAGES.map(([c]) => c).filter(c => c !== 'en');
+const dictOf = async (code: string) => (await import(`../shared/i18n-${code}.ts`)).default as Dict;
+
+test('the list of languages', () => {
+  assert.deepEqual(LANGUAGES.map(([c]) => c).slice(0, 2), ['en', 'es']);
+  assert.ok(isLanguage('es') && isLanguage('en'));
+  assert.ok(!isLanguage('fr') && !isLanguage('') && !isLanguage(null) && !isLanguage('../x'));
+});
+
+test('every dictionary file is in the list, and every listed language has one', () => {
+  for (const f of fs.readdirSync(SHARED)) {
+    const m = /^i18n-([a-z]{2,3}(?:-[a-z]{2})?)\.ts$/.exec(f);
+    if (m) assert.ok(isLanguage(m[1]), `shared/${f}: add ['${m[1]}', '<its name>'] to LANGUAGES in shared/i18n.ts`);
+  }
+  for (const c of others())
+    assert.ok(fs.existsSync(path.join(SHARED, `i18n-${c}.ts`)), `shared/i18n-${c}.ts is missing`);
+});
+
+test('placeholders survive translation, in every dictionary', async () => {
+  const digits = (s: string) => (s.match(/\{#?(\d)\}/g) || []).map(x => x.replace('#', '')).sort();
+  for (const c of others())
+    for (const [en, to] of Object.entries(await dictOf(c)))
+      if (to) assert.deepEqual(digits(to), digits(en), `${c}: the same {0}, {1} … in "${en}"`);
+});
+
+test('what each language still needs (reported, not failed)', async t => {
+  const all = Object.keys(ES);
+  for (const c of others().filter(c => c !== 'es')) {
+    const d = await dictOf(c);
+    const missing = all.filter(k => !d[k]);
+    const unused = Object.keys(d).filter(k => !(k in ES));
+    t.diagnostic(
+      `${c}: ${missing.length} of ${all.length} to translate` + (missing.length ? `, e.g. "${missing[0]}"` : '')
+    );
+    if (unused.length) t.diagnostic(`${c}: ${unused.length} entries no longer used, e.g. "${unused[0]}"`);
+  }
 });
