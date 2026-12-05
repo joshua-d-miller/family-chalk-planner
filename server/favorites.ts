@@ -2,9 +2,9 @@
 ===============================================================================
  Family Chalk Planner | Server | favorites.ts
 ===============================================================================
- Version:   1.4.0
+ Version:   1.5.0
  Author:    Joshua D. Miller, Colby Way, Claude
- Updated:   2026-11-30
+ Updated:   2026-12-05
 
  Purpose:
      Favorites: the few things each person (and each family screen) uses
@@ -53,7 +53,7 @@
        kv 'boardfit'  { 'p:...' | 's:...': { fill: true, noFrame: true,
            low: true } }
      And its language, when it isn't the board's (English or Spanish):
-       kv 'lang'  { 'p:...' | 's:...': 'en' | 'es' }
+       kv 'lang'  { 'p:...' | 's:...': a code from LANGUAGES }
      And whether it hides the − / + / Fit zoom buttons (shown unless set;
      only a screen someone is signed in on has them; from Colby Way's
      board):
@@ -128,12 +128,16 @@
                         colby     older screen's ✏️ is one of them); 📍 today,
                         claude    ⚙️ Settings and ⛶ full screen can go in the
                                   Notes column too.
+
+ 1.5.0    2026-12-05   joshua    A screen's language: any in LANGUAGES.
+                        claude
 ===============================================================================
 */
 
 import type { Express, Request } from 'express';
 import type { Kv } from './kv.ts';
 import { rightPages } from './extras.ts';
+import { isLanguage } from '../shared/i18n.ts';
 
 const MAX = 3; // pinned to the bar (Home, 3 pages and More on a phone)
 
@@ -185,7 +189,7 @@ export function setup({
   kv: Kv;
   whose: (req: Request) => string | null; // 'p:<id>' or 's:<id>', null for nobody
   broadcast: (event: string, data: unknown) => void;
-  boardLanguage?: 'en' | 'es'; // ⚙️ Board → the board's language
+  boardLanguage?: string; // ⚙️ Board → the board's language
 }) {
   const all = () => kv.get<Record<string, string[]>>('favorites') || {};
   app.get('/api/favorites', (req, res) => {
@@ -644,7 +648,6 @@ export function setup({
   // The board's (⚙️ Board), unless this screen (or person) picked its own. //
   // Asked before a screen is paired too (its pairing code in the board's   //
   // language). The admin console sets any screen's.                        //
-  const LANGS = ['en', 'es'];
   const langs = () => kv.get<Record<string, string>>('lang') || {};
   const setLang = (k: string, v: unknown) => {
     const map = langs();
@@ -663,7 +666,7 @@ export function setup({
     const k = whose(req);
     if (!k) return res.status(401).json({ error: 'Pair this screen or sign in first', pair: true });
     const v = (req.body || {}).lang;
-    if (!(v === null || LANGS.includes(v))) return res.status(400).json({ error: 'Pick a language' });
+    if (!(v === null || isLanguage(v))) return res.status(400).json({ error: 'Pick a language' });
     res.json({ mine: setLang(k, v) });
   });
   app.get('/api/devices/lang', (_req, res) => {
@@ -675,7 +678,7 @@ export function setup({
     const id = String(req.body?.id || '');
     const v = req.body?.lang;
     if (!/^[\w-]{1,40}$/.test(id)) return res.status(400).json({ error: 'Screen not found' });
-    if (!(v === null || LANGS.includes(v))) return res.status(400).json({ error: 'Pick a language' });
+    if (!(v === null || isLanguage(v))) return res.status(400).json({ error: 'Pick a language' });
     res.json({ mine: setLang('s:' + id, v) });
   });
 

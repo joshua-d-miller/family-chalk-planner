@@ -2,9 +2,9 @@
 ===============================================================================
  Family Chalk Planner | Tests | smoke.test.ts
 ===============================================================================
- Version:   1.4.0
+ Version:   1.5.0
  Author:    Joshua D. Miller, Colby Way, Claude
- Updated:   2026-11-28
+ Updated:   2026-12-05
 
  Purpose:
      End-to-end smoke test: real server + mock CalDAV + mock photo album,
@@ -95,6 +95,9 @@
 
  1.4.0     2026-11-28   joshua    Every page's security rules are checked;
                         claude    big days are off unless asked.
+
+ 1.5.0    2026-12-05   joshua    Languages: the list decides what's picked
+                        claude    and what the console can load.
 ===============================================================================
 */
 
@@ -730,4 +733,18 @@ test('the calendar can’t be reached: the month still shows, with its holidays 
     m.events.some((e: { title: string }) => /Patrick/.test(e.title)),
     'holidays still show'
   );
+});
+
+test('languages: the list decides what a screen may pick and what the console can load', async () => {
+  assert.equal((await post('/api/lang', { lang: 'es' })).status, 200);
+  const bad = await post('/api/lang', { lang: 'xx' });
+  assert.equal(bad.status, 400);
+  assert.equal((await bad.json()).error, 'Pick a language');
+  const es = await api('/i18n-es.js');
+  assert.equal(es.status, 200);
+  assert.match(es.headers.get('content-type') || '', /javascript/);
+  assert.match(await es.text(), /export default/);
+  for (const p of ['/i18n-xx.js', '/i18n-en.js', '/i18n-..%2Fconfig.js', '/i18n-..%2F..%2Fpackage.js'])
+    assert.equal((await api(p)).status, 404, p);
+  assert.equal((await post('/api/lang', { lang: null })).status, 200);
 });

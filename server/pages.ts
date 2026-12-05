@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Server | pages.ts
 ===============================================================================
- Version:   1.4.0
+ Version:   1.5.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-06
- Updated:   2026-11-28
+ Updated:   2026-12-05
 
  Purpose:
      The pages themselves: the board page (wall, tablet and phone chores),
@@ -74,6 +74,9 @@
                         claude
 
                                   /note: a chalk note from a phone.
+
+ 1.5.0    2026-12-05   joshua    /i18n-<code>.js for every language in
+                        claude    LANGUAGES (only those).
 ===============================================================================
 */
 
@@ -87,6 +90,7 @@ import { ICONS } from './icons.ts';
 import { inside } from './files.ts';
 import { CSP_BOARD } from './access/access.ts';
 import { BOARD_FONTS, CLASSIC_FONT } from '../shared/fonts.ts';
+import { isLanguage } from '../shared/i18n.ts';
 
 const require = createRequire(import.meta.url);
 
@@ -440,23 +444,26 @@ export function setup({
     app.get('/classic/chores', sendBoard('chores'));
     // the admin console (sign-in, screens, people, my account) and invite links
     // (its addresses are relative to <base>: inside Home Assistant that's the ingress path)
-    // the board in another language, for the admin console (the screens build it in): the translator and the
-    // Spanish dictionary, the same files the screens use (shared/), as plain JavaScript
+    // the board in another language, for the admin console (the screens build it in): the translator and each
+    // language's dictionary, the same files the screens use (shared/), as plain JavaScript. Only a listed
+    // language's dictionary: the code picks the file, so nothing else is ever read
     const SHARED = path.join(import.meta.dirname, '..', 'shared');
     const asJs = new Map<string, string>();
-    for (const [route, file] of [
-      ['/i18n.js', 'i18n.ts'],
-      ['/i18n-es.js', 'i18n-es.ts']
-    ] as const)
-      app.get(route, (_req, res, next) => {
-        try {
-          if (!asJs.has(file))
-            asJs.set(file, stripTypeScriptTypes(fs.readFileSync(path.join(SHARED, file), 'utf8'), { mode: 'strip' }));
-          res.set('Cache-Control', 'no-cache').type('text/javascript').send(asJs.get(file));
-        } catch (e) {
-          next(e);
-        }
-      });
+    const sendJs = (file: string, res: express.Response, next: express.NextFunction) => {
+      try {
+        if (!asJs.has(file))
+          asJs.set(file, stripTypeScriptTypes(fs.readFileSync(path.join(SHARED, file), 'utf8'), { mode: 'strip' }));
+        res.set('Cache-Control', 'no-cache').type('text/javascript').send(asJs.get(file));
+      } catch (e) {
+        next(e);
+      }
+    };
+    app.get('/i18n.js', (_req, res, next) => sendJs('i18n.ts', res, next));
+    app.get('/i18n-:code.js', (req, res, next) => {
+      const code = req.params.code;
+      if (!isLanguage(code) || code === 'en') return next();
+      sendJs(`i18n-${code}.ts`, res, next);
+    });
     for (const p of ['/admin', '/join'])
       app.get(p, (req, res, next) =>
         fs.readFile(path.join(publicDir, 'admin.html'), 'utf8', (err, html) => {
