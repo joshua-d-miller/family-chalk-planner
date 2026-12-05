@@ -75,6 +75,7 @@ const PROBLEM = {
   noPicture: 'That PDF has no picture of a menu in it',
   noDays: 'No days could be read in that menu',
   noAnswer: 'Google Drive didn’t answer',
+  restarted: 'The board restarted while reading it: read it again',
   nutrislice: 'Nutrislice didn’t answer'
 };
 
@@ -203,6 +204,17 @@ export function setup({
     if (changed) save(s);
   }
 
+  // a menu that was being read as the board stopped (an update, a restart) says so, rather than "reading" for good
+  {
+    const s = load();
+    const left = s.menus.filter(m => m.months.some(x => x.state === 'reading'));
+    for (const m of left)
+      m.months = m.months.map(x =>
+        x.state === 'reading' ? { ym: '', state: 'problem', problem: PROBLEM.restarted } : x
+      );
+    if (left.length) kv.set('lunch', s);
+  }
+
   app.get('/api/lunch', (_req, res) => res.json(load()));
 
   // ------------------ //
@@ -251,9 +263,12 @@ export function setup({
       if (now && now.months === old.months) continue;
       q.dropMenu.run(old.id);
       for (const x of old.months) dropPicture(old.id, x.ym);
+      dropPicture(old.id, '');
       for (const k of weeks.keys()) if (k.startsWith(old.id + ':')) weeks.delete(k);
     }
-    res.json(save({ menus, show }));
+    // every screen's choice keeps only menus still there; none left of what was picked: all of them again
+    const kept = show && (show as string[]).filter((id: string) => menus.some(m => m.id === id));
+    res.json(save({ menus, show: kept && (kept.length || !show!.length ? kept : null) }));
   });
 
   // ------------------- //
@@ -273,7 +288,7 @@ export function setup({
       x.months = [{ ym: '', state: 'reading' }, ...x.months.filter(y => y.ym)];
     });
     res.status(202).json({ reading: true });
-    readPdf(m.id, file).catch(e => {
+    readPdf(m.id, file, String(link)).catch(e => {
       console.warn('Chalkboard: a lunch menu couldn’t be read:', (e as Error).message);
       done(m.id, { ym: '', state: 'problem', problem: PROBLEM.noAnswer });
     });
@@ -281,11 +296,14 @@ export function setup({
   // the result of a paste, first in the menu's months (one entry a month)
   const done = (id: string, month: Month) =>
     change(id, m => {
+      if (!(month.ym === '' && month.picture)) dropPicture(id, ''); // (the last unread paste's picture, if any)
       m.months = [month, ...m.months.filter(y => y.ym && y.ym !== month.ym)];
     });
 
-  async function readPdf(id: string, file: string) {
-    const fail = (problem: string) => done(id, { ym: '', state: 'problem', problem });
+  async function readPdf(id: string, file: string, link: string) {
+    // still the menu's own link? (it may have been pasted again, changed or removed while this one was read)
+    const current = () => load().menus.some(m => m.id === id && m.kind === 'pdf' && m.link === link);
+    const fail = (problem: string) => current() && done(id, { ym: '', state: 'problem', problem });
     const r = await safeFetch(`${driveHost}/uc?export=download&id=${encodeURIComponent(file)}`, {
       signal: AbortSignal.timeout(120e3)
     });
@@ -302,7 +320,7 @@ export function setup({
     const days = await readMenu(pic.buf, today());
     const ym = monthOf(days);
     const keep = pictureFile(id, ym);
-    if (!keep || !load().menus.some(m => m.id === id)) return; // (the menu went while it was read)
+    if (!keep || !current()) return;
     fs.mkdirSync(dir, { recursive: true });
     writeWhole(keep, pic.buf);
     if (!ym) return done(id, { ym, state: 'problem', problem: PROBLEM.noDays, picture: pictureUrl(id, ym) });

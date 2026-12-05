@@ -62,7 +62,8 @@ const dayOf = (t: string) => {
   const n = Number(t.replace(/[.,]$/, '').replace(/[Il|]/g, '1'));
   return n >= 1 && n <= 31 ? n : 0;
 };
-type Heading = { x0: number; x1: number; y0: number; y1: number; cx: number; month: number; day: number };
+type Heading = { x0: number; x1: number; y0: number; y1: number; cx: number; month: number; day: number; wd: number };
+const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 function headingsIn(words: OcrWord[]) {
   const heads: Heading[] = [];
   const used = new Set<OcrWord>();
@@ -84,7 +85,8 @@ function headingsIn(words: OcrWord[]) {
         y1: Math.max(a.y1, b.y1, c.y1),
         cx: (x0 + x1) / 2,
         month,
-        day
+        day,
+        wd: WEEKDAYS.indexOf(a.text.slice(0, 3).toLowerCase())
       });
       used.add(a).add(b).add(c);
       i += 2;
@@ -173,6 +175,8 @@ export function daysFromWords(words: OcrWord[], near: string): MenuDay[] {
             .join(' ')
         );
       const date = dateOf(h.month, h.day, near);
+      // a day number OCR misread ("8" as "3") names a date on another weekday: no day, never the wrong one
+      if (new Date(date + 'T12:00:00Z').getUTCDay() !== h.wd) return;
       if (!days.has(date)) days.set(date, { date, entrees: entreesOf(box), box });
     });
   return [...days.values()].sort((a, b) => a.date.localeCompare(b.date));

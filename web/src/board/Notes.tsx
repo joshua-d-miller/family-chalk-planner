@@ -97,6 +97,7 @@ import { fmtTime } from '../lib/today.ts';
 import { isDone } from '../pages/Reminders.tsx';
 import { showSettings } from '../pages/Settings.tsx';
 import { useLunch } from '../lib/lunch.ts';
+import { RANK, useWho } from '../lib/who.ts';
 import { locale } from '../../../shared/i18n.ts';
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
@@ -212,10 +213,11 @@ function Info({ x }: { x: Extras }) {
 // next month's yet says so (a tap: ⚙️ Settings → 🍎 School lunch).       //
 function LunchReminder() {
   const menus = useLunch().data?.menus || [];
+  const signedIn = (useWho().data?.rank || 0) >= RANK.editor; // (who can add a menu)
   // (this screen's own clock: it's in the house, and a whole day's warning either way doesn't matter)
   const now = new Date();
   const [y, m, d] = [now.getFullYear(), now.getMonth() + 1, now.getDate()];
-  if (new Date(Date.UTC(y, m, 0)).getUTCDate() - d >= 5) return null;
+  if (!signedIn || new Date(Date.UTC(y, m, 0)).getUTCDate() - d >= 5) return null;
   const next = new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 7);
   if (!menus.some(x => x.kind === 'pdf' && !x.months.some(t => t.ym === next && t.state === 'ok'))) return null;
   const name = new Date(Date.UTC(y, m, 15)).toLocaleDateString(locale() || 'en-US', { month: 'long', timeZone: 'UTC' });

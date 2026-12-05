@@ -75,7 +75,8 @@ export function useShownMenus(): LunchMenu[] {
   const kid = kidOf(useWho().data);
   return useMemo(() => {
     const menus = lunch?.menus || [];
-    const pick = mine ?? (kid ? menus.filter(m => m.people.includes(kid)).map(m => m.id) : lunch?.show);
+    const own = mine?.length && !menus.some(m => mine.includes(m.id)) ? null : mine; // (only menus since removed: as usual)
+    const pick = own ?? (kid ? menus.filter(m => m.people.includes(kid)).map(m => m.id) : lunch?.show);
     return pick ? menus.filter(m => pick.includes(m.id)) : menus;
   }, [lunch, mine, kid]);
 }

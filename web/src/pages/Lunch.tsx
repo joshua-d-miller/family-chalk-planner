@@ -61,6 +61,16 @@ export function Lunch({ who }: { who: Who | null }) {
             </h3>
             {month?.state === 'reading' && <div className="empty">Reading the menu…</div>}
             {month?.state === 'problem' && <div className="err">{month.problem}</div>}
+            {m.kind === 'pdf' && month?.picture && month.ym !== ym && month.ym && (
+              // not this month's: say which month it is
+              <div className="empty">
+                {new Date(month.ym + '-15T12:00:00Z').toLocaleDateString(locale() || 'en-US', {
+                  month: 'long',
+                  year: 'numeric',
+                  timeZone: 'UTC'
+                })}
+              </div>
+            )}
             {m.kind === 'pdf' && month?.picture ? (
               <img src={month.picture.replace(/^\//, '')} alt={`${m.name} lunch menu`} />
             ) : (

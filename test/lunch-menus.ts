@@ -38,12 +38,20 @@ export function pdfAround(jpg: Buffer): Buffer {
   ]);
 }
 
-export async function menuPicture(month = 'December', dishes = ['Walking Taco', 'Cheese Quesadilla']): Promise<Buffer> {
+// ym: the month the menu is for (its headings name the real weekday of each day)
+export async function menuPicture(ym = '2026-12', dishes = ['Walking Taco', 'Cheese Quesadilla']): Promise<Buffer> {
+  const heading = (d: number) =>
+    new Date(`${ym}-${String(d).padStart(2, '0')}T12:00:00Z`).toLocaleDateString('en-US', {
+      weekday: 'long',
+      month: 'long',
+      day: 'numeric',
+      timeZone: 'UTC'
+    });
   const days = [
-    [`Tuesday, ${month} 1`, 40, 60],
-    [`Wednesday, ${month} 2`, 840, 60],
-    [`Tuesday, ${month} 8`, 40, 860],
-    [`Wednesday, ${month} 9`, 840, 860]
+    [heading(1), 40, 60],
+    [heading(2), 840, 60],
+    [heading(8), 40, 860],
+    [heading(9), 840, 860]
   ] as const;
   const text = (t: string, x: number, y: number, size = 34) =>
     `<text x="${x}" y="${y}" font-family="DejaVu Sans, Arial, sans-serif" font-size="${size}" fill="#000">${t}</text>`;

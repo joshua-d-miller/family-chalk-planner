@@ -171,6 +171,17 @@ test('the year is the one nearest the day the menu came', () => {
   );
 });
 
+test('a day number read wrong (its weekday doesn’t match) is no day', () => {
+  const words = [
+    ...box('Tuesday, December 1', 0, 0, BODY('Walking Taco', 'Corn Dog')),
+    ...box('Tuesday, December 3', 450, 0, BODY('Fish Sticks', 'Pizza')) // (December 8, misread)
+  ];
+  assert.deepEqual(
+    daysFromWords(words, '2026-12-05').map(d => d.date),
+    ['2026-12-01']
+  );
+});
+
 test('a heading with nothing under it is no day', () => {
   assert.deepEqual(daysFromWords(line('Thursday, December 24', 0, 0), '2026-12-05'), []);
 });
@@ -256,25 +267,10 @@ const BOARD = 3973;
 const STANDIN = 5973;
 const base = `http://127.0.0.1:${BOARD}`;
 // this month and next (the board reads a menu's year as the one nearest today)
-const NAMES = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December'
-];
 const ymOf = (d: Date) => d.toISOString().slice(0, 7);
 const now = new Date();
 const THIS = ymOf(now);
 const NEXT = ymOf(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)));
-const nameOf = (ym: string) => NAMES[Number(ym.slice(5)) - 1];
 const DRIVE = (id: string) => `https://drive.google.com/file/d/${id}/view?usp=sharing`;
 const ID = {
   dec: 'decembermenu_aaaaaaaaaaaa',
@@ -293,9 +289,9 @@ const json = async (p: string) => (await api(p)).json();
 
 test.before(async () => {
   const files: Record<string, Buffer> = {
-    [ID.dec]: pdfAround(await menuPicture(nameOf(THIS))),
-    [ID.dec2]: pdfAround(await menuPicture(nameOf(THIS), ['Fish Sticks', 'Bean Burrito'])),
-    [ID.jan]: pdfAround(await menuPicture(nameOf(NEXT), ['Chicken Nuggets', 'Grilled Cheese'])),
+    [ID.dec]: pdfAround(await menuPicture(THIS)),
+    [ID.dec2]: pdfAround(await menuPicture(THIS, ['Fish Sticks', 'Bean Burrito'])),
+    [ID.jan]: pdfAround(await menuPicture(NEXT, ['Chicken Nuggets', 'Grilled Cheese'])),
     [ID.page]: Buffer.from('<!DOCTYPE html><html><body>Sign in</body></html>'),
     [ID.big]: Buffer.concat([Buffer.from('%PDF-1.4\n'), Buffer.alloc(26 * 1024 * 1024)]),
     [ID.nopic]: Buffer.from('%PDF-1.4\n1 0 obj\n<< /Length 3 >>\nstream\nabc\nendstream\nendobj\n%%EOF\n'),
@@ -432,6 +428,22 @@ test(
   }
 );
 
+test('a link pasted while another is read: only the newest one’s month', { timeout: 300_000 }, async () => {
+  const { menus } = await (await post('/api/lunch', { menus: [menu()] })).json();
+  const id = menus[0].id;
+  await post('/api/lunch/pdf', { id, link: DRIVE(ID.dec) });
+  await post('/api/lunch/pdf', { id, link: DRIVE(ID.jan) });
+  assert.equal((await readOf(id)).ym, NEXT);
+  await new Promise(r => setTimeout(r, 1000)); // (time for the first read to have finished, too)
+  const m = (await json('/api/lunch')).menus[0];
+  assert.deepEqual(
+    m.months.map((x: { ym: string }) => x.ym),
+    [NEXT]
+  );
+  assert.deepEqual((await json('/api/lunch/days?ym=' + THIS)).days, [], 'the older link’s days never land');
+  await post('/api/lunch', { menus: [] });
+});
+
 test('a link that isn’t a readable PDF menu says why', { timeout: 60_000 }, async () => {
   const { menus } = await (await post('/api/lunch', { menus: [menu()] })).json();
   const id = menus[0].id;
@@ -502,5 +514,7 @@ test('each screen picks its menus; a wall reads but changes nothing', async () =
   assert.equal((await wall.post('/api/lunch', { menus: [] })).status, 403);
   assert.equal((await wall.post('/api/lunch/pdf', { id: menus[0].id, link: DRIVE(ID.dec) })).status, 403);
   assert.equal((await wall.post('/api/lunchshow', { value: [] })).status, 403);
-  await post('/api/lunch', { menus: [], show: null });
+  // a removed menu leaves every screen's choice: none left of what was picked, all of them again
+  await post('/api/lunch', { menus, show: [menus[0].id] });
+  assert.equal((await (await post('/api/lunch', { menus: [] })).json()).show, null);
 });

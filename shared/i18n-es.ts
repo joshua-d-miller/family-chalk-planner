@@ -1830,7 +1830,10 @@ const ES: Dict = {
   'No days could be read in that menu': 'No se pudo leer ningún día en ese menú',
   'Google Drive didn’t answer': 'Google Drive no respondió',
   'Nutrislice didn’t answer': 'Nutrislice no respondió',
-  'No picture of that menu': 'No hay imagen de ese menú'
+  'No picture of that menu': 'No hay imagen de ese menú',
+  'The board restarted while reading it: read it again': 'El tablero se reinició mientras lo leía: léelo de nuevo',
+  'Someone signed in adds the schools’ menus here.':
+    'Alguien con la sesión iniciada añade aquí los menús de las escuelas.'
 };
 
 export default ES;

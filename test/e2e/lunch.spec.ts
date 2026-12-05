@@ -35,12 +35,12 @@ const KIDS = [
   { id: 'lunchben', name: 'Ben', kid: true }
 ];
 let before: unknown[] = [];
-const { ym, name } = thisMonth();
+const { ym } = thisMonth();
 
 test.beforeAll(async ({ board }) => {
   before = (await (await board.admin.api('/api/chores')).json()).people;
   await board.admin.post('/api/chores/people', { people: [...before, ...KIDS] });
-  board.drive.set(FILE, pdfAround(await menuPicture(name)));
+  board.drive.set(FILE, pdfAround(await menuPicture(ym)));
 });
 test.afterAll(async ({ board }) => {
   await board.admin.post('/api/lunch', { menus: [], show: null });
@@ -142,18 +142,21 @@ test('each screen shows its own menus: its pick, a kid’s tablet its kid’s, t
   await board.admin.post('/api/lunch', { menus: lunch.menus });
 });
 
-test('in a month’s last days, a screen that edits is reminded to add next month’s menu', async ({ as }) => {
+test('in a month’s last days, a signed-in screen is reminded to add next month’s menu', async ({ as }) => {
   const [y, m] = ym.split('-').map(Number);
   const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
   const time = new Date(y, m - 1, last - 1, 10);
   const next = new Date(y, m, 15).toLocaleString('en-US', { month: 'long' });
-  const f = await as('family', { time });
-  await expect(f.locator('.notes .lunchnote')).toHaveText(`🍽️ Add ${next}’s lunch menu`);
-  const w = await as('wall', { time });
-  await expect(w.locator('.notes')).toBeVisible();
-  await expect(w.locator('.lunchnote')).toHaveCount(0);
+  const t = await as('tablet', { time });
+  await expect(t.locator('.notes .lunchnote')).toHaveText(`🍽️ Add ${next}’s lunch menu`);
+  // a family screen and the wall can't add one: no reminder
+  for (const kind of ['family', 'wall']) {
+    const p = await as(kind, { time });
+    await expect(p.locator('.notes')).toBeVisible();
+    await expect(p.locator('.lunchnote')).toHaveCount(0);
+  }
   // too early in the month: nothing
-  const early = await as('family', { time: new Date(y, m - 1, 10, 10) });
+  const early = await as('tablet', { time: new Date(y, m - 1, 10, 10) });
   await expect(early.locator('.notes')).toBeVisible();
   await expect(early.locator('.lunchnote')).toHaveCount(0);
 });

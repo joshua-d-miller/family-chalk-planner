@@ -99,7 +99,7 @@ import { useLive } from '../lib/live.ts';
 import { navigate } from '../lib/nav.ts';
 import { setSpeaksHere, speaksHere } from '../lib/timers.ts';
 import { DAY_NAMES } from '../lib/today.ts';
-import { RANK } from '../lib/who.ts';
+import { RANK, useWho } from '../lib/who.ts';
 import type { Who } from '../lib/who.ts';
 import { Btn, Field, Pick, Segs } from '../ui/bits.tsx';
 import { MONTHS } from '../board/Month.tsx';
@@ -569,6 +569,8 @@ function SchoolLunch() {
   const people = useLive<ChoresView>('api/chores', ['chores']).data?.people || [];
   const mine = useMyLunchShow();
   const here = useShownMenus();
+  // adding and changing menus, and every screen's choice: someone signed in (a family screen picks its own)
+  const can = (useWho().data?.rank || 0) >= RANK.editor;
   const [scope, setScope] = useState<'screen' | 'board'>('screen');
   const [drafts, setDrafts] = useState<LunchDraft[] | null>(null);
   const sv = useSaved();
@@ -613,113 +615,128 @@ function SchoolLunch() {
   };
   return (
     <Card title="School lunch" id="lunch">
-      <p className="dim small">
-        Each school’s lunch on its days. A PDF menu: share it in Google Drive with “Anyone with the link” and paste its
-        link here each month. A Nutrislice menu: its address, read by itself every week.
-      </p>
-      {list.map((d, i) => {
-        const m = data.menus.find(x => x.id === d.id);
-        return (
-          <div className="lunchedit" key={d.id || 'new' + i}>
-            <Field
-              label="School"
-              value={d.name}
-              maxLength={40}
-              placeholder="Lincoln Elementary"
-              onChange={e => set(i, { name: e.target.value })}
-            />
-            <Segs
-              label="Kind of menu"
-              value={d.kind}
-              options={[
-                ['pdf', '📄 Google Drive PDF'],
-                ['nutrislice', '🥗 Nutrislice']
-              ]}
-              onChange={kind => set(i, { kind })}
-            />
-            <Field
-              label={d.kind === 'pdf' ? 'This month’s PDF (a Google Drive link)' : 'The menu’s address'}
-              value={d.link}
-              placeholder={
-                d.kind === 'pdf'
-                  ? 'https://drive.google.com/file/d/…'
-                  : 'https://yourdistrict.nutrislice.com/menu/school/lunch'
-              }
-              onChange={e => set(i, { link: e.target.value })}
-            />
-            <div className="segs" role="group" aria-label="Whose school">
-              {people.map(p => (
-                <button
-                  key={p.id}
-                  type="button"
-                  className={'seg' + (d.people.includes(p.id) ? ' on' : '')}
-                  aria-pressed={d.people.includes(p.id)}
-                  onClick={() =>
-                    set(i, { people: d.people.includes(p.id) ? d.people.filter(x => x !== p.id) : [...d.people, p.id] })
-                  }
-                >
-                  {p.name}
-                </button>
-              ))}
-            </div>
-            <div className="swatches" role="radiogroup" aria-label="Its color">
-              {LUNCH_COLORS.map(c => (
-                <button
-                  key={c}
-                  type="button"
-                  role="radio"
-                  aria-checked={d.color === c}
-                  aria-label={colorName(c)}
-                  className={'sw' + (d.color === c ? ' on' : '')}
-                  style={{ background: c }}
-                  onClick={() => set(i, { color: c })}
+      {!can && <p className="dim small">Someone signed in adds the schools’ menus here.</p>}
+      {can && (
+        <>
+          <p className="dim small">
+            Each school’s lunch on its days. A PDF menu: share it in Google Drive with “Anyone with the link” and paste
+            its link here each month. A Nutrislice menu: its address, read by itself every week.
+          </p>
+          {list.map((d, i) => {
+            const m = data.menus.find(x => x.id === d.id);
+            return (
+              <div className="lunchedit" key={d.id || 'new' + i}>
+                <Field
+                  label="School"
+                  value={d.name}
+                  maxLength={40}
+                  placeholder="Lincoln Elementary"
+                  onChange={e => set(i, { name: e.target.value })}
                 />
-              ))}
-            </div>
-            <div className="lunchstate">
-              <span>{lunchState(m)}</span>
-              {m?.kind === 'pdf' && m.link && !drafts && <Btn onClick={() => read(m.id, m.link!)}>Read again</Btn>}
-              <Btn kind="warn" onClick={() => setDrafts(list.filter((_, k) => k !== i))}>
-                Remove
+                <Segs
+                  label="Kind of menu"
+                  value={d.kind}
+                  options={[
+                    ['pdf', '📄 Google Drive PDF'],
+                    ['nutrislice', '🥗 Nutrislice']
+                  ]}
+                  onChange={kind => set(i, { kind })}
+                />
+                <Field
+                  label={d.kind === 'pdf' ? 'This month’s PDF (a Google Drive link)' : 'The menu’s address'}
+                  value={d.link}
+                  placeholder={
+                    d.kind === 'pdf'
+                      ? 'https://drive.google.com/file/d/…'
+                      : 'https://yourdistrict.nutrislice.com/menu/school/lunch'
+                  }
+                  onChange={e => set(i, { link: e.target.value })}
+                />
+                <div className="segs" role="group" aria-label="Whose school">
+                  {people.map(p => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      className={'seg' + (d.people.includes(p.id) ? ' on' : '')}
+                      aria-pressed={d.people.includes(p.id)}
+                      onClick={() =>
+                        set(i, {
+                          people: d.people.includes(p.id) ? d.people.filter(x => x !== p.id) : [...d.people, p.id]
+                        })
+                      }
+                    >
+                      {p.name}
+                    </button>
+                  ))}
+                </div>
+                <div className="swatches" role="radiogroup" aria-label="Its color">
+                  {LUNCH_COLORS.map(c => (
+                    <button
+                      key={c}
+                      type="button"
+                      role="radio"
+                      aria-checked={d.color === c}
+                      aria-label={colorName(c)}
+                      className={'sw' + (d.color === c ? ' on' : '')}
+                      style={{ background: c }}
+                      onClick={() => set(i, { color: c })}
+                    />
+                  ))}
+                </div>
+                <div className="lunchstate">
+                  <span>{lunchState(m)}</span>
+                  {m?.kind === 'pdf' && m.link && !drafts && <Btn onClick={() => read(m.id, m.link!)}>Read again</Btn>}
+                  <Btn kind="warn" onClick={() => setDrafts(list.filter((_, k) => k !== i))}>
+                    Remove
+                  </Btn>
+                </div>
+              </div>
+            );
+          })}
+          <div className="actions">
+            {list.length < 8 && (
+              <Btn
+                onClick={() =>
+                  setDrafts([
+                    ...list,
+                    {
+                      name: '',
+                      kind: 'pdf',
+                      link: '',
+                      people: [],
+                      color: LUNCH_COLORS[list.length % LUNCH_COLORS.length]
+                    }
+                  ])
+                }
+              >
+                + Add a menu
               </Btn>
-            </div>
+            )}
+            {drafts && (
+              <>
+                <Btn onClick={() => setDrafts(null)}>Cancel</Btn>
+                <Btn kind="go" onClick={() => void save()}>
+                  Save
+                </Btn>
+              </>
+            )}
           </div>
-        );
-      })}
-      <div className="actions">
-        {list.length < 8 && (
-          <Btn
-            onClick={() =>
-              setDrafts([
-                ...list,
-                { name: '', kind: 'pdf', link: '', people: [], color: LUNCH_COLORS[list.length % LUNCH_COLORS.length] }
-              ])
-            }
-          >
-            + Add a menu
-          </Btn>
-        )}
-        {drafts && (
-          <>
-            <Btn onClick={() => setDrafts(null)}>Cancel</Btn>
-            <Btn kind="go" onClick={() => void save()}>
-              Save
-            </Btn>
-          </>
-        )}
-      </div>
+        </>
+      )}
       {data.menus.length > 0 && (
         <>
           <h4>The menus shown</h4>
-          <Segs
-            label="Whose choice"
-            value={scope}
-            options={[
-              ['screen', '🖥️ This screen'],
-              ['board', '🏠 Every screen']
-            ]}
-            onChange={setScope}
-          />
+          {can && (
+            <Segs
+              label="Whose choice"
+              value={scope}
+              options={[
+                ['screen', '🖥️ This screen'],
+                ['board', '🏠 Every screen']
+              ]}
+              onChange={setScope}
+            />
+          )}
           <div className="segs" role="group" aria-label="The menus shown">
             {data.menus.map(m => (
               <button
