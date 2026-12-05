@@ -290,7 +290,9 @@ export function setup({
     res.status(202).json({ reading: true });
     readPdf(m.id, file, String(link)).catch(e => {
       console.warn('Chalkboard: a lunch menu couldn’t be read:', (e as Error).message);
-      done(m.id, { ym: '', state: 'problem', problem: PROBLEM.noAnswer });
+      // (only while it's still the menu's own link: a newer paste's result stays)
+      if (load().menus.some(x => x.id === m.id && x.kind === 'pdf' && x.link === String(link)))
+        done(m.id, { ym: '', state: 'problem', problem: PROBLEM.noAnswer });
     });
   });
   // the result of a paste, first in the menu's months (one entry a month)
