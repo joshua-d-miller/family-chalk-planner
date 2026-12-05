@@ -119,6 +119,34 @@ test('a drag picks what’s in the box; with no calendar for the month, its art 
   await expect(sheet).toContainText('3 picked');
 });
 
+test('a month with a border: the preview draws it, with the art on the days as that month shows them', async ({
+  as,
+  board
+}) => {
+  // the border came after the art (so the board moved the art onto the smaller days)
+  await board.admin.post('/api/border', {
+    ym: lastYear,
+    border: { items: ['gi-pumpkin'], color: '#E8A35C', size: 'l' }
+  });
+  try {
+    const t = await as('tablet', { path: '/edit' });
+    await t.locator('#drawBtn').click();
+    await t.locator('#pastBtn').click();
+    const sheet = t.locator('#pastSheet');
+    await expect(sheet.locator('.pastprev #borderLayer')).toBeVisible();
+    await expect(sheet.locator('.pastpiece')).toHaveCount(3);
+    // the pair, picked in the list, is outlined where it's drawn: inside the border, not on it
+    await sheet.locator('.pastpiece').first().click();
+    const mark = (await sheet.locator('.pastmarks rect').first().boundingBox())!;
+    const prev = (await sheet.locator('.pastprev').boundingBox())!;
+    const k = prev.width / 1252;
+    expect((mark.x - prev.x) / k).toBeGreaterThan(200 - 6); // moved in (and down) with the days, from x 200
+    expect(t.errors).toEqual([]);
+  } finally {
+    await board.admin.post('/api/border', { ym: lastYear, border: null });
+  }
+});
+
 test('no months with art: it says so; the week has no 🗂️', async ({ as }) => {
   const t = await as('tablet', { path: '/edit' });
   await t.route('**/api/art/months', r => r.fulfill({ json: { months: [] } }));

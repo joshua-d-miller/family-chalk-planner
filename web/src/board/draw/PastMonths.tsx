@@ -37,8 +37,8 @@ import { Sheet } from '../../ui/Sheet.tsx';
 import { Art } from '../Art.tsx';
 import type { ArtItem } from '../Art.tsx';
 import { Month, MONTHS } from '../Month.tsx';
-import type { MonthData } from '../Month.tsx';
-import { hits, inRect, unionBox } from '../geom.ts';
+import type { Border, MonthData } from '../Month.tsx';
+import { BORDER_PAD, hits, inRect, relayout, unionBox } from '../geom.ts';
 import type { Box } from '../geom.ts';
 import { Thumb } from './Library.tsx';
 import type { Stamp } from './Library.tsx';
@@ -61,7 +61,9 @@ export function PastMonths({
 }) {
   const [months, setMonths] = useState<string[] | null>(null);
   const [at, setAt] = useState(0);
-  const [items, setItems] = useState<ArtItem[] | null>(null);
+  const [raw, setRaw] = useState<ArtItem[] | null>(null);
+  // its border, and the layout its art was placed on (artPad): what the board itself reads
+  const [meta, setMeta] = useState<{ border?: Border | null; artPad?: number } | null>(null);
   const [cal, setCal] = useState<MonthData | null>(null);
   const [picked, setPicked] = useState<Set<number>>(new Set()); // the items' ids
   const [band, setBand] = useState<Box | null>(null);
@@ -77,13 +79,18 @@ export function PastMonths({
   useEffect(() => {
     if (!ym) return;
     let on = true;
-    setItems(null);
+    setRaw(null);
+    setMeta(null);
     setCal(null);
     setPicked(new Set());
     setErr('');
     get<ArtItem[]>('api/art?ym=' + ym).then(
-      r => on && setItems(r.filter(x => !x.e)),
+      r => on && setRaw(r.filter(x => !x.e)),
       () => on && setErr('Couldn’t load that month')
+    );
+    get<{ border?: Border | null; artPad?: number }>('api/meta?ym=' + ym).then(
+      r => on && setMeta(r),
+      () => on && setMeta({}) // (no border, then)
     );
     // its calendar, for where things were; without it, the art over a plain slate
     get<MonthData>('api/month?ym=' + ym).then(
@@ -95,6 +102,12 @@ export function PastMonths({
     };
   }, [ym]);
 
+  // the art on the days as the month has them now, as the board shows it: picked, and placed, as seen
+  const border = meta?.border || null;
+  const items = useMemo(
+    () => (raw && meta ? relayout(raw, meta.artPad || 0, border ? BORDER_PAD[border.size] || BORDER_PAD.m : 0) : null),
+    [raw, meta, border]
+  );
   const pieces = useMemo(() => piecesOf(items || []), [items]);
   const chosen = (items || []).filter(it => picked.has(it.id));
   // a list entry is ticked when all of it is picked
@@ -166,7 +179,7 @@ export function PastMonths({
 
   const n = outlines.length; // pictures and lines picked
   // made once a month, so dragging a box only redraws the box (a busy month has thousands of lines)
-  const calEl = useMemo(() => cal && <Month data={cal} bins={null} bg={bg} />, [cal, bg]);
+  const calEl = useMemo(() => cal && <Month data={cal} bins={null} bg={bg} border={border} />, [cal, bg, border]);
   const artEl = useMemo(() => items && <Art items={items} bg={bg} res={1} gifsPlay={false} />, [items, bg]);
   const thumbs = useMemo(() => new Map(pieces.map(p => [p.key, <Thumb items={p.items} bg={bg} />])), [pieces, bg]);
   return (
