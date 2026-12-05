@@ -226,6 +226,7 @@ function routes({
   const copyFile = (name: unknown) => (typeof name === 'string' && COPY.test(name) ? inside(backupDir, name) : null);
   // a copy that fails halfway (a full disk) is removed, never left looking like a whole one
   const vacuumInto = (file: string) => {
+    if (fs.existsSync(file)) throw new Error(`${path.basename(file)} is there already`);
     try {
       db.exec(`VACUUM INTO '${file.replace(/'/g, "''")}'`);
     } catch (e) {
