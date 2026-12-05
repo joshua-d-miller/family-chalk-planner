@@ -28,8 +28,17 @@ Easiest first; the demo last so it shows everything else. **Step 0 comes first a
 0. **A throwaway demo spike.** Run the board in a browser with no server, to learn how much of the server the
    demo has to stand in for. It's the riskiest part of the release, and what it finds may change how the rest is
    built. Thrown away after; its findings go in this plan.
-1. **How to add a language.** A section in CONTRIBUTING.md: copy `shared/i18n-es.ts`, translate it, check it
-   with the type check (which lists any missing words), and open a pull request. Docs only.
+1. **How to add a language.** Today Spanish is named in about 8 places (`server/config.ts`, `server/settings.ts`,
+   `server/favorites.ts`, `web/src/lib/lang.ts`, the console's `/i18n-es.js`), and a word missing from a
+   dictionary quietly stays English (the dictionary is plain text → text, so the type check can't see gaps).
+   - **One list of languages** in `shared/i18n.ts` (`en` English, `es` Español): everything that names `'es'`
+     reads it, and a dictionary is loaded by its code (`shared/i18n-<code>.ts`) on the screens and in the console.
+   - **A completeness test**: each dictionary is checked against the Spanish one (the complete one); missing
+     entries are **reported, not failed**, so a partial language can come in (the rest stays English). Patterns
+     must keep their placeholders (`{#0}`, `{0}`).
+   - **The guide** in CONTRIBUTING.md: copy `shared/i18n-es.ts`, translate, add one line to the list, run
+     `npm test` for what's left, open a pull request.
+   - Nothing changes for families: English and Spanish work as now.
 2. **School lunch.**
    - Docs: a school menu published as a calendar link works today; say so in `docs/calendars.md`.
    - **Nutrislice**, which many districts use and which has no calendar feed: a source that takes the
@@ -80,7 +89,10 @@ Easiest first; the demo last so it shows everything else. **Step 0 comes first a
       AdGuard or the router, and HTTPS through a reverse proxy. HTTPS is what keeps screens awake and lets
       the camera features work.
 11. **The demo in the browser** (the headline). Built on what step 0 learned: sample family data, the real
-    board, nothing to install. It needs a home on Josh's site (still to decide).
+    board, nothing to install. **A stand-in inside the page** answers the board's requests and remembers the
+    visitor's changes in their own browser ("Start over" clears them); plain files on Josh's site, no server.
+    A test runs the demo in CI so it keeps up with the server. Its languages come from the same list, so a new
+    language pack shows up in the demo by itself. It needs a home on Josh's site (still to decide).
 
 **Alongside the whole release:** the hardware checks still to do (sharpness at 1440p, 4K and on the Apolosign, the
 processor-use budget, the screen off on a real FreeKiosk tablet).
@@ -91,6 +103,9 @@ rules then, and post the demo link.
 
 ## Decisions
 - **The demo is the headline**, and the call for feedback waits for it.
+- **The demo remembers changes in the visitor's browser** (chosen over a look-only demo and a hosted board that
+  resets nightly: people can try it, and there's no public server to look after).
+- **A partial language is welcome**: the test reports what's missing instead of failing.
 - **Kids' drawings stay on the family's board.** Sharing them with the project was dropped: too dicey.
 - **Only the drawings move to `kids-drawings.db`.** Routines, streaks, jars and chalk notes stay in
   `chalkboard.db`.
@@ -103,7 +118,7 @@ rules then, and post the demo link.
   Josh may flip it).
 
 ## Left to each piece's design
-- The demo: how it stands in for the server (step 0 decides), where it's hosted, and whether it resets.
+- The demo: where it's hosted, and how the stand-in is kept in step with the server.
 - Nutrislice: how the console asks for the school, and how far ahead it reads.
 - Restore in the Home Assistant add-on, and how a restore checks a file really is a board backup.
 - From past months: how far back it looks, and whether it shows the week views' art too.
