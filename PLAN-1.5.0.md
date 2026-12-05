@@ -116,4 +116,15 @@ rules then, and post the demo link.
   glance, print the month, a read-only link, a health line in the console, a beta channel.
 
 ## Progress
-(Nothing yet.)
+- **2026-12-05: the demo spike** (0), thrown away after. A sample board (the browser tests' `startBoard`) was
+  opened on a tablet and taken through 11 pages (/edit, /week, /chores, /meals, /jars, /myday, /timers,
+  /pantry, /reminders, /albums, /settings), keeping every answer from the server: **42 answers, 19 KB**. The
+  built page (`web/dist`) was then served with only those answers (a stand-in for `/api/stream` that just says
+  hello, and "ok" for anything sent). **The board, Notes, meal plan, jars and pages all showed, with no script
+  errors and no missing answers.** Everything a screen asks goes through `web/src/lib/api.ts` and one
+  `/api/stream`, which is why so little stands in for the server.
+  - **What doesn't work that way:** changes. Adding an event sent `POST /api/events`, the stand-in said "ok",
+    and the board read the month again and got the old one back, so the event vanished. A demo where visitors
+    can add, draw and tick things needs a stand-in that remembers what they did.
+  - Not tried: ⭐ Pictures and ✏️ Draw (the picture library, clipart), the admin console, a wall and a kid's
+    tablet.
