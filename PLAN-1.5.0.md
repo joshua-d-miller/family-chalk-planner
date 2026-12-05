@@ -183,4 +183,14 @@ rules then, and post the demo link.
   `media/`, and the database and key are set aside in `data/restore/` and swapped in when the board starts
   again (exit 3: systemd, Docker and the Home Assistant app all start it again; no Supervisor call needed).
   Only `chalkboard.db`, `secret.key`, `media/<name>` and `media/lunch/<name>` are taken from a file. Build
-  plan: `docs/superpowers/plans/2026-12-05-backup-restore.md`.
+  plan: `docs/superpowers/plans/2026-12-05-backup-restore.md`. After the review: addresses are checked in
+  lower case, as the routes match them (`/api/Users` used to slip past the admin check: fixed for every admin
+  route, and `/Admin`, `/Edit` still open); a cancelled download ends and cleans up; undoing a restore brings
+  back its key.
+- **2026-12-05: 🗂️ Past months, in ✏️ Draw** (4). A popup beside ⭐ Pictures in the drawing tools (on the
+  month, not the week): an earlier month, last year's same month first, then newest first
+  (`GET /api/art/months`, only months with art), drawn with the board's own calendar and art, the Notes
+  column's room kept so the days are where the art was placed. A tap picks a piece with the rest of its
+  picture, a drag picks what's in the box; beside it, its pieces (each picture, each word, all loose lines as
+  one), ticked as they're picked. **Place them** hands them to the same placing as a stamp: one picture. The
+  old month is never changed. Build plan: `docs/superpowers/plans/2026-12-05-past-months.md`.

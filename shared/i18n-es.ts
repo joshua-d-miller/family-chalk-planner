@@ -42,7 +42,8 @@
 
  1.5.0    2026-12-05   joshua    The dictionary is the file's default export,
                         claude    as every language's is. School lunch;
-                                  backups in the admin console.
+                                  backups in the admin console; 🗂️ Past
+                                  months in Draw.
 ===============================================================================
 */
 
@@ -1854,7 +1855,21 @@ const ES: Dict = {
   'No such copy': 'No existe esa copia',
   'A restore is already under way': 'Ya hay una restauración en curso',
   'That file is over 2 GB': 'Ese archivo pesa más de 2 GB',
-  'The restore failed': 'La restauración falló'
+  'The restore failed': 'La restauración falló',
+  'From past months': 'De meses anteriores',
+  'Past months': 'Meses anteriores',
+  'Newer month': 'Mes más reciente',
+  'Older month': 'Mes más antiguo',
+  Pieces: 'Piezas',
+  Month: 'Mes',
+  '🖼️ Picture': '🖼️ Imagen',
+  '✏️ {#0} lines': '✏️ {0} líneas',
+  '{#0} picked': '{0} elegidas',
+  '1 picked': '1 elegida',
+  'Place them': 'Colocarlas',
+  'No earlier months have art yet.': 'Ningún mes anterior tiene dibujos todavía.',
+  'Couldn’t load the months': 'No se pudieron cargar los meses',
+  'Couldn’t load that month': 'No se pudo cargar ese mes'
 };
 
 export default ES;

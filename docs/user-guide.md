@@ -66,6 +66,7 @@ Each screen can have its own Notes column, separately **on the month and on the 
 - **Eraser**, **Undo / Redo**, and the trash can to **wipe this month's art**.
 - The drawing covers the whole board, so you can write or draw across several days ("Grandma visiting" over a week) or anywhere in the margins.
 - Art is saved per month, so each month starts fresh.
+- **🗂️ Past months** (in the drawing tools, on the month) brings back what you drew before. It opens on last year's same month (last October's when you're decorating October), then the others, newest first. Tap something in that month to pick it (a picture comes with all of its parts), drag a box to pick everything inside, or tick it in the list beside it. **Place them**, then tap the board where they go: they're one picture, to move or resize. Nothing is copied by itself (the days fall on other weekdays each year), and the old month stays as it was.
 
 ### Turning things
 In Select, pick something (clipart, a stamp, words or a drawing) and drag the **blue handle** above it to turn it; it snaps to straight. **↺ ↻** in the bar turn it 15° at a time.

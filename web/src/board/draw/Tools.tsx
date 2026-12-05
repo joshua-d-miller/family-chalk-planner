@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | Drawing | Tools.tsx
 ===============================================================================
- Version:   1.3.0
+ Version:   1.5.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-07
- Updated:   2026-11-28
+ Updated:   2026-12-05
 
  Purpose:
      The drawing tools on the strip, and the cards they open: writing,
@@ -37,6 +37,9 @@
 
  1.3.0    2026-11-28   joshua    Path: dashes, dots, dashes and dots, hearts.
                         claude    Writing from neat to very loose.
+
+ 1.5.0    2026-12-05   joshua    🗂️ Past months, beside Pictures (on the
+                        claude    month).
 ===============================================================================
 */
 
@@ -89,6 +92,7 @@ export function Tools({
   canRedo,
   onClear,
   onStamps,
+  onPast,
   family = false
 }: {
   pen: Pen;
@@ -99,6 +103,7 @@ export function Tools({
   canRedo: boolean;
   onClear: () => void;
   onStamps: () => void;
+  onPast?: () => void; // 🗂️ From past months (the month, not a week)
   family?: boolean; // a family screen decorates: stamps, writing, moving; no pens, no wiping the month
 }) {
   const tool = (t: Tool) => setPen({ ...pen, tool: t });
@@ -203,6 +208,14 @@ export function Tools({
         <Ic d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM3 16l5-5 4 4 3-3 6 6M15.5 9.5h.01" />
         Pictures
       </button>
+      {onPast && (
+        <button type="button" className="tool medium" id="pastBtn" aria-label="From past months" onClick={onPast}>
+          <span className="emo" aria-hidden="true">
+            🗂️
+          </span>
+          Past months
+        </button>
+      )}
       <button
         type="button"
         className={'tool' + (pen.tool === 'erase' ? ' on' : '')}

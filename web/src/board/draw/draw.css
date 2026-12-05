@@ -575,3 +575,86 @@
   font: inherit;
   cursor: pointer;
 }
+/* 🗂️ From past months: the month small, its pieces beside it */
+.cork .tool .emo {
+  font-size: 18px;
+  line-height: 1;
+}
+.pastnav {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.pastnav select {
+  flex: 0 1 220px;
+}
+.pastbody {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-start;
+}
+.pastprev {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #141414;
+  touch-action: none;
+  cursor: crosshair;
+}
+.pastprev .slate {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+.pastprev .artSvg,
+.pastprev .gifLayer,
+.pastmarks {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.pastmarks rect {
+  fill: none;
+  stroke: #f2d479;
+  stroke-width: 4;
+  stroke-dasharray: 10 6;
+}
+.pastmarks rect.band {
+  stroke: var(--chalk);
+  stroke-width: 2;
+}
+.pastlist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  flex: 1 1 300px;
+  max-height: 340px;
+  overflow: auto;
+}
+.pastpiece {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 140px;
+  font-size: 15px;
+  text-align: center;
+  cursor: pointer;
+}
+.pastpiece input {
+  position: absolute;
+  opacity: 0;
+}
+.pastpiece .thumb {
+  outline: 3px solid transparent;
+}
+.pastpiece.on .thumb {
+  outline-color: #f2d479;
+}
+.pastprev .pastgap {
+  visibility: hidden;
+}

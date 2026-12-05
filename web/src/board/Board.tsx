@@ -159,8 +159,9 @@
                         colby
                         claude
 
- 1.5.0    2026-12-05   joshua    School lunch on its days (lib/lunch.ts).
-                        claude
+ 1.5.0    2026-12-05   joshua    School lunch on its days (lib/lunch.ts);
+                        claude    🗂️ Past months in Draw (the month's
+                                  pieces placed like a stamp).
 ===============================================================================
 */
 
@@ -236,12 +237,13 @@ const EDITING = {
   PhotosEditor: later(() => import('./editors/PhotosEditor.tsx').then(m => m.PhotosEditor)),
   NotesEditor: later(() => import('./editors/NotesEditor.tsx').then(m => m.NotesEditor)),
   Library: later(() => import('./draw/Library.tsx').then(m => m.Library)),
+  PastMonths: later(() => import('./draw/PastMonths.tsx').then(m => m.PastMonths)),
   Tools: later(() => tools().then(m => m.Tools)),
   TextSheet: later(() => tools().then(m => m.TextSheet)),
   RecolorSheet: later(() => tools().then(m => m.RecolorSheet)),
   SaveStampSheet: later(() => tools().then(m => m.SaveStampSheet))
 };
-const { EventEditor, BorderEditor, StyleEditor, TitleEditor, PhotosEditor, NotesEditor, Library } = EDITING;
+const { EventEditor, BorderEditor, StyleEditor, TitleEditor, PhotosEditor, NotesEditor, Library, PastMonths } = EDITING;
 const { Tools, TextSheet, RecolorSheet, SaveStampSheet } = EDITING;
 
 const W = 1252;
@@ -333,6 +335,7 @@ type Editing =
   | { k: 'text'; item: Item | null; at: [number, number] }
   | { k: 'recolor' }
   | { k: 'library' }
+  | { k: 'past' }
   | { k: 'stamp' }
   | { k: 'photos' }
   | { k: 'notes' }
@@ -1272,6 +1275,7 @@ export function Board({
                   canUndo={ed.canUndo}
                   canRedo={ed.canRedo}
                   onStamps={() => setEditing({ k: 'library' })}
+                  onPast={week ? undefined : () => setEditing({ k: 'past' })}
                   onClear={() => {
                     const all = view.items.filter(x => x.id >= 0 && !x.e);
                     if (
@@ -1480,6 +1484,19 @@ export function Board({
             closeEditor();
             setPen(p => (p.tool === 'erase' || p.tool === 'text' ? { ...p, tool: 'select' } : p));
             setPlacing({ st, k });
+          }}
+        />
+      )}
+      {editing?.k === 'past' && shown && (
+        <PastMonths
+          now={shown}
+          bg={sf.lum}
+          wide={!notesOn}
+          onClose={closeEditor}
+          onPick={st => {
+            closeEditor();
+            setPen(p => (p.tool === 'erase' || p.tool === 'text' ? { ...p, tool: 'select' } : p));
+            setPlacing({ st, k: 1 });
           }}
         />
       )}

@@ -17,6 +17,9 @@ one also appear on the GitHub Releases page. Versions follow [semantic versionin
 - **Security fix:** the admin console's settings, people and security could be reached by a signed-in screen
   that wrote the address in other capital letters (like `/api/Users`). Capital letters still work in addresses
   (`/Admin`, `/Edit`), and now get the same checks.
+- **🗂️ Past months, in ✏️ Draw:** bring back what you drew before. It opens on last year's same month, with
+  its calendar and art; tap or drag over what you want (or tick it in the list), then place it on this month
+  like a stamp. Nothing is copied by itself, and the old month stays as it was.
 - **Adding a language is easier:** one file and one line (CONTRIBUTING.md → Adding a language), and a check lists
   the words still to translate. A language that's partly done can come in: the rest stays English. Nothing changes
   on your board.
