@@ -71,7 +71,7 @@ own pages use. Screens fetch `/api/lunch/days?ym=` and show the menus that scree
   - `picturesInPdf`: a PDF built in the test around a JPEG made with `remade(PNG, 'jpg')` from
     `test/sample-pictures.ts` returns exactly those JPEG bytes; a PDF with no image returns `[]`; random bytes
     return `[]` (never throws).
-  - `daysFromWords`, from words laid out in the test (two columns 300 px wide, two rows 400 px apart):
+  - `daysFromWords`, from words laid out in the test (two columns 450 px wide, two rows 400 px apart):
     - each heading `Tuesday, December 1` gets the words below it in its own column; `entrees` are the lines
       between a line matching `/entr[eé]e|lunch/i` and the next matching `/sides|veggie|fruit/i`, with leading
       `1.`/`2.`/`|.`/`I.` removed and a line starting `(` joined to the one before;

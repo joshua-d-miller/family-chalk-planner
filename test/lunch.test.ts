@@ -1,0 +1,181 @@
+/*
+===============================================================================
+ Family Chalk Planner | Tests | lunch.test.ts
+===============================================================================
+ Version:   1.5.0
+ Author:    Joshua D. Miller, Claude
+ Created:   2026-12-05
+ Updated:   2026-12-05
+
+ Purpose:
+     School lunch: the picture out of a PDF menu, reading a menu's layout
+     (each word goes to the day heading above it, by where it is on the
+     page), reading a menu picture, Nutrislice menus, and the board's
+     lunch routes.
+===============================================================================
+ CHANGELOG
+===============================================================================
+ Version   Date         Author    Description
+ -------   ----------   -------   --------------------------------------------
+ 1.5.0    2026-12-05   joshua    New file.
+                        claude
+===============================================================================
+*/
+
+import test from 'node:test';
+import assert from 'node:assert';
+import { picturesInPdf } from '../server/lunch/pdf.ts';
+import { daysFromWords } from '../server/lunch/layout.ts';
+import type { OcrWord } from '../server/lunch/layout.ts';
+import { remade } from '../server/images.ts';
+import { PNG } from './sample-pictures.ts';
+
+// ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
+// ------------------ //
+// | Building menus | //
+// ------------------ //
+// A PDF around a JPEG, the way a scanner makes one; and words laid out the  //
+// way OCR gives them (each with its box on the page and its line).          //
+export function pdfAround(jpg: Buffer): Buffer {
+  return Buffer.concat([
+    Buffer.from(
+      '%PDF-1.4\n1 0 obj\n<< /Type /XObject /Subtype /Image /Width 2 /Height 2 /ColorSpace /DeviceRGB ' +
+        `/BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`
+    ),
+    jpg,
+    Buffer.from('\nendstream\nendobj\ntrailer\n<< >>\n%%EOF\n')
+  ]);
+}
+let lineNo = 0;
+// one line of words starting at x, y (each word 10 px a letter, 20 px high)
+function line(text: string, x: number, y: number, ln = ++lineNo): OcrWord[] {
+  const out: OcrWord[] = [];
+  for (const t of text.split(' ')) {
+    out.push({ text: t, x0: x, y0: y, x1: x + t.length * 10, y1: y + 20, line: ln });
+    x += t.length * 10 + 10;
+  }
+  return out;
+}
+// a day's box: its heading, then what's under it, 30 px a line
+function box(heading: string, x: number, y: number, body: string[]): OcrWord[] {
+  return [...line(heading, x, y), ...body.flatMap((b, i) => line(b, x, y + 40 + i * 30))];
+}
+const BODY = (a: string, b: string) => [
+  'Breakfast: Mini Waffles,',
+  'Today’s Entree Choices',
+  '|. ' + a,
+  '2. ' + b,
+  'Featured Veggie & Fruit Sides',
+  'Apple Slices'
+];
+
+// ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
+// --------------------------- //
+// | The picture out of a PDF | //
+// --------------------------- //
+test('the picture out of a scanned PDF menu', async () => {
+  const jpg = (await remade(PNG, 'jpg'))!.buf;
+  assert.deepEqual(picturesInPdf(pdfAround(jpg)), [jpg]);
+  assert.deepEqual(picturesInPdf(Buffer.from('%PDF-1.4\n1 0 obj\n<< /Type /Page >>\nendobj\n%%EOF')), []);
+  assert.deepEqual(picturesInPdf(Buffer.from('not a pdf at all')), []);
+  assert.deepEqual(picturesInPdf(Buffer.from('%PDF /Filter /DCTDecode /Length 999999 >>\nstream\nabc')), []);
+});
+
+// ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
+// ------------------------ //
+// | Reading a menu's page | //
+// ------------------------ //
+test('each day gets the words under its own heading', () => {
+  const words = [
+    ...box('Tuesday, December 1', 0, 0, BODY('Walking Taco with Beef', 'SW Veggie Cheese Quesadilla')),
+    ...box('Wed., December 2', 450, 0, BODY('Toasted Turkey Sub', 'Italian Dunkers')),
+    ...box('Tuesday, December 8', 0, 400, BODY('Mandarin Orange Chicken', 'Warm Cheese Pretzel')),
+    ...box('Wed., December 9', 450, 400, BODY('All Beef Hot Dog', 'Cheese Pierogies'))
+  ];
+  const days = daysFromWords(words, '2026-12-05');
+  assert.deepEqual(
+    days.map(d => [d.date, d.entrees]),
+    [
+      ['2026-12-01', ['Walking Taco with Beef', 'SW Veggie Cheese Quesadilla']],
+      ['2026-12-02', ['Toasted Turkey Sub', 'Italian Dunkers']],
+      ['2026-12-08', ['Mandarin Orange Chicken', 'Warm Cheese Pretzel']],
+      ['2026-12-09', ['All Beef Hot Dog', 'Cheese Pierogies']]
+    ]
+  );
+  assert.deepEqual(days[0].box, [
+    'Breakfast: Mini Waffles,',
+    'Today’s Entree Choices',
+    '|. Walking Taco with Beef',
+    '2. SW Veggie Cheese Quesadilla',
+    'Featured Veggie & Fruit Sides',
+    'Apple Slices'
+  ]);
+});
+
+test('a line in brackets belongs to the dish above it', () => {
+  const days = daysFromWords(
+    box('Wed., December 2', 0, 0, [
+      'Today’s Entree Choices',
+      '1. Toasted Turkey Sub',
+      '(with pork bacon & cheese)',
+      '2. Italian Dunkers',
+      'Featured Veggie & Fruit Sides'
+    ]),
+    '2026-12-05'
+  );
+  assert.deepEqual(days[0].entrees, ['Toasted Turkey Sub (with pork bacon & cheese)', 'Italian Dunkers']);
+});
+
+test('two headings read as one line are two days', () => {
+  const ln = ++lineNo;
+  const words = [
+    ...line('Monday, November 30', 0, 0, ln),
+    ...line('Tuesday, December |', 450, 0, ln),
+    ...BODY('Chicken Nuggets & Roll', 'Cheesy Pull-Apart').flatMap((b, i) => line(b, 0, 40 + i * 30)),
+    ...BODY('Walking Taco with Beef', 'SW Veggie Cheese Quesadilla').flatMap((b, i) => line(b, 450, 40 + i * 30))
+  ];
+  assert.deepEqual(
+    daysFromWords(words, '2026-12-05').map(d => [d.date, d.entrees[0]]),
+    [
+      ['2026-11-30', 'Chicken Nuggets & Roll'],
+      ['2026-12-01', 'Walking Taco with Beef']
+    ]
+  );
+});
+
+test('a 1 read as | or I is still a 1', () => {
+  const words = [
+    ...box('Tuesday, December I5', 0, 0, BODY('Sloppy Joe', 'Macaroni & Cheese')),
+    ...box('Friday, December Il', 450, 0, BODY('Chicken Patty', 'French Bread Pizza'))
+  ];
+  assert.deepEqual(
+    daysFromWords(words, '2026-12-05').map(d => d.date),
+    ['2026-12-11', '2026-12-15']
+  );
+});
+
+test('what’s drawn under the last row is no day’s', () => {
+  const words = [
+    ...box('Monday, December 14', 0, 0, BODY('Chicken Nuggets', 'Chana Masala')),
+    ...box('Monday, December 21', 0, 400, BODY('Popcorn Chicken', 'Yogurt Parfait')),
+    ...line('Warm Up with a hot lunch!', 0, 1000)
+  ];
+  const last = daysFromWords(words, '2026-12-05').at(-1)!;
+  assert.equal(last.date, '2026-12-21');
+  assert.ok(!last.box.some(l => /Warm Up/.test(l)), last.box.join(' / '));
+});
+
+test('the year is the one nearest the day the menu came', () => {
+  const words = [
+    ...box('Monday, November 30', 0, 0, BODY('A', 'B')),
+    ...box('Monday, January 4', 450, 0, BODY('C', 'D'))
+  ];
+  assert.deepEqual(
+    daysFromWords(words, '2026-12-05').map(d => d.date),
+    ['2026-11-30', '2027-01-04']
+  );
+});
+
+test('a heading with nothing under it is no day', () => {
+  assert.deepEqual(daysFromWords(line('Thursday, December 24', 0, 0), '2026-12-05'), []);
+});
