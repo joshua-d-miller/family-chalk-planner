@@ -136,6 +136,9 @@
  1.5.0    2026-12-05   joshua    A screen picks the school lunch menus
                         claude    it shows (family screens too); /lunch
                                   is a board page. Backups are the admin's.
+                                  Addresses are checked in lower case, as
+                                  routes match them (/api/Users is
+                                  /api/users).
 ===============================================================================
 */
 
@@ -624,7 +627,7 @@ export function setup(
       'Cross-Origin-Opener-Policy': 'same-origin'
     });
     if (req.secure) res.set('Strict-Transport-Security', 'max-age=15552000');
-    const p = req.path;
+    const p = req.path.toLowerCase(); // (addresses match in any letters: /Admin is /admin)
     res.set(
       'Content-Security-Policy',
       p === '/admin' || p === '/join'
@@ -777,25 +780,27 @@ export function setup(
   // the screen what to do: sign in, pair, or sign in to the console again.  //
   app.use('/api', (req, res, next) => {
     const write = !(req.method === 'GET' || req.method === 'HEAD');
+    // routes match in any letters (/api/Users is /api/users), so the lists are checked that way too
+    const at = req.path.toLowerCase();
     if (write && req.get('X-Chalk') !== '1') return res.status(403).json({ error: 'Missing request header' }); // no cross-site form posts
     // the app: people sign in to Home Assistant, not to the board
-    if (haApp() && (/^\/(account|passkey)\//.test(req.path) || /^\/users\/(invite|reinvite)/.test(req.path)))
+    if (haApp() && (/^\/(account|passkey)\//.test(at) || /^\/users\/(invite|reinvite)/.test(at)))
       return res.status(403).json({ error: 'Sign-in is Home Assistant’s: open the board from Home Assistant' });
-    if (PUBLIC.some(r => r.test(req.path)) || SELF.some(r => r.test(req.path))) return next();
+    if (PUBLIC.some(r => r.test(at)) || SELF.some(r => r.test(at))) return next();
     // which language (a screen not paired yet shows its pairing code in the board's language)
-    if (!write && req.path === '/lang') return next();
-    const need = ADMIN.some(r => r.test(req.path))
+    if (!write && at === '/lang') return next();
+    const need = ADMIN.some(r => r.test(at))
       ? RANK.admin
       : !write
         ? RANK.view
-        : FAMILY_POSTS.has(req.path)
+        : FAMILY_POSTS.has(at)
           ? RANK.family
-          : req.path === '/screen-error' || req.path === '/screen-status' || req.path === '/screen/power'
+          : at === '/screen-error' || at === '/screen-status' || at === '/screen/power'
             ? RANK.view // (a screen's own: what it reports, and its screen off and on: server/screenpower.ts)
             : RANK.editor;
     const have = rankOf(req);
     if (have >= need) return next();
-    if (write && req.path === '/chores/check' && kidOf(req)) return next(); // a kid's tablet: only their own (checked in the route)
+    if (write && at === '/chores/check' && kidOf(req)) return next(); // a kid's tablet: only their own (checked in the route)
     if (need === RANK.admin && userOf(req)?.role === 'admin')
       return res.status(401).json({ error: 'Sign in to the admin console again', admin: true });
     if (!have) return res.status(401).json({ error: 'Pair this screen or sign in first', pair: true });

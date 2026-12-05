@@ -15,7 +15,8 @@ one also appear on the GitHub Releases page. Versions follow [semantic versionin
   A file that isn't a board backup is refused, and the board as it was is kept as a copy, so a restore can be
   undone. The board restarts with the backup in a few seconds.
 - **Security fix:** the admin console's settings, people and security could be reached by a signed-in screen
-  that wrote the address in other capital letters (like `/api/Users`). Addresses now only match as written.
+  that wrote the address in other capital letters (like `/api/Users`). Capital letters still work in addresses
+  (`/Admin`, `/Edit`), and now get the same checks.
 - **Adding a language is easier:** one file and one line (CONTRIBUTING.md → Adding a language), and a check lists
   the words still to translate. A language that's partly done can come in: the rest stays English. Nothing changes
   on your board.

@@ -91,10 +91,8 @@
 
  1.5.0    2026-12-05   joshua    School lunch (server/lunch/lunch.ts);
                         claude    a restore from the admin console goes in
-                                  before the database opens. Addresses
-                                  match only as written (/api/Backup is
-                                  not /api/backup); an upload may take an
-                                  hour.
+                                  before the database opens; an upload may
+                                  take an hour.
 ===============================================================================
 */
 
@@ -238,8 +236,6 @@ watchDay(() => clock.today(), broadcast);
 // | The web server | //
 // ------------------ //
 const app = express();
-// routes match only as written: /api/Backup isn't /api/backup, so no route slips past the rank check's lists
-app.set('case sensitive routing', true);
 app.use(express.json({ limit: '2mb' }));
 app.set('trust proxy', cfg.trustProxy);
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //

@@ -228,8 +228,17 @@ test('only an admin may download or restore', async () => {
   assert.equal((await screen.api('/api/backup/copies')).status, 403);
   // the address in other letters isn't a way round the check
   for (const p of ['/api/Backup/download?copy=now', '/api/BACKUP/copies', '/api/Users'])
-    assert.notEqual((await screen.api(p)).status, 200, p);
-  assert.notEqual((await screen.post('/api/Backup/restore', { copy: 'x' })).status, 200);
+    assert.equal((await screen.api(p)).status, 403, p);
+  assert.equal((await screen.post('/api/Backup/restore', { copy: 'x' })).status, 403);
+  // and capital letters still open the pages, with their own protections
+  const admin = await fetch(base + '/Admin');
+  assert.equal(admin.status, 200);
+  assert.equal(
+    admin.headers.get('content-security-policy'),
+    (await fetch(base + '/admin')).headers.get('content-security-policy')
+  );
+  assert.equal((await screen.api('/Edit')).status, 200);
+  assert.equal((await api('/api/Backup/copies')).status, 200, 'an admin, any letters');
 });
 
 test('a backup restored: the board restarts as it was, and the restore can be undone', async () => {
