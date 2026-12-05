@@ -25,20 +25,20 @@
 ===============================================================================
 */
 
-import type { ArtItem } from '../Art.tsx';
-
-export type Piece = { key: string; label: string; items: ArtItem[] };
+// (what's read of an item: its own type here, so the tests load this without the board's React files)
+type Item = { id: number; g?: unknown; k?: unknown; s?: unknown };
+export type Piece<T extends Item = Item> = { key: string; label: string; items: T[] };
 
 // the piece an item belongs to
-export const pieceKey = (it: ArtItem) => (it.g ? 'g:' + it.g : it.k ? 'id:' + it.id : 'lines');
+export const pieceKey = (it: Item) => (it.g ? 'g:' + it.g : it.k ? 'id:' + it.id : 'lines');
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
 // ---------------------- //
 // | A month, in pieces | //
 // ---------------------- //
 // In the order each was first drawn.                                       //
-export function piecesOf(items: ArtItem[]): Piece[] {
-  const by = new Map<string, ArtItem[]>();
+export function piecesOf<T extends Item>(items: T[]): Piece<T>[] {
+  const by = new Map<string, T[]>();
   for (const it of items) {
     const k = pieceKey(it);
     by.set(k, [...(by.get(k) || []), it]);
