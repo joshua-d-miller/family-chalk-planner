@@ -28,6 +28,7 @@ import { picturesInPdf } from '../server/lunch/pdf.ts';
 import { daysFromWords } from '../server/lunch/layout.ts';
 import type { OcrWord } from '../server/lunch/layout.ts';
 import { readMenu } from '../server/lunch/ocr.ts';
+import { nutrisliceLink, nutrisliceWeek, daysFromNutrislice } from '../server/lunch/nutrislice.ts';
 import { remade, svgAsPng } from '../server/images.ts';
 import { PNG } from './sample-pictures.ts';
 
@@ -220,4 +221,60 @@ test('a menu picture is read into its days', { timeout: 120_000 }, async () => {
     days.map(d => [d.date, d.entrees]),
     ['2026-12-01', '2026-12-02', '2026-12-08', '2026-12-09'].map(d => [d, ['Walking Taco', 'Cheese Quesadilla']])
   );
+});
+
+// ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
+// -------------------- //
+// | Nutrislice menus | //
+// -------------------- //
+test('a Nutrislice menu link', () => {
+  const n = { district: 'springfield', school: 'lincoln-elementary', menu: 'lunch' };
+  assert.deepEqual(nutrisliceLink('https://springfield.nutrislice.com/menu/lincoln-elementary/lunch'), n);
+  assert.deepEqual(nutrisliceLink('https://springfield.nutrislice.com/menu/lincoln-elementary/lunch/2026-12-07'), n);
+  assert.deepEqual(nutrisliceLink('https://Springfield.Nutrislice.com/menu/lincoln-elementary/lunch?mode=x#y'), n);
+  for (const bad of [
+    'https://springfield.nutrislice.com.evil.example/menu/a/lunch',
+    'https://nutrislice.com/menu/a/lunch',
+    'http://springfield.nutrislice.com/menu/a/lunch',
+    'https://springfield.nutrislice.com/menu/../../admin/lunch',
+    'https://springfield.nutrislice.com/menu/Lincoln/lunch',
+    'https://user:pw@springfield.nutrislice.com/menu/a/lunch',
+    'https://springfield.nutrislice.com/menu/a',
+    'not a link'
+  ])
+    assert.equal(nutrisliceLink(bad), null, bad);
+});
+
+test('a Nutrislice week’s address', () => {
+  const n = { district: 'springfield', school: 'lincoln-elementary', menu: 'lunch' };
+  assert.equal(
+    nutrisliceWeek(n, '2026-12-07'),
+    'https://springfield.api.nutrislice.com/menu/api/weeks/school/lincoln-elementary/menu-type/lunch/2026/12/07/'
+  );
+  assert.equal(
+    nutrisliceWeek(n, '2026-12-07', 'http://127.0.0.1:4999'),
+    'http://127.0.0.1:4999/menu/api/weeks/school/lincoln-elementary/menu-type/lunch/2026/12/07/'
+  );
+});
+
+test('a Nutrislice week read into its days', () => {
+  const food = (name: string) => ({ is_section_title: false, food: { name } });
+  const title = (text: string) => ({ is_section_title: true, text });
+  const week = {
+    days: [
+      {
+        date: '2026-12-07',
+        menu_items: [title('Entrees'), food('Pizza'), food('Chicken Wrap'), title('Sides'), food('Corn'), food('Milk')]
+      },
+      { date: '2026-12-08', menu_items: [food('Tacos'), food('Rice')] },
+      { date: '2026-12-09', menu_items: [] },
+      { date: 'soon', menu_items: [food('X')] }
+    ]
+  };
+  assert.deepEqual(daysFromNutrislice(week), [
+    { date: '2026-12-07', entrees: ['Pizza', 'Chicken Wrap'], box: ['Pizza', 'Chicken Wrap', 'Corn', 'Milk'] },
+    { date: '2026-12-08', entrees: ['Tacos', 'Rice'], box: ['Tacos', 'Rice'] }
+  ]);
+  for (const odd of [null, 'a string', 42, { days: 'no' }, { days: [null, { date: '2026-12-07' }] }])
+    assert.deepEqual(daysFromNutrislice(odd), []);
 });
