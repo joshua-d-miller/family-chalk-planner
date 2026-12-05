@@ -2,9 +2,9 @@
 ===============================================================================
  Family Chalk Planner | Tests | settings.test.ts
 ===============================================================================
- Version:   1.2.8
+ Version:   1.5.0
  Author:    Joshua D. Miller, Claude
- Updated:   2026-11-24
+ Updated:   2026-12-05
 
  Purpose:
      Admin console → ⚙️ Board: settings saved in the database override
@@ -24,6 +24,9 @@
 
  1.2.8    2026-11-24   joshua    Its board's setup code comes from the
                         claude    board's log (watchLog()).
+
+ 1.5.0    2026-12-05   joshua    The request limit: only the tests can raise it.
+                        claude
 ===============================================================================
 */
 
@@ -37,6 +40,7 @@ import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { makeAdmin, client, watchLog } from './helpers.ts';
 import * as mockCaldav from './mock-caldav.ts';
+import { readConfig } from '../server/config.ts';
 
 const PORT = 3996,
   DAV = 5996,
@@ -332,4 +336,13 @@ test('only admins see or change settings', async () => {
   const anon = client(base, '');
   assert.equal((await anon.api('/api/board-settings')).status, 401);
   assert.equal((await anon.post('/api/board-settings', { values: { BOARD_TITLE: 'x' } })).status, 401);
+});
+
+test('the request limit: 3000 a minute on a real board; only the tests can raise it', () => {
+  const limit = (env: Record<string, string>) => readConfig(env, '/app', '/data').requestLimit;
+  assert.equal(limit({}), 3000);
+  assert.equal(limit({ REQUEST_LIMIT: '5' }), 3000, 'not outside the tests');
+  assert.equal(limit({ NODE_ENV: 'production', REQUEST_LIMIT: '100000' }), 3000);
+  assert.equal(limit({ NODE_ENV: 'test', REQUEST_LIMIT: '100000' }), 100000);
+  assert.equal(limit({ NODE_ENV: 'test' }), 3000);
 });

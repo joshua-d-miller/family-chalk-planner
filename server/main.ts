@@ -92,7 +92,8 @@
  1.5.0    2026-12-05   joshua    School lunch (server/lunch/lunch.ts);
                         claude    a restore from the admin console goes in
                                   before the database opens; an upload may
-                                  take an hour.
+                                  take an hour. The request limit comes from
+                                  the settings (only the tests raise it).
 ===============================================================================
 */
 
@@ -252,7 +253,7 @@ let limitKeyOf: (req: express.Request) => string | null = () => null; // set onc
 app.use(
   rateLimit({
     windowMs: 60e3,
-    limit: 3000,
+    limit: cfg.requestLimit,
     standardHeaders: 'draft-8',
     legacyHeaders: false,
     keyGenerator: req => limitKeyOf(req) || ipKeyGenerator(req.ip || ''),

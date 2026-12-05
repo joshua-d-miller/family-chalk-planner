@@ -52,6 +52,8 @@
 
  1.5.0    2026-12-05   joshua    A stand-in Google Drive and Nutrislice
                         claude    (school lunch).
+                                  The boards take more requests a minute:
+                                  every tablet shares one sign-in.
 ===============================================================================
 */
 
@@ -145,6 +147,8 @@ async function startBoard(workerIndex: number) {
     env: {
       ...process.env,
       NODE_ENV: 'test',
+      // every tablet here shares one sign-in, and a busy run goes past a home's 3000 a minute
+      REQUEST_LIMIT: '100000',
       PORT: String(port),
       BIND: '127.0.0.1',
       DATA_DIR: data,

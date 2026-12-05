@@ -2,9 +2,9 @@
 ===============================================================================
  Family Chalk Planner | Tests | Browser | holidays-photos.spec.ts
 ===============================================================================
- Version:   1.4.0
+ Version:   1.5.0
  Author:    Joshua D. Miller, Colby Way, Claude
- Updated:   2026-11-28
+ Updated:   2026-12-05
 
  Purpose:
      Holidays (hide one, bring it back), ⚙️ Settings for editors, and the
@@ -26,6 +26,9 @@
 
  1.4.0     2026-11-28   joshua    The month title is measured once its font is
                         claude    in.
+
+ 1.5.0    2026-12-05   joshua    The title test waits for the calendar's days
+                        claude    and puts the title back even if it fails.
 ===============================================================================
 */
 
@@ -90,21 +93,23 @@ test('photos beside the month name, and room to draw instead', async ({ as, boar
 
 test('the month title fits above the calendar, even extra large', async ({ as, board }) => {
   const page = await as('tablet');
-  const mid = await page.evaluate(() =>
-    [...document.querySelectorAll<HTMLElement>('#grid [data-date]')][15].dataset.date.slice(0, 7)
-  );
+  // (the calendar drawn first: on a busy machine it can come a moment after the page)
+  const mid = (await page.locator('#grid [data-date]').nth(15).getAttribute('data-date'))!.slice(0, 7);
   await board.admin.post('/api/meta', { ym: mid, title: { f: 3, c: '#F3A35E', o: '#FFFFFF', z: 90 } });
-  await page.reload();
-  await page.locator('#monthName .mn').waitFor();
-  await page.evaluate(() => document.fonts.ready);
-  // (measured until the title has settled: its font comes in, then it's fitted; WebKit is sometimes slower)
-  const top = () =>
-    page.evaluate(() => {
-      const s = document.getElementById('slate').getBoundingClientRect(),
-        t = document.querySelector('#monthName .mn').getBoundingClientRect(),
-        k = s.width / 1252;
-      return (t.top - s.top) / k;
-    });
-  await expect.poll(top).toBeGreaterThan(-25); // the letters sit lower than their box; the box isn't pushed off the top
-  await board.admin.post('/api/meta', { ym: mid, title: null });
+  try {
+    await page.reload();
+    await page.locator('#monthName .mn').waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    // (measured until the title has settled: its font comes in, then it's fitted; WebKit is sometimes slower)
+    const top = () =>
+      page.evaluate(() => {
+        const s = document.getElementById('slate').getBoundingClientRect(),
+          t = document.querySelector('#monthName .mn').getBoundingClientRect(),
+          k = s.width / 1252;
+        return (t.top - s.top) / k;
+      });
+    await expect.poll(top).toBeGreaterThan(-25); // the letters sit lower than their box; the box isn't pushed off the top
+  } finally {
+    await board.admin.post('/api/meta', { ym: mid, title: null });
+  }
 });

@@ -39,6 +39,8 @@
  1.5.0    2026-12-05   joshua    The board's language: any in LANGUAGES.
                         claude    Stand-ins for Google Drive and Nutrislice
                                   (school lunch), in the tests only.
+                                  A test-only request limit (REQUEST_LIMIT,
+                                  read only when NODE_ENV=test).
 ===============================================================================
 */
 
@@ -154,6 +156,8 @@ export function readConfig(env: NodeJS.ProcessEnv, appDir: string, dataDir: stri
     trustProxy: env.TRUST_PROXY || 'loopback, uniquelocal', // the reverse proxy, for the client address
     allowPrivateLinks: env.ALLOW_PRIVATE_LINKS === '1', // tests only
     testRoutes: env.NODE_ENV === 'test',
+    // requests a minute for each person, screen or address; the browser tests share one sign-in across many tabs
+    requestLimit: (env.NODE_ENV === 'test' && Number(env.REQUEST_LIMIT)) || 3000,
     // stand-ins for Google Drive and Nutrislice, in the tests only
     lunch:
       env.NODE_ENV === 'test'
