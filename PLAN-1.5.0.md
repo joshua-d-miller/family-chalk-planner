@@ -39,12 +39,25 @@ Easiest first; the demo last so it shows everything else. **Step 0 comes first a
    - **The guide** in CONTRIBUTING.md: copy `shared/i18n-es.ts`, translate, add one line to the list, run
      `npm test` for what's left, open a pull request.
    - Nothing changes for families: English and Spanish work as now.
-2. **School lunch.**
-   - Docs: a school menu published as a calendar link works today; say so in `docs/calendars.md`.
-   - **Nutrislice**, which many districts use and which has no calendar feed: a source that takes the
-     district and school (from the menu page's address) and turns each school day's menu into an all-day entry
-     ("🍕 Lunch: pizza") on the days and in Notes. Nutrislice has no documented feed: it reads the data its own
-     menu pages use, so it must fail quietly (keep the last menu, say why in the log) when that changes.
+2. **School lunch** (designed with Josh, 2026-12-05). Two kinds of menu, any number of them (one per school):
+   - **A menu** has a name ("Lincoln Elementary"), a color, the kids it's for (the board's people), and a source:
+     - **A Nutrislice menu link** (`https://<district>.nutrislice.com/menu/<school>/lunch`): read each week from the
+       data Nutrislice's own pages use (undocumented: it keeps the last good menu and says why in the log).
+     - **A Google Drive PDF link**: downloaded once and kept, read by OCR (tesseract.js: nothing to install, Pi,
+       Docker and the Home Assistant add-on alike). A new link each month, pasted by a parent; the month comes
+       from the menu itself. Josh's school's menu is a scanned picture, Monday–Friday boxes headed "Tuesday,
+       December 1" with Breakfast, "Today's Entree Choices" (1., 2.) and "Featured Veggie & Fruit Sides";
+       Tesseract read all 18 days (`|`, `I` for `1` are fixed where a number must be).
+   - **On the days**: "🍽️ Walking Taco · SW Veggie Quesadilla"; tapping the day shows the whole box. **🍽️ Lunch**,
+     a page, shows a PDF menu's picture. When reading fails the days stay empty and the picture still shows: a
+     guessed lunch is never shown.
+   - **Where it's set**: on the board's screens, ⚙️ Settings → 🍽️ School lunch (anyone who can edit), not the
+     admin console. **Which menus a screen shows**: 🏠 every screen, or 🖥️ this screen's own; a kid's tablet shows
+     their school's by itself; the wall's in the console → 📺 Screens.
+   - **A reminder**: in a month's last days, editors' screens show "🍽️ Add January's lunch menu" in Notes when a PDF
+     menu has nothing for the next month.
+   - **Not in it**: the school's own website (behind a bot check the board mustn't get round), menus already
+     published as calendar links (they work today: say so in `docs/calendars.md`), other file kinds.
 3. **Backup and restore in the admin console.**
    - **Download backup**: the newest nightly copy, or one made now, with the key.
    - **Restore**: upload a backup or pick a nightly copy. It replaces everything and restarts the board, so it
@@ -121,7 +134,6 @@ rules then, and post the demo link.
 
 ## Left to each piece's design
 - The demo: where it's hosted, and how the stand-in is kept in step with the server.
-- Nutrislice: how the console asks for the school, and how far ahead it reads.
 - Restore in the Home Assistant add-on, and how a restore checks a file really is a board backup.
 - From past months: how far back it looks, and whether it shows the week views' art too.
 - Stickers from drawings: whether a kid's tablet needs a grown-up's OK before a sticker is kept.
