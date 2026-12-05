@@ -130,7 +130,9 @@ The board runs on Node.js, which the installer sets up from NodeSource:
   yourself ([nodejs.org](https://nodejs.org/)) to keep getting updates; a new install stops and asks for it.
 
 ## Backups
-Every night the board writes a consistent copy of its database to `BACKUP_DIR` (default `data/backup`) and keeps 14 of them. Uploaded GIFs live in `BACKUP_DIR/media`. Back up that folder with your usual tools (it has everything, settings included). The photo cache and face finder can always be rebuilt, so they don't need backing up.
+**The easy way:** the admin console's ⚙️ Board → 💾 Backup. **Download a backup** gives one `.tar` file with everything: the database, `secret.key` and the pictures (`media/`). Any computer opens it. Keep it somewhere safe, since it holds the key to the passwords saved in ⚙️ Board. To restore, pick **Restore a backup file** (on this board or a new one), or **Restore** next to one of the copies on the board. The board checks the file first (a file that isn't a board backup, or one from a newer version of the board, is refused and nothing changes), keeps the board as it is now as a copy, and restarts with the backup in a few seconds. To undo a restore, restore the copy from just before it ("The board just before a restore"). Pictures in the backup are added; none are deleted.
+
+Every night the board writes a consistent copy of its database to `BACKUP_DIR` (default `data/backup`) and keeps 14 of them. Uploaded GIFs and lunch menu pictures live in `BACKUP_DIR/media`. Back up that folder with your usual tools (it has everything, settings included). The photo cache and face finder can always be rebuilt, so they don't need backing up.
 
 Everything lives in one SQLite file (`data/chalkboard.db`, readable by the service only): calendar art, settings, screens, people and the activity log. SQLite is the right fit for a household board — one small file, no database server to run, crash-safe, and checked on every start (a problem shows in `journalctl`).
 
@@ -153,7 +155,7 @@ A backup restores everything, sign-ins included. Each person's authenticator-app
 
 **Restoring:** put back `secret.key` together with the database from the same backup folder (below). Using your own key instead (for example from a password manager): set `SECRET_KEY` in the service (`systemctl edit family-chalk-planner` → `Environment=SECRET_KEY=…`) or in Docker's `environment:`; then the file isn't used. Changing it means entering the passwords again.
 
-**Restore:**
+**Restore by hand** (the console's 💾 Backup does this for you):
 ```bash
 systemctl stop family-chalk-planner
 cd /opt/family-chalk-planner/data

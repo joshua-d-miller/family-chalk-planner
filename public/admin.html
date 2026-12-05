@@ -422,6 +422,17 @@ button:disabled{opacity:.5;cursor:default}
         <select id="bfAuto" data-k="AUTO_UPDATE"><option value="">(default: no, I’ll press Update now)</option><option value="off">No, I’ll press Update now</option><option value="on">Yes, overnight (small updates only; bigger ones wait for Update now)</option></select>
         <p class="dim" style="font-size:14px;margin:4px 0 0">Every update backs up the board’s database first. If the new version doesn’t start properly, the board goes back to the version it had, with its database from before.</p>
       </div>
+      <div class="card" id="bkCard">
+        <h2>💾 Backup</h2>
+        <p class="dim" style="margin-top:0">One file with everything on the board: settings, people and sign-ins, screens, chores, notes and pictures. It holds the key to the passwords saved here, so keep it somewhere safe.</p>
+        <div class="actions"><button class="go" id="bkNow">Download a backup</button></div>
+        <h3 style="margin:14px 0 6px;font-size:16px">Copies on the board</h3>
+        <p class="dim" style="font-size:14px;margin:0 0 6px">One each night (the last 14 days), and one from just before each restore, so a restore can be undone.</p>
+        <div class="list" id="bkList"></div>
+        <label for="bkFile">Restore a backup file</label>
+        <input id="bkFile" type="file" accept=".tar,application/x-tar">
+        <div class="err" id="bkErr"></div>
+      </div>
       <div class="card">
         <p class="dim">Saving restarts the board (a few seconds); screens reconnect by themselves. Everything here is kept in the board’s database; passwords, the calendar account, the album link and calendar links are stored encrypted. Passwords are never shown again.</p>
         <p class="dim" id="bfImported" hidden></p>
@@ -933,6 +944,46 @@ button:disabled{opacity:.5;cursor:default}
     });
   }
 
+  // ---- 💾 Backup: download, and restore (the board restarts with it) ----
+  var bkWhen = function (c) { return new Date(c.date).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }); };
+  function loadBackups() {
+    api('api/backup/copies').then(function (d) {
+      var list = $('bkList'); list.innerHTML = '';
+      if (!d.copies.length) list.appendChild(el('div', 'dim', 'None yet: the first is made tonight.'));
+      d.copies.forEach(function (c) {
+        var it = el('div', 'item'), line = el('div', 'line');
+        line.appendChild(el('span', null, bkWhen(c))); line.lastChild.style.flex = '1 1 160px';
+        var dl = el('button', 'sm', 'Download'); dl.addEventListener('click', function () { location.href = 'api/backup/download?copy=' + encodeURIComponent(c.name); });
+        var rs = el('button', 'sm del', 'Restore'); rs.addEventListener('click', function () { restore('the copy from ' + bkWhen(c), function () { return api('api/backup/restore', { copy: c.name }); }); });
+        line.appendChild(dl); line.appendChild(rs); it.appendChild(line);
+        it.appendChild(el('div', 'meta', (/before-restore/.test(c.name) ? 'The board just before a restore · ' : 'Nightly · ') + (c.size / 1048576).toFixed(1) + ' MB'));
+        list.appendChild(it);
+      });
+    }).catch(function (e) { $('bkErr').textContent = e.message; });
+  }
+  $('bkNow').addEventListener('click', function () { location.href = 'api/backup/download?copy=now'; });
+  $('bkFile').addEventListener('change', function () {
+    var f = $('bkFile').files[0]; if (!f) return;
+    restore('“' + f.name + '”', function () {
+      return fetch('api/backup/restore', { method: 'POST', headers: { 'Content-Type': 'application/x-tar', 'X-Chalk': '1' }, body: f })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status)); return j; }); });
+    }).then(function () { $('bkFile').value = ''; });
+  });
+  function restore(what, send) {
+    $('bkErr').textContent = '';
+    if (!confirm('This replaces everything on the board with ' + what + ' and restarts it. Sign-ins, screens and settings go back to how they were then; the board as it is now is kept as a copy you can restore. Restore?')) return Promise.resolve();
+    $('bkErr').appendChild(el('span', 'ok', 'Restoring… the board restarts.'));
+    return send().then(function () {
+      var tries = 0, wait = function () {
+        setTimeout(function () {
+          fetch('api/whoami').then(function (x) { if (!x.ok) throw 0; location.reload(); })
+            .catch(function () { if (++tries < 60) wait(); else $('bkErr').textContent = 'The board hasn’t come back yet. Check the server (journalctl -u family-chalk-planner).'; });
+        }, 1500);
+      };
+      wait();
+    }).catch(function (e) { $('bkErr').textContent = e.message; });
+  }
+
   // ---- the setup guide ----
   // One step at a time, showing just that part of the console (its own fields: nothing here is a copy). The board's
   // settings are saved together after Photos (that restarts the board), then the first screen is paired. Every step
@@ -991,7 +1042,7 @@ button:disabled{opacity:.5;cursor:default}
   function tab(t) {
     Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) { b.classList.toggle('on', b.dataset.t === t); });
     $('tScreens').hidden = t !== 'screens'; $('tPeople').hidden = t !== 'people'; $('tAccount').hidden = t !== 'account'; $('tSecurity').hidden = t !== 'security'; $('tBoard').hidden = t !== 'board';
-    if (t === 'screens') loadScreens(); else if (t === 'people') loadPeople(); else if (t === 'security') loadSecurity(); else if (t === 'board') loadBoard(); else loadAccount();
+    if (t === 'screens') loadScreens(); else if (t === 'people') loadPeople(); else if (t === 'security') loadSecurity(); else if (t === 'board') { loadBoard(); loadBackups(); } else loadAccount();
     try { history.replaceState(null, '', 'admin#' + t); } catch (e) {}
   }
   Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) { b.addEventListener('click', function () { tab(b.dataset.t); }); });

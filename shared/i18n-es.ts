@@ -41,7 +41,8 @@
                                   notes, the garland.
 
  1.5.0    2026-12-05   joshua    The dictionary is the file's default export,
-                        claude    as every language's is. School lunch.
+                        claude    as every language's is. School lunch;
+                                  backups in the admin console.
 ===============================================================================
 */
 
@@ -1833,7 +1834,27 @@ const ES: Dict = {
   'No picture of that menu': 'No hay imagen de ese menú',
   'The board restarted while reading it: read it again': 'El tablero se reinició mientras lo leía: léelo de nuevo',
   'Someone signed in adds the schools’ menus here.':
-    'Alguien con la sesión iniciada añade aquí los menús de las escuelas.'
+    'Alguien con la sesión iniciada añade aquí los menús de las escuelas.',
+  '💾 Backup': '💾 Copia de seguridad',
+  'One file with everything on the board: settings, people and sign-ins, screens, chores, notes and pictures. It holds the key to the passwords saved here, so keep it somewhere safe.':
+    'Un archivo con todo lo del tablero: ajustes, personas e inicios de sesión, pantallas, tareas, notas e imágenes. Guarda la llave de las contraseñas guardadas aquí, así que tenlo en un lugar seguro.',
+  'Download a backup': 'Descargar una copia de seguridad',
+  'One each night (the last 14 days), and one from just before each restore, so a restore can be undone.':
+    'Una cada noche (los últimos 14 días) y una de justo antes de cada restauración, para poder deshacerla.',
+  'Restore a backup file': 'Restaurar un archivo de copia de seguridad',
+  Download: 'Descargar',
+  Restore: 'Restaurar',
+  'None yet: the first is made tonight.': 'Ninguna todavía: la primera se hace esta noche.',
+  Nightly: 'De la noche',
+  'The board just before a restore': 'El tablero justo antes de una restauración',
+  'Restoring… the board restarts.': 'Restaurando… el tablero se reinicia.',
+  'That isn’t a board backup': 'Eso no es una copia de seguridad del tablero',
+  'That backup is from a newer version of the board: update this one first':
+    'Esa copia es de una versión más nueva del tablero: actualiza este primero',
+  'No such copy': 'No existe esa copia',
+  'A restore is already under way': 'Ya hay una restauración en curso',
+  'That file is over 2 GB': 'Ese archivo pesa más de 2 GB',
+  'The restore failed': 'La restauración falló'
 };
 
 export default ES;

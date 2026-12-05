@@ -175,3 +175,12 @@ rules then, and post the demo link.
   a month's last days. Checked on the real December menu (scratch, not committed): all 18 days with the right
   dishes. The school's own site (behind a bot check) is never read. Build plan:
   `docs/superpowers/plans/2026-12-05-school-lunch.md`.
+- **2026-12-05: backups in the admin console** (3). `server/tar.ts` writes and reads plain tar files (no new
+  library; streamed, so a big backup is never held in memory). ⚙️ Board → 💾 Backup: **Download a backup** (made
+  then, or any copy on the board) and restore an uploaded file (at most 2 GB) or a copy. A restore is checked
+  (opens, `quick_check`, the board's tables, not from a newer board), the board as it is is kept as
+  `chalkboard-before-restore-<date>-<time>.db` (listed, so a restore can be undone), pictures are added to
+  `media/`, and the database and key are set aside in `data/restore/` and swapped in when the board starts
+  again (exit 3: systemd, Docker and the Home Assistant app all start it again; no Supervisor call needed).
+  Only `chalkboard.db`, `secret.key`, `media/<name>` and `media/lunch/<name>` are taken from a file. Build
+  plan: `docs/superpowers/plans/2026-12-05-backup-restore.md`.

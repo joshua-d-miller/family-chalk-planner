@@ -10,6 +10,10 @@ one also appear on the GitHub Releases page. Versions follow [semantic versionin
   menu; 🍎 School lunch shows the month's menu. Each screen picks which schools it shows, a kid's tablet shows its
   kid's, and screens remind you to add next month's menu. Only what was read is shown, never a guess. Add one in
   ⚙️ Settings → 🍎 School lunch; nothing changes until you do.
+- **Backups in the admin console:** ⚙️ Board → 💾 Backup downloads the whole board as one file (settings,
+  people, screens, chores, notes and pictures) and restores one, or one of the nightly copies, with no terminal.
+  A file that isn't a board backup is refused, and the board as it was is kept as a copy, so a restore can be
+  undone. The board restarts with the backup in a few seconds.
 - **Adding a language is easier:** one file and one line (CONTRIBUTING.md → Adding a language), and a check lists
   the words still to translate. A language that's partly done can come in: the rest stays English. Nothing changes
   on your board.
