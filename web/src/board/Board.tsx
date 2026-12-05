@@ -161,7 +161,9 @@
 
  1.5.0    2026-12-05   joshua    School lunch on its days (lib/lunch.ts);
                         claude    🗂️ Past months in Draw (the month's
-                                  pieces placed like a stamp).
+                                  pieces placed like a stamp). A placed
+                                  stamp or piece is asked about the events
+                                  under it afresh.
 ===============================================================================
 */
 
@@ -895,6 +897,8 @@ export function Board({
     const list = placing.st.items.map(it => {
       const o = xform(it, at[0] - cx, at[1] - cy, placing.k, cx, cy);
       delete (o as Partial<Item>).g;
+      // where it lands now has other events: "hide them?" is asked again, never carried over
+      delete (o as Partial<Item>).cv;
       return o;
     });
     setPlacing(null);
@@ -1491,7 +1495,6 @@ export function Board({
         <PastMonths
           now={shown}
           bg={sf.lum}
-          wide={!notesOn}
           onClose={closeEditor}
           onPick={st => {
             closeEditor();

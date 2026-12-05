@@ -297,6 +297,7 @@ test('the months with art, and how many pieces each has (🗂️ From past month
   await post('/api/art/bulk', { ym: '2019-10', items: [line(100), line(200), line(300, 'pair'), line(340, 'pair')] });
   await post('/api/art', { ym: '2019-09', stroke: { k: 't', s: 'Boo', x: 200, y: 200, c: '#EDEAE0' } });
   await post('/api/art', { ym: '2019-10-07', stroke: line(100) });
+  await post('/api/art', { ym: '2019-08', stroke: { ...line(100), e: true } }); // only the eraser: nothing to bring back
   const { months } = await (await api('/api/art/months')).json();
   assert.deepEqual(
     months.filter((m: { ym: string }) => m.ym.startsWith('2019')),

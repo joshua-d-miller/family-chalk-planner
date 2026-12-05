@@ -31,8 +31,8 @@ const { ym, name } = thisMonth();
 const lastYear = `${Number(ym.slice(0, 4)) - 1}${ym.slice(4)}`;
 const line = (x: number, y: number, g?: string) => ({ c: '#EDEAE0', w: 6, p: [x, y, x + 60, y], ...(g ? { g } : {}) });
 const OLD = [
-  line(200, 200, 'pair'),
-  line(200, 230, 'pair'),
+  { ...line(200, 200, 'pair'), cv: 'hide' }, // last year it hid the events under it
+  { ...line(200, 230, 'pair'), cv: 'hide' },
   { k: 't', s: 'Boo!', x: 600, y: 300, c: '#F2D479', z: 40 },
   line(900, 400),
   line(900, 430),
@@ -89,8 +89,14 @@ test('last year’s month first; a picture picked in it is placed on this month,
   await expect
     .poll(async () => ((await (await board.admin.api('/api/art?ym=' + ym)).json()) as unknown[]).length)
     .toBe(3);
-  const placed = (await (await board.admin.api('/api/art?ym=' + ym)).json()) as { g?: string }[];
+  const placed = (await (await board.admin.api('/api/art?ym=' + ym)).json()) as {
+    g?: string;
+    cv?: string;
+  }[];
   expect(new Set(placed.map(x => x.g)).size).toBe(1); // one picture
+  // this month's events under it are asked about afresh, never hidden because they were last year
+  expect(placed.filter(x => x.cv === 'hide')).toEqual([]);
+
   expect(((await (await board.admin.api('/api/art?ym=' + lastYear)).json()) as unknown[]).length).toBe(OLD.length);
   expect(t.errors).toEqual([]);
 });

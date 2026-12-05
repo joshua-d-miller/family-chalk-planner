@@ -30,6 +30,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
+import { tr } from '../../../../shared/i18n.ts';
 import { get } from '../../lib/api.ts';
 import { Btn } from '../../ui/bits.tsx';
 import { Sheet } from '../../ui/Sheet.tsx';
@@ -45,18 +46,16 @@ import { pastOrder, piecesOf } from './pieces.ts';
 
 const W = 1252;
 const H = 642;
-const nameOf = (ym: string) => `${MONTHS[Number(ym.slice(5)) - 1]} ${ym.slice(0, 4)}`;
+const nameOf = (ym: string) => `${tr(MONTHS[Number(ym.slice(5)) - 1])} ${ym.slice(0, 4)}`;
 
 export function PastMonths({
   now,
   bg,
-  wide,
   onClose,
   onPick
 }: {
   now: string; // the month being decorated (never offered)
   bg: number;
-  wide: boolean; // no Notes column on this board: the days as wide as the board (art is placed by where it sits)
   onClose: () => void;
   onPick: (st: Stamp) => void;
 }) {
@@ -81,6 +80,7 @@ export function PastMonths({
     setItems(null);
     setCal(null);
     setPicked(new Set());
+    setErr('');
     get<ArtItem[]>('api/art?ym=' + ym).then(
       r => on && setItems(r.filter(x => !x.e)),
       () => on && setErr('Couldn’t load that month')
@@ -138,6 +138,7 @@ export function PastMonths({
     return [(e.clientX - r.left) / k, (e.clientY - r.top) / k];
   };
   const down = (e: PointerEvent) => {
+    if (!e.isPrimary) return;
     (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
     start.current = pt(e);
   };
@@ -148,11 +149,12 @@ export function PastMonths({
     setBand({ x1: Math.min(x0, x), y1: Math.min(y0, y), x2: Math.max(x0, x), y2: Math.max(y0, y) });
   };
   const up = (e: PointerEvent) => {
-    if (!start.current || !items) return;
-    const [x, y] = pt(e);
-    const [x0, y0] = start.current;
+    const from = start.current;
     start.current = null;
     setBand(null);
+    if (!from || !items || !e.isPrimary) return;
+    const [x, y] = pt(e);
+    const [x0, y0] = from;
     if (Math.abs(x - x0) * k < 8 && Math.abs(y - y0) * k < 8) {
       const hit = [...items].reverse().find(it => hits(it, x, y, 8 / k));
       if (hit) toggle(withGroup([hit]));
@@ -163,6 +165,10 @@ export function PastMonths({
   };
 
   const n = outlines.length; // pictures and lines picked
+  // made once a month, so dragging a box only redraws the box (a busy month has thousands of lines)
+  const calEl = useMemo(() => cal && <Month data={cal} bins={null} bg={bg} />, [cal, bg]);
+  const artEl = useMemo(() => items && <Art items={items} bg={bg} res={1} gifsPlay={false} />, [items, bg]);
+  const thumbs = useMemo(() => new Map(pieces.map(p => [p.key, <Thumb items={p.items} bg={bg} />])), [pieces, bg]);
   return (
     <Sheet title="From past months" onClose={onClose} id="pastSheet" focus={false} tall>
       {err && <div className="empty">{err}</div>}
@@ -199,11 +205,11 @@ export function PastMonths({
               onPointerUp={up}
               onPointerCancel={() => ((start.current = null), setBand(null))}
             >
-              <div className="slate" style={{ transform: `scale(${k})`, transformOrigin: '0 0' }}>
-                {cal && <Month data={cal} bins={null} bg={bg} wide={wide} />}
-                {/* the Notes column's room, empty, so the days are where the art was placed on them */}
-                {cal && !wide && <div className="notes pastgap" aria-hidden="true" />}
-                {items && <Art items={items} bg={bg} res={1} gifsPlay={false} />}
+              <div className="slate" inert style={{ transform: `scale(${k})`, transformOrigin: '0 0' }}>
+                {calEl}
+                {/* the Notes column's room, empty: art is kept on that layout (a wider calendar only stretches it) */}
+                {cal && <div className="notes pastgap" aria-hidden="true" />}
+                {artEl}
                 <svg className="pastmarks" width={W} height={H} aria-hidden="true">
                   {outlines.map((b, i) => (
                     <rect key={i} x={b.x1 - 6} y={b.y1 - 6} width={b.x2 - b.x1 + 12} height={b.y2 - b.y1 + 12} />
@@ -224,8 +230,8 @@ export function PastMonths({
               {pieces.map(p => (
                 <label key={p.key} className={'pastpiece' + (whole(p) ? ' on' : '')}>
                   <input type="checkbox" checked={whole(p)} onChange={() => toggle(p.items)} />
-                  <Thumb items={p.items} bg={bg} />
-                  <span>{p.label}</span>
+                  {thumbs.get(p.key)}
+                  <span translate={p.label.startsWith('🔤') ? 'no' : undefined}>{p.label}</span>
                 </label>
               ))}
             </div>

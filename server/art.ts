@@ -209,7 +209,8 @@ export function setup({
         COUNT(DISTINCT json_extract(data, '$.g'))
           + SUM(json_extract(data, '$.g') IS NULL AND json_extract(data, '$.k') IS NOT NULL)
           + MAX(json_extract(data, '$.g') IS NULL AND json_extract(data, '$.k') IS NULL) AS n
-      FROM strokes WHERE month GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]' GROUP BY month ORDER BY month`),
+      FROM strokes WHERE month GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]' AND NOT coalesce(json_extract(data, '$.e'), 0)
+      GROUP BY month ORDER BY month`),
     stamps: db.prepare('SELECT id, name, data FROM stamps ORDER BY id DESC'),
     stampAdd: db.prepare('INSERT INTO stamps (name, data, created) VALUES (?, ?, ?)'),
     stampDelete: db.prepare('DELETE FROM stamps WHERE id = ?')

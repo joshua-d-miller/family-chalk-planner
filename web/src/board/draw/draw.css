@@ -658,3 +658,9 @@
 .pastprev .pastgap {
   visibility: hidden;
 }
+.pastpiece:focus-within .thumb {
+  outline-color: var(--chalk);
+}
+.pastpiece.on:focus-within .thumb {
+  outline-color: #f2d479;
+}
