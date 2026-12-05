@@ -31,7 +31,7 @@ Easiest first; the demo last so it shows everything else. **Step 0 comes first a
 1. **How to add a language.** Today Spanish is named in about 8 places (`server/config.ts`, `server/settings.ts`,
    `server/favorites.ts`, `web/src/lib/lang.ts`, the console's `/i18n-es.js`), and a word missing from a
    dictionary quietly stays English (the dictionary is plain text → text, so the type check can't see gaps).
-   - **One list of languages** in `shared/i18n.ts` (`en` English, `es` Español): everything that names `'es'`
+   - **One list of languages** in `shared/languages.ts` (`en` English, `es` Español): everything that names `'es'`
      reads it, and a dictionary is loaded by its code (`shared/i18n-<code>.ts`) on the screens and in the console.
    - **A completeness test**: each dictionary is checked against the Spanish one (the complete one); missing
      entries are **reported, not failed**, so a partial language can come in (the rest stays English). Patterns
@@ -143,3 +143,11 @@ rules then, and post the demo link.
     can add, draw and tick things needs a stand-in that remembers what they did.
   - Not tried: ⭐ Pictures and ✏️ Draw (the picture library, clipart), the admin console, a wall and a kid's
     tablet.
+- **2026-12-05: how to add a language** (1). `shared/languages.ts` lists the languages (no browser code, so the
+  server reads it too); everything that named Spanish reads it: the board's and a screen's language, the
+  console's `/i18n-<code>.js`, the screens (one chunk per dictionary). The console's language options are
+  written into its page by the server as it's sent, so they're there before its settings are. Every dictionary
+  is its file's default export. `test/i18n.test.ts` checks every dictionary file is listed and keeps its
+  placeholders, and reports what's left to translate. A dry run with a partial French (3 lines) worked on a
+  board, then was removed. Guide: CONTRIBUTING.md → Adding a language. Build plan:
+  `docs/superpowers/plans/2026-12-05-add-a-language.md`.

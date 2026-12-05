@@ -82,7 +82,7 @@ const dictOf = async (code: string) => (await import(`../shared/i18n-${code}.ts`
 test('the list of languages', () => {
   assert.deepEqual(LANGUAGES.map(([c]) => c).slice(0, 2), ['en', 'es']);
   assert.ok(isLanguage('es') && isLanguage('en'));
-  assert.ok(!isLanguage('fr') && !isLanguage('') && !isLanguage(null) && !isLanguage('../x'));
+  assert.ok(!isLanguage('xx') && !isLanguage('') && !isLanguage(null) && !isLanguage('../x'));
 });
 
 test('every dictionary file is in the list, and every listed language has one', () => {

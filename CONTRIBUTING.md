@@ -129,6 +129,27 @@ builds `web/dist`). Releases carry them built: the release workflow publishes th
 `screens-vX.Y.Z`, and `deploy/screens.sh` (run by install.sh and update.sh) fetches that tag, so a server
 never builds anything. Following main, they're built on the server instead (with the developer packages).
 
+## Adding a language
+The board is written in English, and each other language is one dictionary: English on the left, the
+language on the right. A language that's only partly done is welcome: anything not translated yet stays in
+English.
+
+1. Copy `shared/i18n-es.ts` (Spanish, the complete one) to `shared/i18n-<code>.ts`, where the code is the
+   language's two letters (`fr` for French, `de` for German). Rename `ES` to your code in capitals and keep
+   `export default` at the end.
+2. Translate the text on the **right** of each line. Never change the left: that's the English the board looks
+   for.
+3. Keep `{0}`, `{1}` (a name or a word) and `{#0}` (a number) where they make sense in your language, and the
+   emoji. `"{#0} days": "{0} jours"` is right; leaving out the `{0}` is not, and the check below says so.
+4. Add your language to `LANGUAGES` in `shared/languages.ts`, with its name in its own words:
+   `['fr', 'Français']`.
+5. Run `node --test test/i18n.test.ts`. It says how many lines are still to translate (with an example) and
+   fails only for a missing `{0}` or a dictionary that isn't in the list. To see it on a board,
+   `npm run build`, start the board, and pick your language in ⚙️ Settings → This screen.
+
+Then open a pull request. What a family writes (events, meals, names, writing on the board) is never
+translated, so there's nothing to do for that.
+
 ## Releasing (maintainers)
 Bump `version` in `package.json` (and `package-lock.json`), move the notes into a `## x.y.z` section of
 `CHANGELOG.md`, and merge the pull request into main. That's all: the Release workflow sees the new

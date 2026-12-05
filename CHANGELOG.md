@@ -4,6 +4,11 @@ What changed in each release. `deploy/update.sh` installs the newest release; th
 one also appear on the GitHub Releases page. Versions follow [semantic versioning](https://semver.org/)
 (while below 1.0, a new minor version can change how things work).
 
+## 1.5.0 — not released yet
+- **Adding a language is easier:** one file and one line (CONTRIBUTING.md → Adding a language), and a check lists
+  the words still to translate. A language that's partly done can come in: the rest stays English. Nothing changes
+  on your board.
+
 ## 1.4.3 — Fixes
 - **Fixed:** the weather could go missing from the Notes column for good: if the board couldn't get the forecast
   when a screen loaded, the screen never asked again. The board now tries again every minute until it has one
