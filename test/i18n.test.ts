@@ -23,6 +23,8 @@
 
  1.5.0    2026-12-05   joshua    Every language's file: in the list, its
                         claude    placeholders kept, what's left to translate.
+                                  A line still in Spanish is still to
+                                  translate.
 ===============================================================================
 */
 
@@ -88,7 +90,8 @@ test('the list of languages', () => {
 test('every dictionary file is in the list, and every listed language has one', () => {
   for (const f of fs.readdirSync(SHARED)) {
     const m = /^i18n-([a-z]{2,3}(?:-[a-z]{2})?)\.ts$/.exec(f);
-    if (m) assert.ok(isLanguage(m[1]), `shared/${f}: add ['${m[1]}', '<its name>'] to LANGUAGES in shared/i18n.ts`);
+    if (m)
+      assert.ok(isLanguage(m[1]), `shared/${f}: add ['${m[1]}', '<its name>'] to LANGUAGES in shared/languages.ts`);
   }
   for (const c of others())
     assert.ok(fs.existsSync(path.join(SHARED, `i18n-${c}.ts`)), `shared/i18n-${c}.ts is missing`);
@@ -101,11 +104,18 @@ test('placeholders survive translation, in every dictionary', async () => {
       if (to) assert.deepEqual(digits(to), digits(en), `${c}: the same {0}, {1} … in "${en}"`);
 });
 
+// still to translate: missing, or still the Spanish it was copied from (a family would see Spanish, not English)
+const stillToTranslate = (d: Dict, ref: Dict) => Object.keys(ref).filter(k => !d[k] || d[k] === ref[k]);
+
+test('a line left as the Spanish it was copied from is still to translate', () => {
+  assert.deepEqual(stillToTranslate({ a: 'A fr', b: 'B es' }, { a: 'A es', b: 'B es', c: 'C es' }), ['b', 'c']);
+});
+
 test('what each language still needs (reported, not failed)', async t => {
   const all = Object.keys(ES);
   for (const c of others().filter(c => c !== 'es')) {
     const d = await dictOf(c);
-    const missing = all.filter(k => !d[k]);
+    const missing = stillToTranslate(d, ES);
     const unused = Object.keys(d).filter(k => !(k in ES));
     t.diagnostic(
       `${c}: ${missing.length} of ${all.length} to translate` + (missing.length ? `, e.g. "${missing[0]}"` : '')
