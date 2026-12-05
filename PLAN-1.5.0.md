@@ -105,6 +105,8 @@ rules then, and post the demo link.
 - **The demo is the headline**, and the call for feedback waits for it.
 - **The demo remembers changes in the visitor's browser** (chosen over a look-only demo and a hosted board that
   resets nightly: people can try it, and there's no public server to look after).
+- **The demo keeps a visitor's changes until they tap Start over** (or clear the site's data): no reset after a
+  while. (Whether a new demo version clears them is left to the demo's design.)
 - **A partial language is welcome**: the test reports what's missing instead of failing.
 - **Kids' drawings stay on the family's board.** Sharing them with the project was dropped: too dicey.
 - **Only the drawings move to `kids-drawings.db`.** Routines, streaks, jars and chalk notes stay in
