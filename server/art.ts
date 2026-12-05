@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Server | art.ts
 ===============================================================================
- Version:   1.3.0
+ Version:   1.5.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-06
- Updated:   2026-11-28
+ Updated:   2026-12-05
 
  Purpose:
      The art layer: chalk and Posca drawings, words, clipart, GIFs and
@@ -22,6 +22,7 @@
 
  Routes:
      GET    /api/art
+     GET    /api/art/months
      POST   /api/art
      POST   /api/art/update
      POST   /api/art/bulk
@@ -63,6 +64,9 @@
  1.3.0    2026-11-28   joshua    A picture's 🖍 Look (lk), one it knows;
                         claude    a flight path's style (d); how neat words
                                   are (n).
+
+ 1.5.0    2026-12-05   joshua    The months with art, for 🗂️ From past
+                        claude    months in Draw.
 ===============================================================================
 */
 
@@ -200,6 +204,12 @@ export function setup({
     restore: db.prepare('INSERT OR IGNORE INTO strokes (id, month, data, created) VALUES (?, ?, ?, ?)'),
     update: db.prepare('UPDATE strokes SET data = ? WHERE id = ? AND month = ?'),
     count: db.prepare('SELECT COUNT(*) AS n FROM strokes WHERE month = ?'),
+    months: db.prepare(`
+      SELECT month AS ym,
+        COUNT(DISTINCT json_extract(data, '$.g'))
+          + SUM(json_extract(data, '$.g') IS NULL AND json_extract(data, '$.k') IS NOT NULL)
+          + MAX(json_extract(data, '$.g') IS NULL AND json_extract(data, '$.k') IS NULL) AS n
+      FROM strokes WHERE month GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]' GROUP BY month ORDER BY month`),
     stamps: db.prepare('SELECT id, name, data FROM stamps ORDER BY id DESC'),
     stampAdd: db.prepare('INSERT INTO stamps (name, data, created) VALUES (?, ?, ?)'),
     stampDelete: db.prepare('DELETE FROM stamps WHERE id = ?')
@@ -225,6 +235,16 @@ export function setup({
     res.json(
       (q.list.all(req.query.ym) as { id: number; data: string }[]).map(r => ({ id: r.id, ...JSON.parse(r.data) }))
     );
+  });
+
+  // ------------------------- //
+  // | The months with art | //
+  // ------------------------- //
+  // For 🗂️ From past months: every month (not a week) with art, and its     //
+  // pieces: a picture's parts as one, each other word or picture, and all  //
+  // the loose lines as one.                                                 //
+  app.get('/api/art/months', (_req, res) => {
+    res.json({ months: q.months.all() });
   });
 
   // -------------------------------- //

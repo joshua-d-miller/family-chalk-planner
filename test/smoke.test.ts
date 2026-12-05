@@ -292,6 +292,22 @@ test('chalk drawings and holiday borders', async () => {
   assert.equal((await (await api('/api/meta?ym=2028-10')).json()).border, undefined, 'yearly border removed');
 });
 
+test('the months with art, and how many pieces each has (🗂️ From past months)', async () => {
+  const line = (x: number, g?: string) => ({ c: '#EDEAE0', w: 4, p: [x, 300, x + 20, 320], ...(g ? { g } : {}) });
+  await post('/api/art/bulk', { ym: '2019-10', items: [line(100), line(200), line(300, 'pair'), line(340, 'pair')] });
+  await post('/api/art', { ym: '2019-09', stroke: { k: 't', s: 'Boo', x: 200, y: 200, c: '#EDEAE0' } });
+  await post('/api/art', { ym: '2019-10-07', stroke: line(100) });
+  const { months } = await (await api('/api/art/months')).json();
+  assert.deepEqual(
+    months.filter((m: { ym: string }) => m.ym.startsWith('2019')),
+    [
+      { ym: '2019-09', n: 1 },
+      { ym: '2019-10', n: 2 }
+    ],
+    'the loose lines are one piece, the pair another; a week’s art isn’t a month'
+  );
+});
+
 test('art remembers the layout it was placed on and moves once when the border changes', async () => {
   const ym = '2031-03';
   const id = (await (await post('/api/art', { ym, stroke: { c: '#EDEAE0', w: 4, p: [300, 300, 320, 320] } })).json())
