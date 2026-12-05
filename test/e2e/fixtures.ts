@@ -2,9 +2,9 @@
 ===============================================================================
  Family Chalk Planner | Tests | Browser | fixtures.ts
 ===============================================================================
- Version:   1.4.0
+ Version:   1.5.0
  Author:    Joshua D. Miller, Claude
- Updated:   2026-11-28
+ Updated:   2026-12-05
 
  Purpose:
      A real board for the browser tests: the server with a fake calendar,
@@ -49,6 +49,9 @@
 
                                   A board that doesn't start says why, and has
                                   30 seconds.
+
+ 1.5.0    2026-12-05   joshua    A stand-in Google Drive and Nutrislice
+                        claude    (school lunch).
 ===============================================================================
 */
 
@@ -85,6 +88,24 @@ function fakeWeather(port: number): Promise<http.Server> {
 }
 // the board answers (up to 30 seconds, for a busy machine); if it stops first, or never answers, the
 // error says why, with the end of what it printed
+// a stand-in Google Drive (the files in `drive`, by id) and Nutrislice (school "lincoln", menu "lunch":
+// Pizza every weekday), for school lunch
+function fakeLunch(port: number, drive: Map<string, Buffer>): Promise<http.Server> {
+  const srv = http.createServer((q, r) => {
+    const u = new URL(q.url || '/', 'http://x');
+    const file = u.pathname === '/uc' && drive.get(u.searchParams.get('id') || '');
+    if (file) return r.writeHead(200, { 'Content-Type': 'application/pdf' }).end(file);
+    const m = /^\/menu\/api\/weeks\/school\/lincoln\/menu-type\/lunch\/(\d{4})\/(\d{2})\/(\d{2})\/$/.exec(u.pathname);
+    if (!m) return r.writeHead(404).end();
+    const monday = Date.UTC(+m[1], +m[2] - 1, +m[3]);
+    const days = [0, 1, 2, 3, 4].map(i => ({
+      date: new Date(monday + i * 86400e3).toISOString().slice(0, 10),
+      menu_items: [{ is_section_title: false, food: { name: 'Pizza' } }]
+    }));
+    r.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ days }));
+  });
+  return new Promise(r => srv.listen(port, '127.0.0.1', () => r(srv)));
+}
 async function waitUp(url: string, proc: ChildProcess, log: () => string) {
   for (let i = 0; i < 200; i++) {
     if (proc.exitCode !== null || proc.signalCode)
@@ -109,10 +130,17 @@ async function startBoard(workerIndex: number) {
   const port = 4100 + workerIndex * 10,
     dav = port + 1,
     album = port + 2,
-    weather = port + 3;
+    weather = port + 3,
+    lunch = port + 4;
+  const drive = new Map<string, Buffer>();
   const url = `http://127.0.0.1:${port}`;
   const data = fs.mkdtempSync(path.join(os.tmpdir(), 'fcp-e2e-'));
-  const servers = [await mockCaldav.start(dav), await mockAlbum.start(album), await fakeWeather(weather)];
+  const servers = [
+    await mockCaldav.start(dav),
+    await mockAlbum.start(album),
+    await fakeWeather(weather),
+    await fakeLunch(lunch, drive)
+  ];
   const proc = spawn(process.execPath, [path.join(ROOT, 'server', 'chalkboard.js')], {
     env: {
       ...process.env,
@@ -135,7 +163,9 @@ async function startBoard(workerIndex: number) {
       ]),
       LATITUDE: '40.79',
       LONGITUDE: '-77.86',
-      WEATHER_URL: `http://127.0.0.1:${weather}`
+      WEATHER_URL: `http://127.0.0.1:${weather}`,
+      LUNCH_DRIVE_HOST: `http://127.0.0.1:${lunch}`,
+      LUNCH_NUTRISLICE_HOST: `http://127.0.0.1:${lunch}`
     },
     stdio: ['ignore', 'pipe', 'pipe']
   });
@@ -213,6 +243,7 @@ async function startBoard(workerIndex: number) {
     adm,
     editorCookie,
     editor: client(url, editorCookie),
+    drive, // the stand-in Google Drive's files, by id
     log: () => log,
     pairScreen,
     stop() {

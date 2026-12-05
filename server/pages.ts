@@ -79,6 +79,7 @@
                         claude    LANGUAGES (only those).
                                   The console's language options are written
                                   into its page as it's sent.
+                                  /lunch: the 🍎 School lunch page.
 ===============================================================================
 */
 
@@ -153,6 +154,7 @@ type Kind =
   | 'myday'
   | 'note'
   | 'meals'
+  | 'lunch'
   | 'reminders'
   | 'timers'
   | 'pantry'
@@ -173,6 +175,7 @@ export const APP_PAGES = [
   'myday',
   'note',
   'meals',
+  'lunch',
   'reminders',
   'timers',
   'pantry',
@@ -183,6 +186,7 @@ export const APP_PAGES = [
 const manifests = (title: string): Record<Kind, Record<string, string>> => ({
   week: app('Week', 'week'),
   meals: app('Meal plan', 'meals'),
+  lunch: app('School lunch', 'lunch'),
   reminders: app('Reminders', 'reminders'),
   timers: app('Timers', 'timers'),
   pantry: app('Pantry', 'pantry'),

@@ -211,13 +211,14 @@ export function setup({
   app.post('/api/lunch', (req, res) => {
     const body = req.body || {};
     const sent = body.menus;
-    if (!Array.isArray(sent)) return res.status(400).json({ error: 'bad list' });
-    if (sent.length > MAX_MENUS) return res.status(400).json({ error: `At most ${MAX_MENUS} menus` });
-    const people = new Set((db.prepare('SELECT id FROM people').all() as { id: string }[]).map(p => p.id));
     const before = load();
     const show = body.show === undefined ? before.show : body.show;
     if (!(show === null || (Array.isArray(show) && show.length <= MAX_MENUS && show.every(isId))))
       return res.status(400).json({ error: 'Pick up to 8 menus' });
+    if (sent === undefined) return res.json(save({ ...before, show })); // only the board's choice of menus
+    if (!Array.isArray(sent)) return res.status(400).json({ error: 'bad list' });
+    if (sent.length > MAX_MENUS) return res.status(400).json({ error: `At most ${MAX_MENUS} menus` });
+    const people = new Set((db.prepare('SELECT id FROM people').all() as { id: string }[]).map(p => p.id));
     const menus: Menu[] = [];
     for (const raw of sent) {
       const it = (raw || {}) as Record<string, unknown>;

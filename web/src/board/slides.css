@@ -255,6 +255,14 @@
   border-style: dashed;
   opacity: 0.85;
 }
+/* a day's school lunch: its whole box under the dishes */
+.daylist .lunchbox {
+  display: flex;
+  flex-direction: column;
+  margin-top: 4px;
+  font-size: 16px;
+  color: var(--chalk, #edeae0);
+}
 .daylist .empty,
 .tapclose {
   text-align: center;

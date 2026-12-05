@@ -1292,6 +1292,30 @@ button:disabled{opacity:.5;cursor:default}
     if (!mine.length) box.appendChild(el('span', 'dim', '(none: a swipe goes to Chores)'));
     return box;
   }
+  // the school lunch menus it shows (server/lunch/lunch.ts): its own pick, or as usual (a kid's tablet: that
+  // kid's menus; any other screen: every screen's choice, all of them until some are picked)
+  var lunch = { menus: [], show: null }, lunchshow = {};
+  function lunchLine(x) {
+    var box = el('div', 'nbot'), mine = lunchshow[x.id] || null, kid = (/^kid:(.+)$/.exec(x.role) || [])[1];
+    box.appendChild(el('span', 'dim', '🍎 School lunch:'));
+    var shown = function (m) { return mine ? mine.indexOf(m.id) >= 0 : kid ? m.people.indexOf(kid) >= 0 : !lunch.show || lunch.show.indexOf(m.id) >= 0; };
+    var boxes = lunch.menus.map(function (m) {
+      var lab = el('label'), cb = el('input'); cb.type = 'checkbox'; cb.checked = shown(m); cb.value = m.id;
+      cb.setAttribute('aria-label', m.name + ' lunch on ' + x.name);
+      cb.addEventListener('change', function () {
+        var value = boxes.filter(function (b) { return b.checked; }).map(function (b) { return b.value; });
+        api('api/devices/lunchshow', { id: x.id, value: value }).then(function (r) { lunchshow[x.id] = r.mine; }).catch(function (e) { $('dvErr').textContent = e.message; });
+      });
+      lab.appendChild(cb); lab.appendChild(document.createTextNode(' ' + m.name)); box.appendChild(lab);
+      return cb;
+    });
+    if (mine) {
+      var usual = el('button', 'sm', 'As usual');
+      usual.addEventListener('click', function () { api('api/devices/lunchshow', { id: x.id, value: null }).then(loadScreens).catch(function (e) { $('dvErr').textContent = e.message; }); });
+      box.appendChild(usual);
+    }
+    return box;
+  }
   // what it does in the overnight hours: the slideshow, the calendar dimmed, black, or nothing
   var offhours = {};
   function offLine(x) {
@@ -1342,7 +1366,7 @@ button:disabled{opacity:.5;cursor:default}
   }
   function loadScreens() {
     var bottoms = {}, cols = {}, boardNotes = null, sleeps = {}, weekfrom = {}, weekview = {}, boardfit = {};
-    return loadChorePeople().then(function () { return api('api/devices/notes-bottom').then(function (b) { bottoms = b.bottoms || {}; }, function () {}); }).then(function () { return api('api/devices/notes-col').then(function (b) { cols = b.cols || {}; }, function () {}); }).then(function () { return api('api/extras').then(function (e) { boardNotes = e.notes; }, function () {}); }).then(function () { return api('api/devices/sleeps').then(function (b) { sleeps = b.sleeps || {}; }, function () {}); }).then(function () { return api('api/devices/weekfrom').then(function (b) { weekfrom = b.weekfrom || {}; }, function () {}); }).then(function () { return api('api/devices/weekview').then(function (b) { weekview = b.weekview || {}; }, function () {}); }).then(function () { return api('api/devices/boardfit').then(function (b) { boardfit = b.boardfit || {}; }, function () {}); }).then(function () { return api('api/devices/lang').then(function (b) { screenLangs = b.lang || {}; boardLang = b.board || 'en'; }, function () {}); }).then(function () { return api('api/devices/offhours').then(function (b) { offhours = b.screens || {}; }, function () {}); }).then(function () { return api('api/devices/screenpower').then(function (b) { screenpower = b.screens || {}; haApp = !!b.ha; }, function () {}); }).then(function () { return api('api/devices/arrows').then(function (b) { arrows = b.screens || {}; }, function () {}); }).then(function () { return api('api/devices/backafter').then(function (b) { backafter = b.screens || {}; }, function () {}); }).then(function () { return api('api/devices/favorites').then(function (b) { screenPins = b.screens || {}; }, function () {}); }).then(function () { return api('api/devices/status').then(function (b) { screenNow = b.status || {}; }, function () {}); }).then(function () { return api('api/devices'); }).then(function (d) {
+    return loadChorePeople().then(function () { return api('api/devices/notes-bottom').then(function (b) { bottoms = b.bottoms || {}; }, function () {}); }).then(function () { return api('api/devices/notes-col').then(function (b) { cols = b.cols || {}; }, function () {}); }).then(function () { return api('api/extras').then(function (e) { boardNotes = e.notes; }, function () {}); }).then(function () { return api('api/devices/sleeps').then(function (b) { sleeps = b.sleeps || {}; }, function () {}); }).then(function () { return api('api/devices/weekfrom').then(function (b) { weekfrom = b.weekfrom || {}; }, function () {}); }).then(function () { return api('api/devices/weekview').then(function (b) { weekview = b.weekview || {}; }, function () {}); }).then(function () { return api('api/devices/boardfit').then(function (b) { boardfit = b.boardfit || {}; }, function () {}); }).then(function () { return api('api/devices/lang').then(function (b) { screenLangs = b.lang || {}; boardLang = b.board || 'en'; }, function () {}); }).then(function () { return api('api/devices/offhours').then(function (b) { offhours = b.screens || {}; }, function () {}); }).then(function () { return api('api/lunch').then(function (b) { lunch = b; }, function () {}); }).then(function () { return api('api/devices/lunchshow').then(function (b) { lunchshow = b.screens || {}; }, function () {}); }).then(function () { return api('api/devices/screenpower').then(function (b) { screenpower = b.screens || {}; haApp = !!b.ha; }, function () {}); }).then(function () { return api('api/devices/arrows').then(function (b) { arrows = b.screens || {}; }, function () {}); }).then(function () { return api('api/devices/backafter').then(function (b) { backafter = b.screens || {}; }, function () {}); }).then(function () { return api('api/devices/favorites').then(function (b) { screenPins = b.screens || {}; }, function () {}); }).then(function () { return api('api/devices/status').then(function (b) { screenNow = b.status || {}; }, function () {}); }).then(function () { return api('api/devices'); }).then(function (d) {
       var w = $('dvWaiting'); w.innerHTML = '';
       d.waiting.forEach(function (p) { w.appendChild(el('p', 'dim', '⏳ ' + p.agent + ' is showing a code (' + ago(p.created) + ') - type it above.')); });
       var list = $('dvList'); list.innerHTML = '';
@@ -1370,6 +1394,7 @@ button:disabled{opacity:.5;cursor:default}
         if (!/^kid:/.test(x.role)) it.appendChild(weekViewLine(x, weekview[x.id] || null));
         if (!/^kid:/.test(x.role)) it.appendChild(fitLine(x, boardfit[x.id] || null));
         it.appendChild(langLine(x));
+        if (lunch.menus.length) it.appendChild(lunchLine(x));
         it.appendChild(offLine(x));
         it.appendChild(powerLine(x));
         if (!/^kid:/.test(x.role)) {

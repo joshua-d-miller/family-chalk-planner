@@ -29,7 +29,8 @@ import { daysFromWords } from '../server/lunch/layout.ts';
 import type { OcrWord } from '../server/lunch/layout.ts';
 import { readMenu } from '../server/lunch/ocr.ts';
 import { nutrisliceLink, nutrisliceWeek, daysFromNutrislice } from '../server/lunch/nutrislice.ts';
-import { remade, svgAsPng } from '../server/images.ts';
+import { pdfAround, menuPicture } from './lunch-menus.ts';
+import { remade } from '../server/images.ts';
 import { PNG } from './sample-pictures.ts';
 import http from 'node:http';
 import { startServer, pairAdmin, client } from './helpers.ts';
@@ -40,16 +41,6 @@ import { startServer, pairAdmin, client } from './helpers.ts';
 // ------------------ //
 // A PDF around a JPEG, the way a scanner makes one; and words laid out the  //
 // way OCR gives them (each with its box on the page and its line).          //
-export function pdfAround(jpg: Buffer): Buffer {
-  return Buffer.concat([
-    Buffer.from(
-      '%PDF-1.4\n1 0 obj\n<< /Type /XObject /Subtype /Image /Width 2 /Height 2 /ColorSpace /DeviceRGB ' +
-        `/BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`
-    ),
-    jpg,
-    Buffer.from('\nendstream\nendobj\ntrailer\n<< >>\n%%EOF\n')
-  ]);
-}
 let lineNo = 0;
 // one line of words starting at x, y (each word 10 px a letter, 20 px high)
 function line(text: string, x: number, y: number, ln = ++lineNo): OcrWord[] {
@@ -190,32 +181,6 @@ test('a heading with nothing under it is no day', () => {
 // ----------------------- //
 // A small menu drawn here (2 × 2 days), made a JPEG like a scan, and read  //
 // back: the real OCR, with no file from any school.                        //
-export async function menuPicture(month = 'December', dishes = ['Walking Taco', 'Cheese Quesadilla']): Promise<Buffer> {
-  const days = [
-    [`Tuesday, ${month} 1`, 40, 60],
-    [`Wednesday, ${month} 2`, 840, 60],
-    [`Tuesday, ${month} 8`, 40, 860],
-    [`Wednesday, ${month} 9`, 840, 860]
-  ] as const;
-  const text = (t: string, x: number, y: number, size = 34) =>
-    `<text x="${x}" y="${y}" font-family="DejaVu Sans, Arial, sans-serif" font-size="${size}" fill="#000">${t}</text>`;
-  const svg =
-    '<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1600"><rect width="1600" height="1600" fill="#fff"/>' +
-    days
-      .map(([h, x, y]) =>
-        [
-          text(h, x, y, 40),
-          text('Today&#8217;s Entree Choices', x, y + 90),
-          text('1. ' + dishes[0], x, y + 150),
-          text('2. ' + dishes[1], x, y + 210),
-          text('Featured Veggie &amp; Fruit Sides', x, y + 290),
-          text('Apple Slices', x, y + 350)
-        ].join('')
-      )
-      .join('') +
-    '</svg>';
-  return (await remade((await svgAsPng(Buffer.from(svg), 1600))!, 'jpg'))!.buf;
-}
 
 test('a menu picture is read into its days', { timeout: 120_000 }, async () => {
   const days = await readMenu(await menuPicture(), '2026-12-05');

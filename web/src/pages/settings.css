@@ -203,3 +203,36 @@
   margin-top: 10px;
   padding-top: 10px;
 }
+
+/* 🍎 School lunch: each menu, its color, and how it was read */
+.lunchedit {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 0 14px;
+  border-bottom: 1px dashed rgba(201, 180, 122, 0.35);
+}
+.lunchedit .swatches {
+  display: flex;
+  gap: 8px;
+}
+.lunchedit .sw {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+}
+.lunchedit .sw.on {
+  border-color: var(--chalk, #edeae0);
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.5) inset;
+}
+.lunchstate {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.lunchstate span {
+  flex: 1;
+}

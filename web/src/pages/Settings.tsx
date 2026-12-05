@@ -85,7 +85,8 @@
                         claude
 
  1.5.0    2026-12-05   joshua    The board's language by its name from the list.
-                        claude
+                        claude    🍎 School lunch: the menus, and which ones
+                                  this screen (or every screen) shows.
 ===============================================================================
 */
 
@@ -102,6 +103,7 @@ import { RANK } from '../lib/who.ts';
 import type { Who } from '../lib/who.ts';
 import { Btn, Field, Pick, Segs } from '../ui/bits.tsx';
 import { MONTHS } from '../board/Month.tsx';
+import { locale } from '../../../shared/i18n.ts';
 import { LookFields } from '../ui/LookCard.tsx';
 import { CloseX } from '../ui/Sheet.tsx';
 import { useShell } from '../ui/Shell.tsx';
@@ -118,6 +120,10 @@ import { LANGUAGES, setLanguage, useLanguage } from '../lib/lang.ts';
 import { languageName } from '../../../shared/languages.ts';
 import type { Lang } from '../lib/lang.ts';
 import { Page } from '../ui/Page.tsx';
+import { LUNCH_COLORS, setMyLunchShow, useLunch, useMyLunchShow, useShownMenus } from '../lib/lunch.ts';
+import type { Lunch, LunchMenu } from '../lib/lunch.ts';
+import type { ChoresView } from '../../../shared/chores.ts';
+import { colorName } from '../ui/Colors.tsx';
 import './settings.css';
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
@@ -128,7 +134,7 @@ import './settings.css';
 // the board's parts, 🗓️ Week and 🖥️ This screen every screen with a menu   //
 // (a family screen too).                                                    //
 export type SectionId =
-  'calendar' | 'holidays' | 'birthdays' | 'photos' | 'hours' | 'trash' | 'notes' | 'week' | 'screen';
+  'calendar' | 'holidays' | 'birthdays' | 'lunch' | 'photos' | 'hours' | 'trash' | 'notes' | 'week' | 'screen';
 interface Section {
   id: SectionId;
   icon: string;
@@ -144,6 +150,7 @@ export const SECTIONS: Section[] = [
   { id: 'calendar', icon: '📅', title: 'Calendar', show: isAdmin, El: () => <Calendar /> },
   { id: 'holidays', icon: '🎉', title: 'Holidays', show: editor, El: () => <Holidays /> },
   { id: 'birthdays', icon: '🎂', title: 'Birthdays', show: editor, El: () => <Birthdays /> },
+  { id: 'lunch', icon: '🍎', title: 'School lunch', show: editor, El: () => <SchoolLunch /> },
   { id: 'photos', icon: '📷', title: 'Photos', show: editor, El: () => <Photos /> },
   { id: 'hours', icon: '🌙', title: 'Overnight hours', show: editor, El: () => <Photos part="hours" /> },
   { id: 'trash', icon: '🗑️', title: 'Trash', show: isAdmin, El: () => <Trash /> },
@@ -531,6 +538,206 @@ function Holidays() {
           </button>
         ))}
       </div>
+      {sv.line}
+    </Card>
+  );
+}
+
+// ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
+// ---------------- //
+// | School lunch | //
+// ---------------- //
+// Each school's menu: a Google Drive PDF (pasted each month) or a          //
+// Nutrislice menu, whose it is and its color; then which menus this       //
+// screen (or every screen) shows. A PDF link is read once it's saved.     //
+type LunchDraft = Pick<LunchMenu, 'name' | 'color' | 'people' | 'kind'> & { id?: string; link: string };
+const MONTH_OF = (ym: string) =>
+  new Date(ym + '-15T12:00:00Z').toLocaleDateString(locale() || 'en-US', {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC'
+  });
+function lunchState(m: LunchMenu | undefined) {
+  const x = m?.months[0];
+  if (!x) return '';
+  if (x.state === 'reading') return 'Reading the menu…';
+  if (x.state === 'problem') return '⚠️ ' + x.problem;
+  return '✓ ' + MONTH_OF(x.ym);
+}
+function SchoolLunch() {
+  const live = useLunch();
+  const people = useLive<ChoresView>('api/chores', ['chores']).data?.people || [];
+  const mine = useMyLunchShow();
+  const here = useShownMenus();
+  const [scope, setScope] = useState<'screen' | 'board'>('screen');
+  const [drafts, setDrafts] = useState<LunchDraft[] | null>(null);
+  const sv = useSaved();
+  const data = live.data;
+  if (!data) return null;
+  const list: LunchDraft[] =
+    drafts ||
+    data.menus.map(m => ({
+      id: m.id,
+      name: m.name,
+      color: m.color,
+      people: m.people,
+      kind: m.kind,
+      link: m.link || ''
+    }));
+  const set = (i: number, patch: Partial<LunchDraft>) =>
+    setDrafts(list.map((d, k) => (k === i ? { ...d, ...patch } : d)));
+  const read = (id: string, link: string) => sv.run(post('api/lunch/pdf', { id, link }), 'Reading the menu…');
+  async function save() {
+    const r = await sv.run(
+      post<Lunch>('api/lunch', { menus: list.map(d => ({ ...d, link: d.kind === 'nutrislice' ? d.link : undefined })) })
+    );
+    if (!r) return;
+    live.set(r);
+    setDrafts(null);
+    // a PDF link pasted (or changed): read it
+    for (const [i, d] of list.entries()) {
+      const old = data!.menus.find(x => x.id === d.id);
+      if (d.kind === 'pdf' && d.link.trim() && d.link.trim() !== (old?.kind === 'pdf' ? old.link || '' : ''))
+        await read(r.menus[i].id, d.link.trim());
+    }
+  }
+  // which menus show: this screen's own pick, or every screen's (all of them until some are picked)
+  const all = data.menus.map(m => m.id);
+  const picked = scope === 'board' ? data.show || all : here.map(m => m.id);
+  const choose = (id: string) => {
+    const next = picked.includes(id) ? picked.filter(x => x !== id) : [...picked, id];
+    if (scope === 'board') {
+      live.set({ ...data, show: next });
+      sv.run(post('api/lunch', { show: next }));
+    } else sv.run(setMyLunchShow(next));
+  };
+  return (
+    <Card title="School lunch" id="lunch">
+      <p className="dim small">
+        Each school’s lunch on its days. A PDF menu: share it in Google Drive with “Anyone with the link” and paste its
+        link here each month. A Nutrislice menu: its address, read by itself every week.
+      </p>
+      {list.map((d, i) => {
+        const m = data.menus.find(x => x.id === d.id);
+        return (
+          <div className="lunchedit" key={d.id || 'new' + i}>
+            <Field
+              label="School"
+              value={d.name}
+              maxLength={40}
+              placeholder="Lincoln Elementary"
+              onChange={e => set(i, { name: e.target.value })}
+            />
+            <Segs
+              label="Kind of menu"
+              value={d.kind}
+              options={[
+                ['pdf', '📄 Google Drive PDF'],
+                ['nutrislice', '🥗 Nutrislice']
+              ]}
+              onChange={kind => set(i, { kind })}
+            />
+            <Field
+              label={d.kind === 'pdf' ? 'This month’s PDF (a Google Drive link)' : 'The menu’s address'}
+              value={d.link}
+              placeholder={
+                d.kind === 'pdf'
+                  ? 'https://drive.google.com/file/d/…'
+                  : 'https://yourdistrict.nutrislice.com/menu/school/lunch'
+              }
+              onChange={e => set(i, { link: e.target.value })}
+            />
+            <div className="segs" role="group" aria-label="Whose school">
+              {people.map(p => (
+                <button
+                  key={p.id}
+                  type="button"
+                  className={'seg' + (d.people.includes(p.id) ? ' on' : '')}
+                  aria-pressed={d.people.includes(p.id)}
+                  onClick={() =>
+                    set(i, { people: d.people.includes(p.id) ? d.people.filter(x => x !== p.id) : [...d.people, p.id] })
+                  }
+                >
+                  {p.name}
+                </button>
+              ))}
+            </div>
+            <div className="swatches" role="radiogroup" aria-label="Its color">
+              {LUNCH_COLORS.map(c => (
+                <button
+                  key={c}
+                  type="button"
+                  role="radio"
+                  aria-checked={d.color === c}
+                  aria-label={colorName(c)}
+                  className={'sw' + (d.color === c ? ' on' : '')}
+                  style={{ background: c }}
+                  onClick={() => set(i, { color: c })}
+                />
+              ))}
+            </div>
+            <div className="lunchstate">
+              <span>{lunchState(m)}</span>
+              {m?.kind === 'pdf' && m.link && !drafts && <Btn onClick={() => read(m.id, m.link!)}>Read again</Btn>}
+              <Btn kind="warn" onClick={() => setDrafts(list.filter((_, k) => k !== i))}>
+                Remove
+              </Btn>
+            </div>
+          </div>
+        );
+      })}
+      <div className="actions">
+        {list.length < 8 && (
+          <Btn
+            onClick={() =>
+              setDrafts([
+                ...list,
+                { name: '', kind: 'pdf', link: '', people: [], color: LUNCH_COLORS[list.length % LUNCH_COLORS.length] }
+              ])
+            }
+          >
+            + Add a menu
+          </Btn>
+        )}
+        {drafts && (
+          <>
+            <Btn onClick={() => setDrafts(null)}>Cancel</Btn>
+            <Btn kind="go" onClick={() => void save()}>
+              Save
+            </Btn>
+          </>
+        )}
+      </div>
+      {data.menus.length > 0 && (
+        <>
+          <h4>The menus shown</h4>
+          <Segs
+            label="Whose choice"
+            value={scope}
+            options={[
+              ['screen', '🖥️ This screen'],
+              ['board', '🏠 Every screen']
+            ]}
+            onChange={setScope}
+          />
+          <div className="segs" role="group" aria-label="The menus shown">
+            {data.menus.map(m => (
+              <button
+                key={m.id}
+                type="button"
+                className={'seg' + (picked.includes(m.id) ? ' on' : '')}
+                aria-pressed={picked.includes(m.id)}
+                onClick={() => choose(m.id)}
+              >
+                {m.name}
+              </button>
+            ))}
+          </div>
+          {scope === 'screen' && mine && (
+            <Btn onClick={() => void sv.run(setMyLunchShow(null))}>Same as every screen</Btn>
+          )}
+        </>
+      )}
       {sv.line}
     </Card>
   );

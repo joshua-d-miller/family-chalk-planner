@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | App.tsx
 ===============================================================================
- Version:   1.4.0
+ Version:   1.5.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-07
- Updated:   2026-11-28
+ Updated:   2026-12-05
 
  Purpose:
      Which page this is, and whether this screen may see it (else: sign
@@ -69,6 +69,9 @@
                         claude
 
                                   ✏️ Chalk note.
+
+ 1.5.0    2026-12-05   joshua    The 🍎 School lunch page.
+                        claude
 ===============================================================================
 */
 
@@ -103,6 +106,7 @@ const LATER = {
   note: later(() => import('./pages/Note.tsx').then(m => m.Note)),
   jars: later(() => import('./pages/Jars.tsx').then(m => m.Jars)),
   meals: later(() => import('./pages/Meals.tsx').then(m => m.Meals)),
+  lunch: later(() => import('./pages/Lunch.tsx').then(m => m.Lunch)),
   pantry: later(() => import('./pages/Pantry.tsx').then(m => m.Pantry)),
   reminders: later(() => import('./pages/Reminders.tsx').then(m => m.Reminders)),
   timers: later(() => import('./pages/Timers.tsx').then(m => m.Timers)),

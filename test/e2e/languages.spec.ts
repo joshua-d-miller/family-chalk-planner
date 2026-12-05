@@ -30,7 +30,7 @@
                                   to reload itself.
 
  1.5.0    2026-12-05   joshua    The console lists every language.
-                        claude
+                        claude    🍎 School lunch in Spanish too.
 ===============================================================================
 */
 
@@ -103,7 +103,7 @@ test('a screen in Spanish: the board, Settings and the menu', async ({ as, board
   await expect(f.getByText('Ajustes', { exact: true }).first()).toBeVisible();
   expect(await english(f)).toEqual([]);
   await f.locator('#tile-settings').click();
-  for (const t of ['holidays', 'photos', 'week', 'screen']) {
+  for (const t of ['holidays', 'lunch', 'photos', 'week', 'screen']) {
     await f.locator('#setTab-' + t).click();
     expect(await english(f), t).toEqual([]);
   }
@@ -119,7 +119,7 @@ test('a tablet in Spanish: the app pages', async ({ as, board }) => {
   const t = await as('tablet');
   await setLang(t, 'es');
   await expect(t.locator('html')).toHaveAttribute('lang', 'es');
-  for (const page of ['/chores', '/myday', '/note', '/meals', '/reminders', '/timers', '/pantry']) {
+  for (const page of ['/chores', '/myday', '/note', '/meals', '/lunch', '/reminders', '/timers', '/pantry']) {
     await t.goto(board.url + page);
     await expect(t.locator('html')).toHaveAttribute('lang', 'es');
     await t.waitForTimeout(300);

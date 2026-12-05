@@ -41,7 +41,7 @@
                                   notes, the garland.
 
  1.5.0    2026-12-05   joshua    The dictionary is the file's default export,
-                        claude    as every language's is.
+                        claude    as every language's is. School lunch.
 ===============================================================================
 */
 
@@ -1790,7 +1790,47 @@ const ES: Dict = {
     'Hasta {0} botones rápidos junto al ☰ (en el calendario): hasta 4 en una fila (más pequeños cuantos más hay), luego dos filas de 3. Toca para añadir o quitar uno; un séptimo ocupa el lugar del primero.',
   'Pick up to 6 quick buttons': 'Elige hasta 6 botones rápidos',
   'Nothing in this style: try another word, or the other style':
-    'Nada en este estilo: prueba otra palabra, o el otro estilo'
+    'Nada en este estilo: prueba otra palabra, o el otro estilo',
+  // school lunch (1.5.0)
+  'School lunch': 'Almuerzo escolar',
+  'No lunch menus yet — add one in ⚙️ Settings → 🍎 School lunch.':
+    'Todavía no hay menús de almuerzo: añade uno en ⚙️ Ajustes → 🍎 Almuerzo escolar.',
+  'No lunch menus yet.': 'Todavía no hay menús de almuerzo.',
+  'Reading the menu…': 'Leyendo el menú…',
+  'No lunch this month yet': 'Todavía no hay almuerzo este mes',
+  '{0} lunch menu': 'Menú de almuerzo de {0}',
+  'Add {0}’s lunch menu': 'Añade el menú de almuerzo de {0}',
+  'Each school’s lunch on its days. A PDF menu: share it in Google Drive with “Anyone with the link” and paste its link here each month. A Nutrislice menu: its address, read by itself every week.':
+    'El almuerzo de cada escuela en sus días. Un menú en PDF: compártelo en Google Drive con “Cualquier persona con el enlace” y pega aquí su enlace cada mes. Un menú de Nutrislice: su dirección, que se lee sola cada semana.',
+  'Kind of menu': 'Tipo de menú',
+  'Google Drive PDF': 'PDF de Google Drive',
+  'This month’s PDF (a Google Drive link)': 'El PDF de este mes (un enlace de Google Drive)',
+  'The menu’s address': 'La dirección del menú',
+  'Whose school': 'De quién es la escuela',
+  'Its color': 'Su color',
+  'Read again': 'Leer de nuevo',
+  '+ Add a menu': '+ Añadir un menú',
+  'The menus shown': 'Los menús que se muestran',
+  'Whose choice': 'De quién es la elección',
+  'Same as every screen': 'Igual que todas las pantallas',
+  'As usual': 'Como siempre',
+  'School lunch:': 'Almuerzo escolar:',
+  'Pick up to 8 menus': 'Elige hasta 8 menús',
+  'At most 8 menus': 'Como máximo 8 menús',
+  'A menu needs a name of up to 40 letters': 'Un menú necesita un nombre de hasta 40 letras',
+  'Pick one of the colors': 'Elige uno de los colores',
+  'Pick people from the list': 'Elige personas de la lista',
+  'That isn’t a Google Drive or Nutrislice menu link': 'Ese no es un enlace de menú de Google Drive ni de Nutrislice',
+  'That menu isn’t on the board': 'Ese menú no está en el tablero',
+  'That link isn’t shared with “Anyone with the link”':
+    'Ese enlace no está compartido con “Cualquier persona con el enlace”',
+  'That file isn’t a PDF': 'Ese archivo no es un PDF',
+  'That PDF is bigger than 25 MB': 'Ese PDF pesa más de 25 MB',
+  'That PDF has no picture of a menu in it': 'Ese PDF no tiene la imagen de un menú',
+  'No days could be read in that menu': 'No se pudo leer ningún día en ese menú',
+  'Google Drive didn’t answer': 'Google Drive no respondió',
+  'Nutrislice didn’t answer': 'Nutrislice no respondió',
+  'No picture of that menu': 'No hay imagen de ese menú'
 };
 
 export default ES;

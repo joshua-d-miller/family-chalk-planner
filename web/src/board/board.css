@@ -235,6 +235,20 @@ body.boardpage {
   gap: 12px;
   overflow: hidden;
 }
+/* next month's school lunch menu, still to add (a tap: ⚙️ Settings → 🍎 School lunch) */
+.slate .notes .lunchnote {
+  display: block;
+  width: 100%;
+  margin: 2px 0 6px;
+  padding: 4px 6px;
+  border: 1.5px dashed rgba(242, 212, 121, 0.6);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--yellow, #f2d479);
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
 .slate .notes h2 {
   margin: 0;
   font-family: var(--script);

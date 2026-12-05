@@ -2,9 +2,9 @@
 ===============================================================================
  Family Chalk Planner | Screens | routes.ts
 ===============================================================================
- Version:   1.4.0
+ Version:   1.5.0
  Author:    Joshua D. Miller, Colby Way, Claude
- Updated:   2026-11-28
+ Updated:   2026-12-05
 
  Purpose:
      Every page, for the router and the ☰ menu. `href` is relative to the
@@ -38,6 +38,9 @@
                         claude
 
                                   ✏️ Chalk note.
+
+ 1.5.0    2026-12-05   joshua    🍎 School lunch.
+                        claude
 ===============================================================================
 */
 
@@ -67,6 +70,8 @@ export const PAGES: PageDef[] = [
   { id: 'myday', title: 'My day', icon: '🌟', href: 'myday', need: RANK.view, group: 'pages' },
   { id: 'note', title: 'Chalk note', icon: '✏️', href: 'note', need: RANK.family, group: 'pages' },
   { id: 'meals', title: 'Meal plan', icon: '🍽️', href: 'meals', need: RANK.view, group: 'pages' },
+  // (only once a school lunch menu is added: lib/albums.ts)
+  { id: 'lunch', title: 'School lunch', icon: '🍎', href: 'lunch', need: RANK.view, group: 'pages' },
   { id: 'reminders', title: 'Reminders', icon: '🔔', href: 'reminders', need: RANK.view, group: 'pages' },
   { id: 'timers', title: 'Timers', icon: '⏲️', href: 'timers', need: RANK.view, group: 'pages' },
   { id: 'pantry', title: 'Pantry', icon: '🥫', href: 'pantry', need: RANK.view, group: 'pages' },

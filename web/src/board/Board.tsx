@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | Board | Board.tsx
 ===============================================================================
- Version:   1.4.0
+ Version:   1.5.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-07
- Updated:   2026-11-30
+ Updated:   2026-12-05
 
  Purpose:
      The board: the month, the art on it, and the right-hand column, on
@@ -158,6 +158,9 @@
  1.4.0     2026-11-30   joshua    📍 Back to today.
                         colby
                         claude
+
+ 1.5.0    2026-12-05   joshua    School lunch on its days (lib/lunch.ts).
+                        claude
 ===============================================================================
 */
 
@@ -215,6 +218,7 @@ import type { ArtItem as Item } from './Art.tsx';
 import { monthVals, themeCss } from './theme.ts';
 import type { Theme } from './theme.ts';
 import { Confetti, useBigDay } from './BigDay.tsx';
+import { lunchEvents, useLunchDays, useShownMenus } from '../lib/lunch.ts';
 import './board.css';
 import './edit.css';
 
@@ -640,16 +644,22 @@ export function Board({
     }
   }, [sf, season, res, photoBg, wear, gloss]);
   const grain = tv.chalk === 'stick' && !boardFit.low ? grainTile(res, tv.grain) : null;
+  // school lunch: the menus this screen shows, on their days (lib/lunch.ts)
+  const lunchMenus = useShownMenus();
+  const lunchHere = useLunchDays(lunchMenus.length ? shown : null);
+  const lunchOther = useLunchDays(lunchMenus.length ? otherYm : null);
   const m = useMemo(() => {
     const d = month.data && 'grid' in month.data ? month.data : null;
     const o = otherYm && other.data && 'grid' in other.data ? other.data : null;
-    if (!d || !o) return d;
+    const lunch = lunchEvents(lunchMenus, [...lunchHere, ...lunchOther]);
+    if (!d) return d;
+    if (!o) return lunch.length ? { ...d, events: [...d.events, ...lunch] } : d;
     // both months' grids have the days between them: each event once
     const key = (e: BoardEvent) =>
       [e.ref?.href || '', e.ref?.rid || '', e.title, e.start, e.end, e.time || ''].join('|');
     const seen = new Set(d.events.map(key));
-    return { ...d, events: [...d.events, ...o.events.filter(e => !seen.has(key(e)))] };
-  }, [month.data, other.data, otherYm]);
+    return { ...d, events: [...d.events, ...o.events.filter(e => !seen.has(key(e))), ...lunch] };
+  }, [month.data, other.data, otherYm, lunchMenus, lunchHere, lunchOther]);
   const slides = useSlides(slidePhotos, !edit || family, useOffHours());
   const asleep = !!slides.cover && slides.cover !== 'dim'; // black, off or the night clock: nothing else moves
   // the first tap after the overnight hours: good morning, today's events and the weather, for 30 seconds

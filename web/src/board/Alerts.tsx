@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | Board | Alerts.tsx
 ===============================================================================
- Version:   1.3.0
+ Version:   1.5.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-07
- Updated:   2026-11-26
+ Updated:   2026-12-05
 
  Purpose:
      What pops up on the board: a reminder whose time has come (from Colby
@@ -42,6 +42,9 @@
 
  1.3.0    2026-11-26   joshua    The day's card says good morning (with the
                         claude    weather) after the overnight hours.
+
+ 1.5.0    2026-12-05   joshua    The day list: a day's school lunch, its
+                        claude    whole box.
 ===============================================================================
 */
 
@@ -224,6 +227,15 @@ export function DayView({
             >
               <span translate={e.holiday ? undefined : 'no'}>{evText(e, cake)}</span>
               {e.cal ? ' · ' + e.cal : ''}
+              {e.lunch && (
+                // a day's school lunch: its whole box, as the menu has it
+                <span className="lunchbox" translate="no">
+                  <b>{e.lunch.name}</b>
+                  {e.lunch.box.map((l, k) => (
+                    <span key={k}>{l}</span>
+                  ))}
+                </span>
+              )}
             </button>
           );
         })}

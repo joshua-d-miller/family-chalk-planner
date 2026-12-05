@@ -134,7 +134,8 @@
                                   off and on (/api/screen/power).
 
  1.5.0    2026-12-05   joshua    A screen picks the school lunch menus
-                        claude    it shows (family screens too).
+                        claude    it shows (family screens too); /lunch
+                                  is a board page.
 ===============================================================================
 */
 
@@ -612,7 +613,7 @@ export function setup(
   const CSP_APP =
     "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; media-src 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; base-uri 'self'";
   const APP_PATHS =
-    /^\/(|edit|week|chores|myday|note|settings|meals|reminders|timers|pantry|jars|albums|next\/[a-z-]+)$/; // (every page: test/smoke.test.ts)
+    /^\/(|edit|week|chores|myday|note|settings|meals|lunch|reminders|timers|pantry|jars|albums|next\/[a-z-]+)$/; // (every page: test/smoke.test.ts)
   const CSP_OTHER = "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'";
   app.use((req, res, next) => {
     res.set({
