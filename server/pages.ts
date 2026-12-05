@@ -77,6 +77,8 @@
 
  1.5.0    2026-12-05   joshua    /i18n-<code>.js for every language in
                         claude    LANGUAGES (only those).
+                                  The console's language options are written
+                                  into its page as it's sent.
 ===============================================================================
 */
 
@@ -90,7 +92,7 @@ import { ICONS } from './icons.ts';
 import { inside } from './files.ts';
 import { CSP_BOARD } from './access/access.ts';
 import { BOARD_FONTS, CLASSIC_FONT } from '../shared/fonts.ts';
-import { isLanguage } from '../shared/languages.ts';
+import { LANGUAGES, isLanguage } from '../shared/languages.ts';
 
 const require = createRequire(import.meta.url);
 
@@ -459,12 +461,15 @@ export function setup({
       }
     };
     app.get('/i18n.js', (_req, res, next) => sendJs('i18n.ts', res, next));
-    app.get('/languages.js', (_req, res, next) => sendJs('languages.ts', res, next));
     app.get('/i18n-:code.js', (req, res, next) => {
       const code = req.params.code;
       if (!isLanguage(code) || code === 'en') return next();
       sendJs(`i18n-${code}.ts`, res, next);
     });
+    // the languages to pick from in ⚙️ Board (and, copied from there, for each screen in 📺 Screens): written
+    // into the page as it's sent, so they're there before its settings are read into them
+    const esc = (t: string) => t.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+    const LANGUAGE_OPTIONS = LANGUAGES.map(([c, n]) => `<option value="${esc(c)}">${esc(n)}</option>`).join('');
     for (const p of ['/admin', '/join'])
       app.get(p, (req, res, next) =>
         fs.readFile(path.join(publicDir, 'admin.html'), 'utf8', (err, html) => {
@@ -472,7 +477,11 @@ export function setup({
           res
             .set('Cache-Control', 'no-cache')
             .type('html')
-            .send(html.replace(/<base href="[^"]*"\s*\/?>/, `<base href="${baseFor(req)}">`));
+            .send(
+              html
+                .replace(/<base href="[^"]*"\s*\/?>/, `<base href="${baseFor(req)}">`)
+                .replace('<!--LANGUAGES-->', LANGUAGE_OPTIONS)
+            );
         })
       );
     app.use(express.static(publicDir));

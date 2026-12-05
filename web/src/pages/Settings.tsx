@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | Pages | Settings.tsx
 ===============================================================================
- Version:   1.4.0
+ Version:   1.5.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-07
- Updated:   2026-11-30
+ Updated:   2026-12-05
 
  Purpose:
      ⚙️ Settings on the board. Admins also get the calendar (Google
@@ -83,6 +83,9 @@
  1.4.0     2026-11-30   joshua    This screen: the quick buttons beside the ☰.
                         colby
                         claude
+
+ 1.5.0    2026-12-05   joshua    The board's language by its name from the list.
+                        claude
 ===============================================================================
 */
 
@@ -112,6 +115,7 @@ import { BACK_AFTER, setBackAfter, useBackAfter } from '../lib/swipePages.ts';
 import { OFF_MODES, setOffHours, useOffHours } from '../lib/offHours.ts';
 import { setBoardFit, useBoardFit } from '../lib/boardFit.ts';
 import { LANGUAGES, setLanguage, useLanguage } from '../lib/lang.ts';
+import { languageName } from '../../../shared/languages.ts';
 import type { Lang } from '../lib/lang.ts';
 import { Page } from '../ui/Page.tsx';
 import './settings.css';
@@ -1151,7 +1155,7 @@ function ThisScreen() {
         <Segs
           label="Language"
           value={lang.mine || 'board'}
-          options={[['board', `The board’s (${lang.board === 'es' ? 'Español' : 'English'})`], ...LANGUAGES]}
+          options={[['board', `The board’s (${languageName(lang.board)})`], ...LANGUAGES]}
           onChange={v => void setLanguage(v === 'board' ? null : (v as Lang))}
         />
       )}

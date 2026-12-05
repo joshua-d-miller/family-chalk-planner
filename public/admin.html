@@ -276,7 +276,7 @@ button:disabled{opacity:.5;cursor:default}
           <div><label for="bfTime">Times</label><select id="bfTime" data-k="TIME_FORMAT"><option value="">(default: 4:30pm)</option><option value="12h">4:30pm</option><option value="24h">16:30</option></select></div>
         </div>
         <label for="bfLang">Language</label>
-        <select id="bfLang" data-k="LANGUAGE" translate="no"><option value="">(default: English)</option><option value="en">English</option><option value="es">Español</option></select>
+        <select id="bfLang" data-k="LANGUAGE" translate="no"><option value="">(default: English)</option><!--LANGUAGES--></select>
         <p class="dim" style="margin-top:4px">Each screen can pick its own too (⚙️ Settings → This screen, or 📺 Screens here).</p>
       </div>
       <div class="card">
@@ -1229,9 +1229,11 @@ button:disabled{opacity:.5;cursor:default}
     var box = el('div', 'nbot');
     box.appendChild(el('span', 'dim', '🌐 Language:'));
     var sel = el('select'); sel.setAttribute('aria-label', 'Language on ' + x.name); sel.setAttribute('translate', 'no');
-    [['', 'The board’s (' + (boardLang === 'es' ? 'Español' : 'English') + ')'], ['en', 'English'], ['es', 'Español']].forEach(function (o) {
-      var op = el('option', null, o[1]); op.value = o[0]; sel.appendChild(op);
-    });
+    // the languages the board speaks: the same list as ⚙️ Board's (the board writes it into this page)
+    var names = {};
+    Array.prototype.forEach.call($('bfLang').options, function (o) { if (o.value) names[o.value] = o.textContent; });
+    sel.appendChild(new Option('The board’s (' + (names[boardLang] || 'English') + ')', ''));
+    Object.keys(names).forEach(function (c) { sel.appendChild(new Option(names[c], c)); });
     sel.value = screenLangs[x.id] || '';
     sel.addEventListener('change', function () {
       api('api/devices/lang', { id: x.id, lang: sel.value || null }).catch(function (e) { $('dvErr').textContent = e.message; });
@@ -1642,8 +1644,8 @@ button:disabled{opacity:.5;cursor:default}
 <script type="module">
   import { startTranslating } from './i18n.js';
   fetch('api/lang', { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-    if (!d || d.lang !== 'es') return;
-    return import('./i18n-es.js').then(function (m) { startTranslating(m.default, 'es'); });
+    if (!d || !d.lang || d.lang === 'en') return;
+    return import('./i18n-' + d.lang + '.js').then(function (m) { startTranslating(m.default, d.lang); });
   }).catch(function () {});
 </script>
 </body>

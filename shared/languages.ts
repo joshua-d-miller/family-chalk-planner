@@ -32,7 +32,7 @@
 // | Languages | //
 // ------------- //
 // Its code (two letters, ISO 639-1) and its name, English first.          //
-export const LANGUAGES: readonly (readonly [code: string, name: string])[] = [
+export const LANGUAGES: [code: string, name: string][] = [
   ['en', 'English'],
   ['es', 'Español']
 ];

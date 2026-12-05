@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Tests | Browser | languages.spec.ts
 ===============================================================================
- Version:   1.4.0
+ Version:   1.5.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-21
- Updated:   2026-11-28
+ Updated:   2026-12-05
 
  Purpose:
      The board in Spanish: a screen picks its language (⚙️ Settings → This
@@ -28,10 +28,14 @@
 
                                   Changing the language waits for the screen
                                   to reload itself.
+
+ 1.5.0    2026-12-05   joshua    The console lists every language.
+                        claude
 ===============================================================================
 */
 
 import { test, expect } from './fixtures.ts';
+import { LANGUAGES } from '../../shared/languages.ts';
 
 // this screen's language; a screen reloads itself in its new language, and the test waits for that and for it to
 // settle (in Firefox, opening another page right then is sometimes cut short). The admin console doesn't reload.
@@ -135,6 +139,21 @@ test('the admin console in Spanish', async ({ as }) => {
     await a.waitForTimeout(300);
     expect(await english(a), tab).toEqual([]);
   }
+  // every language in the list, in ⚙️ Board and for each screen in 📺 Screens, and the board's own kept
+  const codes = LANGUAGES.map(([c]) => c);
+  await expect(a.locator('#bfLang option')).toHaveCount(codes.length + 1);
+  expect(await a.locator('#bfLang option').evaluateAll(os => os.map(o => (o as HTMLOptionElement).value))).toEqual([
+    '',
+    ...codes
+  ]);
+  await expect(a.locator('#bfLang')).toHaveValue('');
+  await a.locator('[data-t="screens"]').click();
+  const screenLang = a.locator('select[aria-label^="Language on"]').first();
+  await expect(screenLang).toBeVisible();
+  expect(await screenLang.locator('option').evaluateAll(os => os.map(o => (o as HTMLOptionElement).value))).toEqual([
+    '',
+    ...codes
+  ]);
   await setLang(a, null, false);
   expect(a.errors).toEqual([]);
 });
