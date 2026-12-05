@@ -953,7 +953,7 @@ button:disabled{opacity:.5;cursor:default}
       d.copies.forEach(function (c) {
         var it = el('div', 'item'), line = el('div', 'line');
         line.appendChild(el('span', null, bkWhen(c))); line.lastChild.style.flex = '1 1 160px';
-        var dl = el('button', 'sm', 'Download'); dl.addEventListener('click', function () { location.href = 'api/backup/download?copy=' + encodeURIComponent(c.name); });
+        var dl = el('button', 'sm', 'Download'); dl.addEventListener('click', function () { download(c.name); });
         var rs = el('button', 'sm del', 'Restore'); rs.addEventListener('click', function () { restore('the copy from ' + bkWhen(c), function () { return api('api/backup/restore', { copy: c.name }); }); });
         line.appendChild(dl); line.appendChild(rs); it.appendChild(line);
         it.appendChild(el('div', 'meta', (/before-restore/.test(c.name) ? 'The board just before a restore · ' : 'Nightly · ') + (c.size / 1048576).toFixed(1) + ' MB'));
@@ -961,7 +961,13 @@ button:disabled{opacity:.5;cursor:default}
       });
     }).catch(function (e) { $('bkErr').textContent = e.message; });
   }
-  $('bkNow').addEventListener('click', function () { location.href = 'api/backup/download?copy=now'; });
+  // signed in still? (else the console asks again, rather than the download opening an error page)
+  function download(copy) {
+    $('bkErr').textContent = '';
+    api('api/backup/copies').then(function () { location.href = 'api/backup/download?copy=' + encodeURIComponent(copy); })
+      .catch(function (e) { $('bkErr').textContent = e.message; });
+  }
+  $('bkNow').addEventListener('click', function () { download('now'); });
   $('bkFile').addEventListener('change', function () {
     var f = $('bkFile').files[0]; if (!f) return;
     restore('“' + f.name + '”', function () {

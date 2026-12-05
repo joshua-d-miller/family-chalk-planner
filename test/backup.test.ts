@@ -24,6 +24,7 @@
 import test from 'node:test';
 import assert from 'node:assert';
 import fs from 'node:fs';
+import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -88,6 +89,27 @@ test('a broken tar is refused', async () => {
   fs.rmSync(dir, { recursive: true });
 });
 
+test('a reader that goes away ends the writing (a cancelled download)', async () => {
+  const dir = tmp();
+  const big = path.join(dir, 'big');
+  fs.writeFileSync(big, Buffer.alloc(50 * 1024 * 1024));
+  let ended: Promise<unknown> = Promise.resolve();
+  const server = http.createServer((_req, res) => {
+    ended = writeTar(res, [{ name: 'big', file: big }]).then(
+      () => 'finished',
+      () => 'stopped'
+    );
+  });
+  await new Promise<void>(r => server.listen(0, '127.0.0.1', r));
+  const port = (server.address() as { port: number }).port;
+  await new Promise<void>(r =>
+    http.get(`http://127.0.0.1:${port}/`, res => res.once('data', () => (res.destroy(), r())))
+  );
+  const result = await Promise.race([ended, new Promise(r => setTimeout(() => r('still waiting'), 5000))]);
+  server.close();
+  assert.equal(result, 'stopped');
+});
+
 test('names come through as written (the caller decides which to keep)', async () => {
   const dir = tmp();
   const got = readAll(await tarOf(dir, { '../evil': Buffer.from('x') }), dir);
@@ -99,7 +121,7 @@ test('names come through as written (the caller decides which to keep)', async (
 // ---------------------------------------- //
 // | Download and restore, on a real board | //
 // ---------------------------------------- //
-const BOARD = 3979;
+const BOARD = 3971;
 const base = `http://127.0.0.1:${BOARD}`;
 const GIF = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
 let board: Awaited<ReturnType<typeof startServer>>;
@@ -120,8 +142,13 @@ async function restarted() {
   assert.ok(board.up, 'and answers again');
 }
 
+const KEY_A = 'a'.repeat(43) + '=\n';
+const KEY_B = 'b'.repeat(43) + '=\n';
+const keyNow = () => fs.readFileSync(path.join(board.data, 'secret.key'), 'utf8');
 test.before(async () => {
-  board = await startServer(BOARD);
+  const data = tmp();
+  fs.writeFileSync(path.join(data, 'secret.key'), KEY_A, { mode: 0o600 });
+  board = await startServer(BOARD, {}, data);
   cookie = await pairAdmin(base, board.data);
 });
 test.after(() => board.stop());
@@ -199,6 +226,10 @@ test('only an admin may download or restore', async () => {
     assert.ok([401, 403].includes((await who.post('/api/backup/restore', { copy: 'x' })).status));
   }
   assert.equal((await screen.api('/api/backup/copies')).status, 403);
+  // the address in other letters isn't a way round the check
+  for (const p of ['/api/Backup/download?copy=now', '/api/BACKUP/copies', '/api/Users'])
+    assert.notEqual((await screen.api(p)).status, 200, p);
+  assert.notEqual((await screen.post('/api/Backup/restore', { copy: 'x' })).status, 200);
 });
 
 test('a backup restored: the board restarts as it was, and the restore can be undone', async () => {
@@ -214,6 +245,7 @@ test('a backup restored: the board restarts as it was, and the restore can be un
   const entries = readAll(writeBack(dir, saved), dir);
   const sneaky = await tarOf(dir, {
     ...entries,
+    'secret.key': Buffer.from(KEY_B),
     '../escaped.txt': Buffer.from('x'),
     'media/../../x.txt': Buffer.from('x')
   });
@@ -222,6 +254,7 @@ test('a backup restored: the board restarts as it was, and the restore can be un
   assert.deepEqual(await r.json(), { restarting: true });
   await restarted();
   assert.deepEqual(await people(), ['Ava'], 'Ben came after the backup');
+  assert.equal(keyNow(), KEY_B, 'the backup’s key');
   assert.ok(!fs.existsSync(path.join(board.data, 'restore')));
   assert.ok(!fs.existsSync(path.join(board.data, 'escaped.txt')) && !fs.existsSync(path.join(board.data, 'x.txt')));
   assert.equal((await api('/api/media/' + picture)).status, 200, 'the picture is there');
@@ -234,9 +267,11 @@ test('a backup restored: the board restarts as it was, and the restore can be un
     copies.some((c: { name: string }) => /^chalkboard-\d{4}-\d{2}-\d{2}\.db$/.test(c.name)),
     'the nightly one'
   );
-  assert.equal((await post('/api/backup/restore', { copy: before.name })).status, 200);
+  const again = await post('/api/backup/restore', { copy: before.name });
+  assert.equal(again.status, 200, (await again.clone().text()) + board.output().slice(-800));
   await restarted();
   assert.deepEqual(await people(), ['Ava', 'Ben']);
+  assert.equal(keyNow(), KEY_A, 'and the key it had');
   const { log } = await (await api('/api/security')).json();
   assert.ok(JSON.stringify(log).includes('backup.restore'), 'in Activity');
   assert.equal((await post('/api/backup/restore', { copy: '../chalkboard.db' })).status, 400);

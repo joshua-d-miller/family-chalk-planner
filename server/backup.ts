@@ -224,13 +224,45 @@ function routes({
   audit: (req: Request, event: string, o?: { target?: string; detail?: string }) => void;
 }) {
   const copyFile = (name: unknown) => (typeof name === 'string' && COPY.test(name) ? inside(backupDir, name) : null);
-  const vacuumInto = (file: string) => db.exec(`VACUUM INTO '${file.replace(/'/g, "''")}'`);
+  // a copy that fails halfway (a full disk) is removed, never left looking like a whole one
+  const vacuumInto = (file: string) => {
+    try {
+      db.exec(`VACUUM INTO '${file.replace(/'/g, "''")}'`);
+    } catch (e) {
+      fs.rmSync(file, { force: true });
+      throw e;
+    }
+  };
+  // the key that goes with a copy: its own (kept beside one made before a restore), else the board's
+  const keyOf = (copy: string | null) =>
+    !keyFile ? null : copy && fs.existsSync(copy + '.key') ? copy + '.key' : fs.existsSync(keyFile) ? keyFile : null;
+  // what a restore or download stopped by a crash or power cut left behind
+  for (const n of fs.readdirSync(dataDir).filter(n => n.startsWith('.backup-')))
+    fs.rmSync(path.join(dataDir, n), { recursive: true, force: true });
+  const sweepParts = (dir: string) => {
+    try {
+      for (const n of fs.readdirSync(dir).filter(n => n.endsWith('.part')))
+        fs.rmSync(path.join(dir, n), { force: true });
+    } catch {
+      /* no folder yet */
+    }
+  };
+  sweepParts(mediaDir);
+  sweepParts(path.join(mediaDir, 'lunch'));
   const temp = (ext: string) => path.join(dataDir, `.backup-${crypto.randomBytes(6).toString('hex')}${ext}`);
   const mediaFiles = (sub: string) => {
     const dir = path.join(mediaDir, sub);
     let names: string[] = [];
     try {
-      names = fs.readdirSync(dir).filter(n => NAME.test(n) && fs.statSync(path.join(dir, n)).isFile());
+      // (a name too long for a tar, only ever put there by hand, is left out rather than stop the download)
+      names = fs
+        .readdirSync(dir)
+        .filter(
+          n =>
+            NAME.test(n) &&
+            Buffer.byteLength(`media/${sub ? sub + '/' : ''}${n}`) <= 100 &&
+            fs.statSync(path.join(dir, n)).isFile()
+        );
     } catch {
       /* no pictures yet */
     }
@@ -265,7 +297,8 @@ function routes({
     } else dbFile = copyFile(want);
     if (!dbFile || !fs.existsSync(dbFile)) return res.status(404).json({ error: 'No such copy' });
     const files = [{ name: 'chalkboard.db', file: dbFile }];
-    if (keyFile && fs.existsSync(keyFile)) files.push({ name: 'secret.key', file: keyFile });
+    const key = keyOf(made ? null : dbFile);
+    if (key) files.push({ name: 'secret.key', file: key });
     files.push(...mediaFiles(''), ...mediaFiles('lunch'));
     const date = want === 'now' ? today() : COPY.exec(want)![1];
     audit(req, 'backup.download', { target: want });
@@ -301,6 +334,11 @@ function routes({
         if (!f || !fs.existsSync(f)) throw fail('No such copy');
         checkDb(f);
         fs.copyFileSync(f, path.join(staged, 'chalkboard.db'));
+        // a copy made before a restore has its key beside it: so undoing a restore brings back the passwords too
+        if (keyFile && fs.existsSync(f + '.key')) {
+          fs.copyFileSync(f + '.key', path.join(staged, 'secret.key'));
+          hasKey = true;
+        }
         from = req.body.copy;
       } else {
         // streamed to a file, never held in memory; at most 2 GB
@@ -334,6 +372,7 @@ function routes({
       const before = path.join(backupDir, `chalkboard-before-restore-${today()}-${stamp}.db`);
       vacuumInto(before);
       fs.chmodSync(before, 0o600);
+      if (keyFile && fs.existsSync(keyFile)) fs.copyFileSync(keyFile, before + '.key');
       // 3. the backup's pictures added to media/ (one already there is kept)
       if (!req.is('application/json'))
         readTar(upload, (name, _size, copyTo) => {

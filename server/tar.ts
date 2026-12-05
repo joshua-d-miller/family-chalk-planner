@@ -27,7 +27,8 @@
 */
 
 import fs from 'node:fs';
-import { once } from 'node:events';
+import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
 
 const BLOCK = 512;
 const pad = (n: number) => (BLOCK - (n % BLOCK)) % BLOCK;
@@ -64,24 +65,24 @@ function header(name: string, size: number, mtime: number) {
 // ----------- //
 // | Writing | //
 // ----------- //
+// pipeline(): waits for the reader, and fails (rather than waiting forever) //
+// when the other end goes away, as a browser's cancelled download does.     //
 export async function writeTar(out: NodeJS.WritableStream, files: { name: string; file: string }[]) {
-  const write = async (b: Buffer) => {
-    if (!out.write(b)) await once(out, 'drain');
-  };
-  for (const f of files) {
-    const st = fs.statSync(f.file);
-    await write(header(f.name, st.size, st.mtimeMs));
-    let sent = 0;
-    for await (const part of fs.createReadStream(f.file)) {
-      await write(part as Buffer);
-      sent += (part as Buffer).length;
+  async function* blocks() {
+    for (const f of files) {
+      const st = fs.statSync(f.file);
+      yield header(f.name, st.size, st.mtimeMs);
+      let sent = 0;
+      for await (const part of fs.createReadStream(f.file)) {
+        yield part as Buffer;
+        sent += (part as Buffer).length;
+      }
+      if (sent !== st.size) throw new Error(`${f.file} changed while it was copied`);
+      yield Buffer.alloc(pad(st.size));
     }
-    if (sent !== st.size) throw new Error(`${f.file} changed while it was copied`);
-    await write(Buffer.alloc(pad(st.size)));
+    yield Buffer.alloc(BLOCK * 2);
   }
-  await write(Buffer.alloc(BLOCK * 2));
-  out.end();
-  await once(out, 'finish');
+  await pipeline(Readable.from(blocks()), out);
 }
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
