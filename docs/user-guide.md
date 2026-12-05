@@ -89,6 +89,32 @@ When a stamp, clipart, words or a drawing blanks out events, the board asks once
 ### Meal Plan
 - Tap **Meal Plan** in Notes. Add meals (Enter adds the next line), tick ones that are done (they get crossed out), **Clear all** for a new week. A long list shrinks to fit, then ends with "+N more".
 
+### 🍎 School lunch
+Each school day's lunch on its day: "🍽️ Walking Taco · Cheese Quesadilla", in the menu's color. Tap the day for the
+whole menu box (sides and all). **🍎 School lunch** (in the menu, once a menu is added) shows this month's menus;
+a PDF menu as the page the school sent.
+
+Add a menu in **⚙️ Settings → 🍎 School lunch → + Add a menu**: the school's name, whose school it is (from
+🧹 Chores), a color, and the menu itself, then **Save**. Up to 8 menus, so kids at different schools each have
+theirs.
+- **A PDF menu (Google Drive):** in Google Drive, **Share → General access → Anyone with the link**, then **Copy
+  link** and paste it here. The board downloads it and reads the menu's picture once (it takes a minute on a
+  Raspberry Pi); it says **✓ December 2026** when it's done, or what's wrong ("That link isn't shared with 'Anyone
+  with the link'"). Paste each new month's link when the school posts it: in a month's last 5 days, screens that
+  can change the board remind you in Notes ("🍽️ Add January's lunch menu"). Pasting a month again replaces just
+  that month. **Read again** reads the same link once more.
+- **A Nutrislice menu:** the address of the menu page you see, like
+  `https://yourdistrict.nutrislice.com/menu/lincoln-elementary/lunch`. The board reads it a week at a time, at
+  most once a day, and keeps the last menu it read if Nutrislice can't be reached.
+- **Only what was read is shown.** A day appears only when its heading ("Tuesday, December 1") was read and there's
+  writing under it. A menu that can't be read shows nothing on the days; its picture is still on 🍎 School lunch.
+  If the board can't tell which lines are the dishes, the day just says the school's name; tap it for the box.
+- **Which menus each screen shows:** **The menus shown** in the same place, for **🖥️ This screen** or **🏠 Every
+  screen** (all of them until some are picked). A kid's tablet shows the menus with that kid in them; the wall's
+  are picked in the admin console (**📺 Screens**, **🍎 School lunch** on the wall).
+- A school that publishes its menu as a calendar link (iCal) works too, as any [calendar link](calendars.md#calendar-links).
+- The pictures are kept in the backup folder (`media/lunch`) and the days for 12 months.
+
 ### ⚙️ Settings
 - Shown to admins signed in to the admin console (it asks again after 30 quiet minutes). **🛠 Admin console** opens `/admin` for screens and people.
 - **Calendar:** shows which calendar the board uses. With Google Calendar this is where you sign in and pick the calendar (see [google-calendar.md](google-calendar.md)).

@@ -5,6 +5,11 @@ one also appear on the GitHub Releases page. Versions follow [semantic versionin
 (while below 1.0, a new minor version can change how things work).
 
 ## 1.5.0 — not released yet
+- **School lunch on the board:** each school day's lunch on its day, from a school's monthly PDF menu in Google Drive
+  (the board reads the menu's picture itself) or a Nutrislice menu, for up to 8 schools. Tap a day for the whole
+  menu; 🍎 School lunch shows the month's menu. Each screen picks which schools it shows, a kid's tablet shows its
+  kid's, and screens remind you to add next month's menu. Only what was read is shown, never a guess. Add one in
+  ⚙️ Settings → 🍎 School lunch; nothing changes until you do.
 - **Adding a language is easier:** one file and one line (CONTRIBUTING.md → Adding a language), and a check lists
   the words still to translate. A language that's partly done can come in: the rest stays English. Nothing changes
   on your board.

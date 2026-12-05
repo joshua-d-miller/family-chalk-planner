@@ -165,3 +165,13 @@ rules then, and post the demo link.
   placeholders, and reports what's left to translate. A dry run with a partial French (3 lines) worked on a
   board, then was removed. Guide: CONTRIBUTING.md → Adding a language. Build plan:
   `docs/superpowers/plans/2026-12-05-add-a-language.md`.
+- **2026-12-05: school lunch** (2). `server/lunch/`: a Google Drive PDF menu is downloaded (the board builds the
+  address from the file's id), its picture taken out of the PDF without a PDF library, redrawn, kept in the
+  backup folder and read once with tesseract.js (English data shipped with the board, nothing downloaded); each
+  word goes to the day heading above it by where it is on the page. Only the pasted month's days are replaced.
+  A Nutrislice menu is read a week at a time, at most once a day. Up to 8 menus; each screen picks its own (a
+  kid's tablet its kid's, the wall's in the console). On the screens: the day line ("🍽️ Walking Taco · Cheese
+  Quesadilla"), the whole box in the day list, 🍎 School lunch, ⚙️ Settings → 🍎 School lunch, and a reminder in
+  a month's last days. Checked on the real December menu (scratch, not committed): all 18 days with the right
+  dishes. The school's own site (behind a bot check) is never read. Build plan:
+  `docs/superpowers/plans/2026-12-05-school-lunch.md`.
