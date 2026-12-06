@@ -165,6 +165,10 @@
                                   stamp or piece is asked about the events
                                   under it afresh.
 
+                                  When nobody's around: black (or off) after
+                                  the quiet minutes; a touch or motion wakes
+                                  it.
+
                                   ✍️ A new month draws itself in on a screen's
                                   first tap (then good morning, on the 1st).
 
@@ -221,6 +225,8 @@ import { MonthPicker } from './MonthPicker.tsx';
 import { nightAlbum } from './night.ts';
 import { ARROWS_FADE_MS, arrowsDefault, useMyArrows } from '../lib/arrows.ts';
 import { useOffHours } from '../lib/offHours.ts';
+import { idleNow, useIdleOff, wakeMinutes } from '../lib/idleOff.ts';
+import { useMotion } from '../lib/motion.ts';
 import { grainTile } from '../lib/chalk.ts';
 import { awakeNow, letScreenSleep } from '../lib/wallScreen.ts';
 import type { TitleDraft } from './editors/TitleEditor.tsx';
@@ -689,7 +695,10 @@ export function Board({
     const seen = new Set(d.events.map(key));
     return { ...d, events: [...d.events, ...o.events.filter(e => !seen.has(key(e))), ...lunch] };
   }, [month.data, other.data, otherYm, lunchMenus, lunchHere, lunchOther]);
-  const slides = useSlides(slidePhotos, !edit || family, useOffHours());
+  // when nobody's around (lib/idleOff.ts): only a paired screen that keeps the board up, like its overnight mode
+  const idleSet = useIdleOff().data?.mine ?? null;
+  const idleHere = !!who?.device && (!edit || family) ? idleSet : null;
+  const slides = useSlides(slidePhotos, !edit || family, useOffHours(), wakeMinutes(idleHere));
   const asleep = !!slides.cover && slides.cover !== 'dim'; // black, off or the night clock: nothing else moves
   // the first tap after the overnight hours: good morning, today's events and the weather, for 30 seconds
   // (until then a clear layer over the board takes that tap, so it doesn't also open a day or an event)
@@ -741,8 +750,61 @@ export function Board({
     const t = setInterval(() => setNudge(n => (n + 1) % NUDGES.length), 15 * 60 * 1000);
     return () => clearInterval(t);
   }, [paired]);
+  const [day, setDay] = useState<string | null>(null);
+  // ------------------------------ //
+  // | When nobody's around       | //
+  // ------------------------------ //
+  // The last touch or motion; after the chosen quiet minutes the screen     //
+  // goes black (off for real where something can turn it on again), and a  //
+  // touch or motion wakes it. At night a wake shows the calendar a while.  //
+  const lastSeen = useRef(Date.now());
+  const [idleTick, setIdleTick] = useState(Date.now());
+  useEffect(() => {
+    const seen = () => (lastSeen.current = Date.now());
+    window.addEventListener('pointerdown', seen, true);
+    window.addEventListener('keydown', seen, true);
+    const t = setInterval(() => setIdleTick(Date.now()), 30 * 1000);
+    return () => {
+      window.removeEventListener('pointerdown', seen, true);
+      window.removeEventListener('keydown', seen, true);
+      clearInterval(t);
+    };
+  }, []);
+  const idle = idleNow({
+    set: idleHere,
+    night: slides.inHours,
+    hours: slides.hasHours,
+    last: lastSeen.current,
+    now: idleTick,
+    busy: !!editing || drawing || !!day || morning === 'open'
+  });
+  const idleNowRef = useRef(idle);
+  idleNowRef.current = idle;
+  const lastMotion = useRef(0);
+  const wakeUp = useCallback(() => {
+    lastSeen.current = Date.now();
+    if (idleNowRef.current) setIdleTick(Date.now());
+  }, []);
+  const motion = useMotion(() => {
+    if (Date.now() - lastMotion.current < 5000) return void (lastSeen.current = Date.now()); // (camera: often)
+    lastMotion.current = Date.now();
+    wakeUp();
+    slides.wake();
+    // someone walked in: the wake the good-morning card and the new month wait for
+    setMorning(x => (x === 'next' ? 'open' : x));
+    if (monthIn.asking) monthIn.nudge();
+  });
+  // off for real only where something can turn it on again: Fully Kiosk, or the board on a Home Assistant sensor
+  const realOff = (motion.from === 'fully' && 'fully' in window) || (motion.from === 'ha' && motion.power);
+  const sleepNow = slides.cover === 'off' || (idle && realOff);
+  const sleepUntil = slides.cover === 'off' ? slides.until : null;
+  useEffect(() => {
+    if (!sleepNow) return;
+    letScreenSleep(true, sleepUntil);
+    return () => letScreenSleep(false);
+  }, [sleepNow, sleepUntil]);
   // a paired screen tells the admin console what it shows now, and whether it's kept awake
-  const shows = slides.on ? 'slides' : slides.cover || 'calendar';
+  const shows = idle ? 'idle' : slides.on ? 'slides' : slides.cover || 'calendar';
   useEffect(() => {
     if (!paired) return;
     const tell = () => void post('api/screen-status', { shows, awake: awakeNow() }).catch(() => {});
@@ -753,12 +815,6 @@ export function Board({
       clearInterval(t);
     };
   }, [shows, paired]);
-  useEffect(() => {
-    if (slides.cover !== 'off') return;
-    letScreenSleep(true, slides.until);
-    return () => letScreenSleep(false);
-  }, [slides.cover, slides.until]);
-  const [day, setDay] = useState<string | null>(null);
   const closeDay = useCallback(() => setDay(null), []);
   // ----------------------- //
   // | Tapping and swiping | //
@@ -1446,6 +1502,19 @@ export function Board({
       {monthIn.asking && (
         // a new month: the first tap draws it in (and opens nothing)
         <button type="button" className="offCover wake monthask" aria-label="Show the month" onClick={monthIn.nudge} />
+      )}
+      {idle && (
+        // nobody's around: black (or off); a tap only wakes it
+        <button
+          type="button"
+          className="offCover idle"
+          aria-label="Wake the screen"
+          onClick={e => {
+            e.stopPropagation();
+            wakeUp();
+            slides.wake();
+          }}
+        />
       )}
       {morning === 'next' && !slides.on && !slides.cover && !monthIn.asking && !monthIn.playing && (
         <button type="button" className="offCover wake" aria-label="Show today" onClick={() => setMorning('open')} />

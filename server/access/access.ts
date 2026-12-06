@@ -143,6 +143,9 @@
                                   the one other site a page may show
                                   (frame-src); only admins change it.
 
+                                  A screen says when it's off with nobody
+                                  around.
+
                                   A family screen sets its own when nobody's
                                   around.
 
@@ -885,7 +888,7 @@ export function setup(
   // A paired screen says what it shows now (the calendar, or what it does   //
   // overnight) and whether it's kept awake; the admin console's 📺 Screens  //
   // shows it. Only the latest, in memory: it's how things are, not a log.  //
-  const SHOWS = ['calendar', 'slides', 'dim', 'clock', 'black', 'off'];
+  const SHOWS = ['calendar', 'slides', 'dim', 'clock', 'black', 'off', 'idle'];
   const AWAKE = ['kept', 'refused', 'none', 'sleeping'];
   const screenNow = new Map<string, { shows: string; awake: string; at: number }>();
   app.post('/api/screen-status', (req, res) => {

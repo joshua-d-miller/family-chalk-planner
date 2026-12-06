@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | Board | Slideshow.tsx
 ===============================================================================
- Version:   1.4.0
+ Version:   1.5.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-07
- Updated:   2026-11-28
+ Updated:   2026-12-06
 
  Purpose:
      The overnight slideshow on the wall: a photo, or a collage of 2-3,
@@ -55,6 +55,9 @@
 
  1.4.0     2026-11-28   joshua    When the night ends, for a screen that's
                         claude    turned off.
+
+ 1.5.0     2026-12-06   joshua    A wake at night lasts the screen's chosen
+                        claude    minutes; motion wakes it too.
 ===============================================================================
 */
 
@@ -79,7 +82,8 @@ import './slides.css';
 // ---------------------------- //
 // Whether the slideshow is showing, and the taps that change it. Overnight  //
 // a screen can instead dim the calendar or go black (cover), or do nothing  //
-export function useSlides(photos: Photos | null, wall: boolean, mode: OffMode = 'slides') {
+// wakeMin: how long a tap or motion at night shows the calendar (lib/idleOff.ts: wakeMinutes)
+export function useSlides(photos: Photos | null, wall: boolean, mode: OffMode = 'slides', wakeMin = 5) {
   const has = !!photos?.photos?.length;
   const [manual, setManual] = useState(false); // the photo frame, turned on by a double tap
   const [peekUntil, setPeekUntil] = useState(0); // a tap at night: the calendar for a while
@@ -101,13 +105,19 @@ export function useSlides(photos: Photos | null, wall: boolean, mode: OffMode = 
     // "turn the screen off": when the overnight hours end, so the board can turn it on again if the page can't
     until: cover === 'off' ? nightEnds(photos?.cfg) : null,
     night, // the overnight hours (for this screen: not when it does nothing then)
+    inHours: nightNow(photos?.cfg), // the board's overnight hours, whatever this screen does then
+    hasHours: !!photos?.cfg?.night, // the board has overnight hours set
     // a tap on the slideshow: leave it (at night, for 5 minutes)
     tapSlides: useCallback(() => {
       if (Date.now() - since.current < 1500) return;
       mark();
       setManual(false);
-      if (night) setPeekUntil(Date.now() + 5 * 60 * 1000);
-    }, [night]),
+      if (night) setPeekUntil(Date.now() + wakeMin * 60 * 1000);
+    }, [night, wakeMin]),
+    // someone walked in at night (lib/motion.ts): the calendar for a while, as a tap
+    wake: useCallback(() => {
+      if (night) setPeekUntil(Date.now() + wakeMin * 60 * 1000);
+    }, [night, wakeMin]),
     // a double tap on the calendar: back to the slideshow during a peek, or the photo frame on
     doubleTap: useCallback(() => {
       if (Date.now() - since.current < 700) return;

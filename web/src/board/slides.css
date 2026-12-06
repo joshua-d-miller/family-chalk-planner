@@ -410,6 +410,10 @@
 .offCover.dim {
   background: rgba(0, 0, 0, 0.7);
 }
+/* nobody's around (lib/idleOff.ts): black over the slideshow and overnight looks (reminders and timers still show) */
+.offCover.idle {
+  z-index: 65;
+}
 /* a swipe through the photos is a swipe, not dragging a photo away (WebKit's drag of a photo crashed the page) */
 #slides img,
 #slides video {
