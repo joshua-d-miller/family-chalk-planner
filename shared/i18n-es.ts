@@ -46,6 +46,8 @@
                                   months in Draw; 🏠 the Home Assistant page;
                                   a stamp saved into a picture pack.
 
+                                  ✍️ The month draws itself in.
+
                                   The admin console's 🖍️ Kids' stickers and
                                   kids' drawings backup.
 
@@ -1954,7 +1956,16 @@ const ES: Dict = {
     '). Una copia de seguridad de arriba las incluye, pero restaurar el tablero nunca quita las pegatinas hechas después: restáuralas aquí, por separado, desde un archivo de dibujos o una copia del tablero. No reinicia el tablero, y los dibujos como estaban se guardan, así que se puede deshacer.',
   'Download the drawings': 'Descargar los dibujos',
   'Restore the drawings from a file': 'Restaurar los dibujos desde un archivo',
-  'the kids’ drawings': 'los dibujos de los niños'
+  'the kids’ drawings': 'los dibujos de los niños',
+  '✍️ The month draws itself in': '✍️ El mes se dibuja solo',
+  '✍️ The month draws itself in:': '✍️ El mes se dibuja solo:',
+  '✍️ The month draws itself in on {0}': '✍️ El mes se dibuja solo en {0}',
+  'This board’s usual (on)': 'Lo habitual del tablero (activado)',
+  'This board’s usual (off)': 'Lo habitual del tablero (desactivado)',
+  'The board’s usual': 'Lo habitual del tablero',
+  'On (on its first tap in a new month)': 'Activado (con el primer toque de un mes nuevo)',
+  'Show the month': 'Mostrar el mes',
+  Skip: 'Saltar'
 };
 
 export default ES;

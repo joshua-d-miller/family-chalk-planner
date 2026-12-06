@@ -123,3 +123,32 @@ test('on a light board, its lines are the board’s own line colour', async ({ a
     await board.admin.post('/api/theme', { p: 'classic', o: {} });
   }
 });
+
+test('its switch: on a screen’s ⚙️ Settings, and for the wall in the console', async ({ as, board }) => {
+  const t = await as('tablet', { path: '/settings' });
+  const seg = t.getByRole('radiogroup', { name: '✍️ The month draws itself in' });
+  await expect(seg.getByRole('radio', { name: 'This board’s usual (on)' })).toBeVisible();
+  await seg.getByRole('radio', { name: 'Off' }).click();
+  const mine = () => t.evaluate(async () => (await (await fetch('api/monthin')).json()).mine);
+  await expect.poll(mine).toBe(false);
+  await seg.getByRole('radio', { name: 'This board’s usual (on)' }).click();
+  await expect.poll(mine).toBe(null);
+  // the wall's, in 📺 Screens
+  const { id, name } = (await (await board.admin.api('/api/devices')).json()).devices.find(
+    (d: { role: string }) => d.role === 'view'
+  );
+  const page = await as('admin', { path: '/admin' });
+  const pick = page.getByRole('combobox', { name: '✍️ The month draws itself in on ' + name });
+  if (!(await pick.isVisible())) await page.getByText('📺 Screens', { exact: false }).first().click();
+  const of = async () => (await (await board.admin.api('/api/devices/monthin')).json()).screens[id];
+  try {
+    await pick.selectOption('false');
+    await expect.poll(of).toBe(false);
+    await pick.selectOption('true');
+    await expect.poll(of).toBe(true);
+  } finally {
+    await pick.selectOption('');
+  }
+  await expect.poll(of).toBe(undefined);
+  expect(t.errors).toEqual([]);
+});

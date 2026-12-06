@@ -1387,7 +1387,7 @@ button:disabled{opacity:.5;cursor:default}
   }
   // its month arrows, how soon a page swiped to goes back to the calendar, and the pages it swipes to (a
   // wall has no menu to pin them with)
-  var arrows = {}, backafter = {}, screenPins = {};
+  var arrows = {}, backafter = {}, monthin = {}, screenPins = {};
   function pickLine(x, label, path, now, opts) {
     var box = el('div', 'nbot');
     box.appendChild(el('span', 'dim', label));
@@ -1395,7 +1395,7 @@ button:disabled{opacity:.5;cursor:default}
     opts.forEach(function (o) { var op = el('option', null, o[1]); op.value = o[0]; sel.appendChild(op); });
     sel.value = now == null ? '' : String(now);
     sel.addEventListener('change', function () {
-      var v = sel.value === '' ? null : /^\d+$/.test(sel.value) ? +sel.value : sel.value;
+      var v = sel.value === '' ? null : /^\d+$/.test(sel.value) ? +sel.value : sel.value === 'true' ? true : sel.value === 'false' ? false : sel.value;
       api('api/devices/' + path, { id: x.id, value: v }).catch(function (e) { $('dvErr').textContent = e.message; });
     });
     box.appendChild(sel);
@@ -1495,7 +1495,7 @@ button:disabled{opacity:.5;cursor:default}
   }
   function loadScreens() {
     var bottoms = {}, cols = {}, boardNotes = null, sleeps = {}, weekfrom = {}, weekview = {}, boardfit = {};
-    return loadChorePeople().then(function () { return api('api/devices/notes-bottom').then(function (b) { bottoms = b.bottoms || {}; }, function () {}); }).then(function () { return api('api/devices/notes-col').then(function (b) { cols = b.cols || {}; }, function () {}); }).then(function () { return api('api/extras').then(function (e) { boardNotes = e.notes; }, function () {}); }).then(function () { return api('api/devices/sleeps').then(function (b) { sleeps = b.sleeps || {}; }, function () {}); }).then(function () { return api('api/devices/weekfrom').then(function (b) { weekfrom = b.weekfrom || {}; }, function () {}); }).then(function () { return api('api/devices/weekview').then(function (b) { weekview = b.weekview || {}; }, function () {}); }).then(function () { return api('api/devices/boardfit').then(function (b) { boardfit = b.boardfit || {}; }, function () {}); }).then(function () { return api('api/devices/lang').then(function (b) { screenLangs = b.lang || {}; boardLang = b.board || 'en'; }, function () {}); }).then(function () { return api('api/devices/offhours').then(function (b) { offhours = b.screens || {}; }, function () {}); }).then(function () { return api('api/lunch').then(function (b) { lunch = b; }, function () {}); }).then(function () { return api('api/devices/lunchshow').then(function (b) { lunchshow = b.screens || {}; }, function () {}); }).then(function () { return api('api/devices/screenpower').then(function (b) { screenpower = b.screens || {}; haApp = !!b.ha; }, function () {}); }).then(function () { return api('api/devices/arrows').then(function (b) { arrows = b.screens || {}; }, function () {}); }).then(function () { return api('api/devices/backafter').then(function (b) { backafter = b.screens || {}; }, function () {}); }).then(function () { return api('api/devices/favorites').then(function (b) { screenPins = b.screens || {}; }, function () {}); }).then(function () { return api('api/devices/status').then(function (b) { screenNow = b.status || {}; }, function () {}); }).then(function () { return api('api/devices'); }).then(function (d) {
+    return loadChorePeople().then(function () { return api('api/devices/notes-bottom').then(function (b) { bottoms = b.bottoms || {}; }, function () {}); }).then(function () { return api('api/devices/notes-col').then(function (b) { cols = b.cols || {}; }, function () {}); }).then(function () { return api('api/extras').then(function (e) { boardNotes = e.notes; }, function () {}); }).then(function () { return api('api/devices/sleeps').then(function (b) { sleeps = b.sleeps || {}; }, function () {}); }).then(function () { return api('api/devices/weekfrom').then(function (b) { weekfrom = b.weekfrom || {}; }, function () {}); }).then(function () { return api('api/devices/weekview').then(function (b) { weekview = b.weekview || {}; }, function () {}); }).then(function () { return api('api/devices/boardfit').then(function (b) { boardfit = b.boardfit || {}; }, function () {}); }).then(function () { return api('api/devices/lang').then(function (b) { screenLangs = b.lang || {}; boardLang = b.board || 'en'; }, function () {}); }).then(function () { return api('api/devices/offhours').then(function (b) { offhours = b.screens || {}; }, function () {}); }).then(function () { return api('api/lunch').then(function (b) { lunch = b; }, function () {}); }).then(function () { return api('api/devices/lunchshow').then(function (b) { lunchshow = b.screens || {}; }, function () {}); }).then(function () { return api('api/devices/screenpower').then(function (b) { screenpower = b.screens || {}; haApp = !!b.ha; }, function () {}); }).then(function () { return api('api/devices/arrows').then(function (b) { arrows = b.screens || {}; }, function () {}); }).then(function () { return api('api/devices/backafter').then(function (b) { backafter = b.screens || {}; }, function () {}); }).then(function () { return api('api/devices/monthin').then(function (b) { monthin = b.screens || {}; }, function () {}); }).then(function () { return api('api/devices/favorites').then(function (b) { screenPins = b.screens || {}; }, function () {}); }).then(function () { return api('api/devices/status').then(function (b) { screenNow = b.status || {}; }, function () {}); }).then(function () { return api('api/devices'); }).then(function (d) {
       var w = $('dvWaiting'); w.innerHTML = '';
       d.waiting.forEach(function (p) { w.appendChild(el('p', 'dim', '⏳ ' + p.agent + ' is showing a code (' + ago(p.created) + ') - type it above.')); });
       var list = $('dvList'); list.innerHTML = '';
@@ -1530,6 +1530,7 @@ button:disabled{opacity:.5;cursor:default}
           it.appendChild(pickLine(x, '◀ ▶ Month arrows:', 'arrows', arrows[x.id], [['', x.role === 'family' ? 'Usual (fade)' : 'Usual (always there)'], ['always', 'Always there'], ['fade', 'Fade when nobody’s touching it'], ['never', 'None (tap the month’s name)']]));
           it.appendChild(pagesLine(x));
           it.appendChild(pickLine(x, '↩ Back to the calendar:', 'backafter', backafter[x.id], [['', 'After 2 quiet minutes (usual)'], ['1', 'After 1 quiet minute'], ['5', 'After 5 quiet minutes'], ['10', 'After 10 quiet minutes'], ['0', 'Never (the page stays)']]));
+          it.appendChild(pickLine(x, '✍️ The month draws itself in:', 'monthin', monthin[x.id], [['', 'The board’s usual'], ['true', 'On (on its first tap in a new month)'], ['false', 'Off']]));
         }
         it.appendChild(nowLine(x));
         list.appendChild(it);

@@ -5,7 +5,7 @@
  Version:   1.5.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-07
- Updated:   2026-12-05
+ Updated:   2026-12-06
 
  Purpose:
      ⚙️ Settings on the board. Admins also get the calendar (Google
@@ -89,6 +89,9 @@
                                   this screen (or every screen) shows.
                                   🏠 Home Assistant (admins): the address and
                                   the dashboards.
+
+                                  This screen: ✍️ the month draws itself in
+                                  (on, off, or the board's usual).
 ===============================================================================
 */
 
@@ -115,6 +118,7 @@ import { SPACES, setWeekFrom, setWeekView, useWeekFrom, useWeekView } from '../l
 import type { WeekView } from '../lib/weekFrom.ts';
 import { setHideZoom, useHideZoom } from '../lib/zoomControls.ts';
 import { arrowsDefault, setArrows, useMyArrows } from '../lib/arrows.ts';
+import { setMonthIn, useMonthIn } from '../lib/monthDrawsIn.ts';
 import { BACK_AFTER, setBackAfter, useBackAfter } from '../lib/swipePages.ts';
 import { OFF_MODES, setOffHours, useOffHours } from '../lib/offHours.ts';
 import { setBoardFit, useBoardFit } from '../lib/boardFit.ts';
@@ -1378,6 +1382,7 @@ function ThisScreen() {
   const sleeps = useSleeps();
   const hideZoom = useHideZoom();
   const myArrows = useMyArrows();
+  const monthIn = useMonthIn().data;
   const offHours = useOffHours();
   const backAfter = useBackAfter();
   const signedIn = !!shell.who?.user;
@@ -1556,6 +1561,19 @@ function ThisScreen() {
             ['never', 'None (tap the month’s name to pick a month)']
           ]}
           onChange={v => void setArrows(v === 'default' ? null : v)}
+        />
+      )}
+      {/* (the wall's is set in the admin console) */}
+      {(shell.who?.rank || 0) >= RANK.family && monthIn && (
+        <Segs
+          label="✍️ The month draws itself in"
+          value={monthIn.mine === null ? 'default' : monthIn.mine ? 'on' : 'off'}
+          options={[
+            ['default', monthIn.board ? 'This board’s usual (on)' : 'This board’s usual (off)'],
+            ['on', 'On'],
+            ['off', 'Off']
+          ]}
+          onChange={v => void setMonthIn(v === 'default' ? null : v === 'on')}
         />
       )}
       <Segs
