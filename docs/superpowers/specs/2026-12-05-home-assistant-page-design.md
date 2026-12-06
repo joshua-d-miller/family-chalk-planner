@@ -51,8 +51,9 @@ board able to frame any other site; Home Assistant's Settings and other admin pa
   origin only, from the stored address). Nothing else changes; without an address there's no `frame-src`
   beyond `'self'`.
 - **Swiping:** a swipe inside the frame is Home Assistant's (the board can't see it). The board's Calendar
-  button, the dots and the quiet minutes still go back. A tap into the frame counts as use, so the page isn't
-  sent back to the calendar while someone is using Home Assistant (the window losing focus to the frame).
+  button, the dots and the quiet minutes still go back. A tap into the frame counts as use (the window losing focus to the frame): **Josh picked:** the page
+  goes back to the calendar after the screen's quiet minutes or 10 minutes, whichever is longer, counted from
+  that first tap (the board can't see the taps after it). A screen set to stay on a page (0) stays.
 - **Words:** English and Spanish. The card links to a new short section in `docs/user-guide.md` with the
   Home Assistant steps above.
 
