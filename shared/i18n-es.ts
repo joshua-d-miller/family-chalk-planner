@@ -46,6 +46,9 @@
                                   months in Draw; 🏠 the Home Assistant page;
                                   a stamp saved into a picture pack.
 
+                                  The admin console's 🖍️ Kids' stickers and
+                                  kids' drawings backup.
+
                                   A kid's 📷 Make a sticker and 🖍️ My stickers.
 
                                   Kids' stickers.
@@ -1937,7 +1940,20 @@ const ES: Dict = {
   'No, keep it': 'No, guardarla',
   'My stickers are on a kid’s own tablet.': 'Mis pegatinas están en la tableta de cada niño.',
   'No stickers yet. Tap 📷 Make a sticker on your chores to make one from a drawing.':
-    'Aún no hay pegatinas. Toca 📷 Hacer una pegatina en tus tareas para hacer una de un dibujo.'
+    'Aún no hay pegatinas. Toca 📷 Hacer una pegatina en tus tareas para hacer una de un dibujo.',
+  '🖍️ Kids’ stickers': '🖍️ Pegatinas de los niños',
+  'Kids’ stickers': 'Pegatinas de los niños',
+  '(default: on)': '(por defecto: activadas)',
+  'Off: no 📷 buttons, no My stickers; stickers on the board stay':
+    'Desactivadas: sin botones 📷 ni Mis pegatinas; las del tablero se quedan',
+  'Kids photograph their drawings on paper and they become chalk stickers for the board (⭐ Pictures → 📷 From a drawing, or 📷 Make a sticker on a kid’s tablet). They’re kept in their own file and never leave the house.':
+    'Los niños fotografían sus dibujos en papel y se convierten en pegatinas de tiza para el tablero (⭐ Imágenes → 📷 De un dibujo, o 📷 Hacer una pegatina en la tableta de un niño). Se guardan en su propio archivo y nunca salen de casa.',
+  'The kids’ drawings': 'Los dibujos de los niños',
+  'The stickers are in a file of their own (': 'Las pegatinas están en un archivo propio (',
+  '). A backup above includes them, but restoring the board never takes away stickers made since: restore them here, on their own, from a drawings file or a board backup. It doesn’t restart the board, and the drawings as they were are kept, so it can be undone.':
+    '). Una copia de seguridad de arriba las incluye, pero restaurar el tablero nunca quita las pegatinas hechas después: restáuralas aquí, por separado, desde un archivo de dibujos o una copia del tablero. No reinicia el tablero, y los dibujos como estaban se guardan, así que se puede deshacer.',
+  'Download the drawings': 'Descargar los dibujos',
+  'Restore the drawings from a file': 'Restaurar los dibujos desde un archivo'
 };
 
 export default ES;

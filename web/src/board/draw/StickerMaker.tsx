@@ -21,6 +21,10 @@
  -------   ----------   -------   --------------------------------------------
  1.5.0     2026-12-06   joshua    New file.
                         claude
+
+                                  The live camera is ready once its first
+                                  picture is in, so 📷 Take the picture always
+                                  takes one.
 ===============================================================================
 */
 
@@ -118,7 +122,6 @@ function Shoot({ onPhoto, setErr }: { onPhoto: (i: Img) => void; setErr: (s: str
           video.current.srcObject = s;
           video.current.play().catch(() => {});
         }
-        setReady(true);
       })
       .catch(() => setReady(false));
     return () => {
@@ -150,7 +153,8 @@ function Shoot({ onPhoto, setErr }: { onPhoto: (i: Img) => void; setErr: (s: str
       <p className="sublbl">Lay the drawing flat, in good light, and fit the whole sheet in.</p>
       {live && (
         <div className="smLive" hidden={!ready}>
-          <video ref={video} playsInline muted />
+          {/* ready once its first picture is in, so 📷 Take the picture always takes one */}
+          <video ref={video} playsInline muted onLoadedData={() => setReady(true)} />
           <button type="button" className="btn go" id="smSnap" onClick={snap}>
             📷 Take the picture
           </button>
