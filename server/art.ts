@@ -69,6 +69,9 @@
  1.5.0    2026-12-05   joshua    The months with art, for 🗂️ From past
                         claude    months in Draw.
 
+                                  A kid's sticker (/api/kids/<id>.svg) can be
+                                  placed like a picture.
+
                                   A stamp can be saved into a picture pack
                                   (stamps.pack, added on start).
 ===============================================================================
@@ -87,7 +90,7 @@ import { BOARD_FONTS } from '../shared/fonts.ts';
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const GROUP = /^[a-z0-9]{1,16}$/; // items placed together move together
 const MEDIA_SRC =
-  /^\/api\/(media\/[a-z0-9]{16}\.(gif|webp|png|jpg)|anim\/[0-9a-f_]{2,48}\/(gif|svg)|clip\/[a-z0-9-]{1,64}\.svg)$/;
+  /^\/api\/(media\/[a-z0-9]{16}\.(gif|webp|png|jpg)|anim\/[0-9a-f_]{2,48}\/(gif|svg)|clip\/[a-z0-9-]{1,64}\.svg|kids\/[a-z0-9]{12}\.svg)$/;
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
 // ---------------------------------- //

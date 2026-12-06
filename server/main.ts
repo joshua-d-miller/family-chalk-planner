@@ -5,7 +5,7 @@
  Version:   1.5.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-06
- Updated:   2026-12-05
+ Updated:   2026-12-06
 
  Purpose:
      Family Chalk Planner: a chalkboard-style family wall calendar. This
@@ -95,6 +95,8 @@
                                   take an hour. The request limit comes from
                                   the settings (only the tests raise it).
                                   🏠 The Home Assistant page's settings.
+
+                                  Kids' stickers (kids.ts).
 ===============================================================================
 */
 
@@ -142,6 +144,7 @@ import * as pages from './pages.ts';
 import { registerSettingsRoutes } from './settings-routes.ts';
 import * as updates from './updates.ts';
 import * as favorites from './favorites.ts';
+import * as kids from './kids.ts';
 import { makeOutages } from './outages.ts';
 import { registerCheck } from './check.ts';
 const hostOf = (u: string) => {
@@ -433,6 +436,18 @@ const pictures = clipart.setup({ app, kv, cacheDir: path.join(DATA_DIR, 'clipart
 packs.setup({ app, kv, broadcast, today: clock.today, pictureOk: pictures.pictureOk });
 const months = month.setup({ app, db, kv, broadcast, chalk: clipart.CHALK, pictureOk: pictures.pictureOk });
 art.setup({ app, db, month: months, broadcast });
+// kids' stickers, in their own file (data/kids-drawings.db)
+const kidName = db.prepare('SELECT name FROM people WHERE id = ? AND kid = 1');
+kids.setup({
+  app,
+  dataDir: DATA_DIR,
+  broadcast,
+  kidOf: req => who.kidOf(req),
+  grownUp: req => who.rankOf(req) >= 3,
+  kidName: id => (kidName.get(id) as { name: string } | undefined)?.name || null,
+  on: () => boardSettings.get('KIDS_STICKERS') !== 'off',
+  today: clock.today
+});
 theme.setup({ app, kv, broadcast });
 meals.setup({ app, db, broadcast });
 // school lunch: its pictures kept with the uploads, so they ride along with the backups

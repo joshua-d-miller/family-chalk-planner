@@ -5,7 +5,7 @@
  Version:   1.5.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-06
- Updated:   2026-12-05
+ Updated:   2026-12-06
 
  Purpose:
      Who may do what.
@@ -142,6 +142,10 @@
                                   🏠 The Home Assistant page: its address is
                                   the one other site a page may show
                                   (frame-src); only admins change it.
+
+                                  A kid's tablet may make a sticker of its own
+                                  and delete its own; the family screen may
+                                  make one.
 ===============================================================================
 */
 
@@ -719,6 +723,7 @@ export function setup(
     '/evcolor',
     '/evsize',
     '/art/relayout',
+    '/kids/drawings', // a kids' sticker from the family screen (kept straight away: server/kids.ts)
     '/holidays',
     '/birthdays', // (a cake on birthdays, and counting down to every one)
     '/art',
@@ -812,6 +817,9 @@ export function setup(
     const have = rankOf(req);
     if (have >= need) return next();
     if (write && at === '/chores/check' && kidOf(req)) return next(); // a kid's tablet: only their own (checked in the route)
+    // a kid's tablet: a sticker of its own (it waits for a grown-up), and deleting its own (server/kids.ts)
+    if (write && (at === '/kids/drawings' || /^\/kids\/drawings\/[a-z0-9]{12}\/delete$/.test(at)) && kidOf(req))
+      return next();
     if (need === RANK.admin && userOf(req)?.role === 'admin')
       return res.status(401).json({ error: 'Sign in to the admin console again', admin: true });
     if (!have) return res.status(401).json({ error: 'Pair this screen or sign in first', pair: true });

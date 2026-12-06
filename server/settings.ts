@@ -5,7 +5,7 @@
  Version:   1.5.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-06
- Updated:   2026-12-05
+ Updated:   2026-12-06
 
  Purpose:
      Board settings: all kept in the database and changed in the admin
@@ -65,6 +65,9 @@
 
  1.5.0    2026-12-05   joshua    LANGUAGE: any in LANGUAGES.
                         claude
+
+                                  Kids' stickers, on unless turned off
+                                  (KIDS_STICKERS).
 ===============================================================================
 */
 
@@ -218,6 +221,7 @@ export const FIELDS: Record<string, Field> = {
   UPDATE_CHANNEL: { type: 'enum', values: ['release', 'main'] },
   // install minor and patch releases by themselves, overnight (deploy/update.sh --nightly)
   AUTO_UPDATE: { type: 'enum', values: ['off', 'on'] },
+  KIDS_STICKERS: { type: 'enum', values: ['on', 'off'] }, // kids' stickers ('': on)
   SOURCE_URL: { type: 'url' }
 };
 
