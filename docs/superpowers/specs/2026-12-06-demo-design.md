@@ -106,6 +106,29 @@ A board on a public server that resets nightly was ruled out earlier (no public 
   moves the jar; a reload starts over; the in-page fallback works with service workers off. A route the board
   has and the demo doesn't fails the run.
 
+## Settled after the builder check (my calls; Josh may change them)
+- **Pictures** (uploads, photos, web clips, emoji stills): the board redraws every picture with `sharp`
+  (`server/images.ts`: `remade`, `svgAsPng`, `pngAtSize`). sharp's browser build is 9.4 MB and Node-only, so the
+  demo swaps **only those three functions** for the browser's own: decode and redraw on a canvas (in the page
+  when the worker has no `OffscreenCanvas`, as on safari15), same sizes and kinds out, and the redraw still drops
+  anything hidden in a file. CI uploads a GIF, PNG, JPEG and WebP in the demo and checks each shows.
+- **Which outside services get a sample:** every one a visitor meets on the screens:
+  - the calendar (`test/mock-caldav.ts`, with a school feed);
+  - photos (`test/mock-immich.ts`, CC0 pictures);
+  - lunch (a Nutrislice-style sample);
+  - the weather;
+  - ⭐ Pictures' search (`test/mock-openverse.ts`, CC0 results);
+  - the emoji, shipped in the demo instead of fetched from `fonts.gstatic.com` (a subset is fine).
+
+  In the console, the calendar and photos show as already connected to those samples. Connecting a different
+  one (Google, iCloud, Google Photos) shows its form and says it works on a real board. The Home Assistant
+  features (to-dos, motion, screen off, the page) are only in the Home Assistant app, which the demo isn't: they
+  don't show, as on any Docker or Proxmox board.
+- **The fallback with no service worker** starts over when the visitor switches screens (the console is its
+  own page). The demo bar says so there. sessionStorage would also be keeping data, so it's not used.
+- **Slow password hashing at start** (scrypt, for the sample admin): if it's slow in a browser, the sample
+  sign-in is prepared at build time.
+
 ## Left to the builder
 - The exact sample family and month (names, events, art), within: made up, CC0 pictures, believable for a
   family with two school-age kids.
