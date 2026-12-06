@@ -8,9 +8,12 @@ month, the grid and the month's name write themselves on in chalk, then the mont
 It's a small moment of delight on the 1st, the way the good-morning card is each morning.
 
 ## What it does
-- **When:** a screen's first look at a month it hasn't drawn in yet. That means the first tap or wake on that
-  screen after the 1st begins (a screen asleep overnight: its first tap or wake; a screen in use at midnight:
-  when the board turns to the new month). Each screen once per month: it remembers the last month it drew in.
+- **When:** a screen's first tap, or its wake from overnight, after the 1st begins, like the good-morning
+  card. It never plays at midnight to an empty room: a screen that's on as the month turns waits for that tap
+  or wake. Each screen once per month: it remembers the last month it drew in. (Josh, 2026-12-06: "Doesn't
+  make sense for it to play at midnight really does it".)
+- **The tap that starts it** opens nothing (as with the good-morning card). On a morning with both, the month
+  draws in first, then the good-morning card shows.
 - **How it looks**, about 3 seconds in all:
   - A see-through layer over the board traces the grid's lines in chalk: the line under the weekdays first,
     then the rows, then the columns, each stroke drawn along its length with a slight chalk wobble.

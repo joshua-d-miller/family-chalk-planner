@@ -40,8 +40,8 @@ in chalk (about 3 seconds), then the days fill in.
 ## Review Focus
 - **A screen asleep through midnight:** it plays on the wake, not while dark, and not twice. Task 3 e2e:
   `waits while the screen is asleep`.
-- **A screen in use as the month turns:** it plays when the board turns to the new month, unless someone is
-  editing then. Task 2 unit test: `the month turning on a screen that's awake`.
+- **A screen on as the month turns:** nothing at midnight; it waits for the first tap or a wake. Task 2 unit
+  test: `the month turning on a screen that's on`.
 - **Paging to another month and back:** only the current month (`today.ym`) ever plays; looking at a past or
   future month doesn't use it up. Task 2 unit test.
 - **A light board and a hand-drawn grid (`tv.grid === 'hand'`):** the traced lines use the board's line colour
@@ -90,7 +90,7 @@ in chalk (about 3 seconds), then the days fill in.
 **Interfaces:**
 - Consumes: `GET /api/monthin` (Task 1).
 - Produces:
-  - `export type Moment = { ym: string; today: string; last: string | null; on: boolean; awake: boolean; busy: boolean; still: boolean }`.
+  - `export type Moment = { ym: string; today: string; last: string | null; on: boolean; awake: boolean; busy: boolean; still: boolean; nudged: boolean }`.
     - `ym`: the month shown.
     - `today`: `today.ym`.
     - `last`: this screen's last drawn-in month; `undefined` when storage fails is passed as `null` with
@@ -98,11 +98,15 @@ in chalk (about 3 seconds), then the days fill in.
     - `on`: the switch, resolved as `mine ?? board`.
     - `awake`: not asleep or covered.
     - `busy`: editing or drawing.
+    - `nudged`: a tap on this screen, or its wake from dark/dim/the slideshow, since the new month began.
     - `still`: reduced motion, low power, a week view, or no storage.
-  - `export function decide(m: Moment): 'play' | 'remember' | 'wait'`.
+  - `export function decide(m: Moment): 'play' | 'remember' | 'wait' | 'ask'`.
+    - `'ask'`: a new month is due, waiting for a nudge. The board shows a clear layer that takes the first tap
+      (that tap opens nothing) and nudges.
     - `'remember'`: record `today` without playing.
     - `'wait'`: do nothing yet.
-  - `export function useMonthDrawsIn(m: Omit<Moment, 'last' | 'on'>): { playing: boolean; done: () => void }`.
+  - `export function useMonthDrawsIn(m: Omit<Moment, 'last' | 'on' | 'nudged'>): { playing: boolean; asking: boolean; nudge: () => void; done: () => void }`.
+    - `nudge()` comes from the first tap's layer, and from the board when the screen wakes (asleep → awake).
     - Reads and writes localStorage `chalkMonthIn`.
     - `done()` records the month and ends it.
   - `export const useMonthIn = () => useLive<{ mine: boolean | null; board: boolean }>('api/monthin', ['monthin'])`.
@@ -112,12 +116,13 @@ in chalk (about 3 seconds), then the days fill in.
   - `last` null → `'remember'`.
   - `last === today` → `'wait'`.
   - `ym !== today` (paging) → `'wait'`.
-  - New month, awake, not busy, on, not still → `'play'`.
-  - Not awake → `'wait'`, then awake → `'play'`.
+  - New month, awake, not busy, on, not still, not nudged → `'ask'`; nudged → `'play'`.
+  - Not awake → `'wait'`.
   - Busy → `'wait'`.
   - Off → `'remember'`.
   - Still → `'remember'`.
-  - `the month turning on a screen that's awake`: `last` = the previous month, `today` changes → `'play'`.
+  - `the month turning on a screen that's on`: `last` = the previous month, `today` changes, not nudged →
+    `'ask'` (never `'play'` until a tap or a wake).
 - [ ] **Step 2: Run** `node --test test/monthDrawsIn.test.ts`. Expected: FAIL (no module).
 - [ ] **Step 3: Implement.**
 - [ ] **Step 4: Run** it again. Expected: PASS.
@@ -136,7 +141,10 @@ in chalk (about 3 seconds), then the days fill in.
   - `onDone` runs after 3000 ms.
 - Modify: `web/src/board/Board.tsx`:
   - `useMonthDrawsIn({ ym: shown, today: today?.ym, awake: !asleep && !slides.on, busy: !!editing || drawing, still: reduced || boardFit.low || !!week })`.
+  - While `asking`: a clear layer `.monthask` over the slate. Its pointerdown calls `nudge()`, and that tap
+    opens nothing. The screen waking calls `nudge()`.
   - While `playing`: the slate gets class `monthin`, and `<MonthDrawsIn color={tv.lineC} onDone={done} />`.
+  - On the 1st after the night: the good-morning card waits until `done()`.
 - Modify: `web/src/board/board.css`:
   - `.slate.monthin .day, .week` borders transparent, and the hand grid hidden.
   - `.titlerow h1` clip-path `inset(0 100% 0 0)` → `inset(0)` over 1.2 s, from 0.8 s.
@@ -147,14 +155,15 @@ in chalk (about 3 seconds), then the days fill in.
   - Use `board.admin.post('/api/devices/monthin', …)` to switch.
 
 - [ ] **Step 1: Write failing e2e tests:**
-  - `a new month draws itself in on the wall, then the board is just there`:
+  - `a new month draws itself in on the first tap, then the board is just there`:
+    - before any tap there's no `svg.monthin`; the first tap on the family screen starts it (and opens no day);
     - `svg.monthin path` count ≥ 10;
     - `.slate.monthin` present;
     - within 5 s neither is there;
     - `localStorage.chalkMonthIn === thisMonth().ym`;
     - a reload plays nothing;
     - `errors` empty.
-  - `a tap skips it, and opens nothing`: a family screen. Tap mid-way, then the layer is gone at once, no
+  - `a tap skips it, and opens nothing`: a family screen. Tap to start it, tap again mid-way, then the layer is gone at once, no
     `#daySheet`/event sheet is open, and the next tap opens a day as usual.
   - `waits while the screen is asleep`: the wall at night (the slideshow test's night clock). Nothing while it's
     dark. A tap to wake it shows the calendar, and then it plays.
