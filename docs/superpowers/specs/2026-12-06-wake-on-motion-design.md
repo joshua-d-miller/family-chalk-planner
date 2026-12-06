@@ -21,8 +21,8 @@ screen (idle or overnight) that comes back on when someone walks in, without a t
   - **Turn off after**: Never (default) / 5 / 15 / 30 / 60 minutes with no motion and no touch.
   - **When**: Any time (overnight too) / Except in the overnight hours / Only in the overnight hours. "Except in
     the overnight hours" keeps the screen's overnight look (slideshow, clock, dim…) all night, as today, and turns
-    off only outside those hours. "Any time" turns off at night too, and a wake at night shows the overnight
-    look for the chosen minutes, then off again. Each family picks per screen (Josh: "up to the user").
+    off only outside those hours. "Any time" turns off at night too, and a wake at night shows the calendar
+    for the chosen minutes (as a tap does), then off again. Each family picks per screen (Josh: "up to the user").
 - Motion (or a touch) turns the screen back on and starts the minutes again. The screen stays on for the
   chosen minutes after the last motion.
 - **Motion also wakes a screen in its overnight mode** (dim, clock, black, off, slideshow) for the same minutes,
