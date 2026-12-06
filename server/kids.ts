@@ -256,7 +256,9 @@ export function setup({
     const m = /^\/api\/kids\/([a-z0-9]{12})(?:--([0-9a-f]{6}))?\.svg$/.exec(req.path)!;
     const r = one(m[1]);
     const kid = kidOf(req);
-    if (!r || (kid ? r.kid_id !== kid : r.status !== 'kept')) return res.sendStatus(404);
+    // ?any=1: a grown-up looking at what's waiting or kept just for a kid (never on a month: that asks without it)
+    const any = req.query.any === '1' && grownUp(req);
+    if (!r || (kid ? r.kid_id !== kid : r.status !== 'kept' && !any)) return res.sendStatus(404);
     const ink = m[2] ? '#' + m[2] : '#EDEAE0';
     let n = 0;
     const paths = (s: string) =>

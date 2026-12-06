@@ -422,6 +422,15 @@ button:disabled{opacity:.5;cursor:default}
         <select id="bfAuto" data-k="AUTO_UPDATE"><option value="">(default: no, I’ll press Update now)</option><option value="off">No, I’ll press Update now</option><option value="on">Yes, overnight (small updates only; bigger ones wait for Update now)</option></select>
         <p class="dim" style="font-size:14px;margin:4px 0 0">Every update backs up the board’s database first. If the new version doesn’t start properly, the board goes back to the version it had, with its database from before.</p>
       </div>
+      <div class="card" id="ksCard">
+        <h2>🖍️ Kids’ stickers</h2>
+        <p class="dim" style="margin-top:0">Kids photograph their drawings on paper and they become chalk stickers for the board (⭐ Pictures → 📷 From a drawing, or 📷 Make a sticker on a kid’s tablet). They’re kept in their own file and never leave the house.</p>
+        <label for="bfKids">Kids’ stickers</label>
+        <select id="bfKids" data-k="KIDS_STICKERS"><option value="">(default: on)</option><option value="on">On</option><option value="off">Off: no 📷 buttons, no My stickers; stickers on the board stay</option></select>
+        <h3 style="margin:14px 0 6px;font-size:16px">Waiting for a grown-up</h3>
+        <div class="list" id="ksList"></div>
+        <div class="err" id="ksErr"></div>
+      </div>
       <div class="card" id="bkCard">
         <h2>💾 Backup</h2>
         <p class="dim" style="margin-top:0">One file with everything on the board: settings, people and sign-ins, screens, chores, notes and pictures. It holds the key to the passwords saved here, so keep it somewhere safe.</p>
@@ -432,6 +441,13 @@ button:disabled{opacity:.5;cursor:default}
         <label for="bkFile">Restore a backup file</label>
         <input id="bkFile" type="file" accept=".tar,application/x-tar">
         <div class="err" id="bkErr"></div>
+        <h3 style="margin:18px 0 6px;font-size:16px">The kids’ drawings</h3>
+        <p class="dim" style="font-size:14px;margin:0 0 6px">The stickers are in a file of their own (<code>kids-drawings.db</code>). A backup above includes them, but restoring the board never takes away stickers made since: restore them here, on their own, from a drawings file or a board backup. It doesn’t restart the board, and the drawings as they were are kept, so it can be undone.</p>
+        <div class="actions"><button id="kdNow">Download the drawings</button></div>
+        <div class="list" id="kdList"></div>
+        <label for="kdFile">Restore the drawings from a file</label>
+        <input id="kdFile" type="file" accept=".db,.tar">
+        <div class="err" id="kdErr"></div>
       </div>
       <div class="card">
         <p class="dim">Saving restarts the board (a few seconds); screens reconnect by themselves. Everything here is kept in the board’s database; passwords, the calendar account, the album link and calendar links are stored encrypted. Passwords are never shown again.</p>
@@ -990,6 +1006,62 @@ button:disabled{opacity:.5;cursor:default}
     }).catch(function (e) { $('bkErr').textContent = e.message; });
   }
 
+  // ---- 🖍️ Kids' stickers: the ones waiting for a grown-up ----
+  function loadStickers() {
+    api('api/kids/drawings').then(function (d) {
+      var list = $('ksList'); list.innerHTML = '';
+      var waiting = d.drawings.filter(function (x) { return x.status === 'waiting'; });
+      if (!d.ok) list.appendChild(el('div', 'err', 'The drawings file can’t be read: restore it from a backup below.'));
+      else if (!waiting.length) list.appendChild(el('div', 'dim', 'Nothing waiting.'));
+      waiting.forEach(function (x) {
+        var it = el('div', 'item'), line = el('div', 'line');
+        var img = el('img'); img.src = 'api/kids/' + x.id + '.svg?any=1'; img.alt = x.name;
+        img.style.cssText = 'width:72px;height:72px;object-fit:contain;background:#2b2b2b;border-radius:8px';
+        line.appendChild(img);
+        line.appendChild(el('span', null, x.name + (x.kid ? ' · ' + x.kid : '') + ' · ' + x.made)); line.lastChild.style.flex = '1 1 160px';
+        var set = function (status) { return function () { api('api/kids/drawings/' + x.id + '/status', { status: status }).then(loadStickers).catch(function (e) { $('ksErr').textContent = e.message; }); }; };
+        var on = el('button', 'sm go', 'Put it on the board'); on.addEventListener('click', set('kept'));
+        var mine = el('button', 'sm', 'Just for them'); mine.addEventListener('click', set('kid'));
+        var del = el('button', 'sm del', 'Delete'); del.addEventListener('click', function () {
+          if (!confirm('Delete ' + x.name + ' for good? It can’t be brought back, except from a backup')) return;
+          api('api/kids/drawings/' + x.id + '/delete', {}).then(loadStickers).catch(function (e) { $('ksErr').textContent = e.message; });
+        });
+        line.appendChild(on); line.appendChild(mine); line.appendChild(del); it.appendChild(line); list.appendChild(it);
+      });
+    }).catch(function (e) { $('ksErr').textContent = e.message; });
+  }
+  // ---- 💾 the kids' drawings: download, and restore (no restart) ----
+  function loadDrawingCopies() {
+    api('api/backup/drawings/copies').then(function (d) {
+      var list = $('kdList'); list.innerHTML = '';
+      d.copies.forEach(function (c) {
+        var it = el('div', 'item'), line = el('div', 'line');
+        line.appendChild(el('span', null, bkWhen(c) + (/before-restore/.test(c.name) ? ' · just before a restore' : ' · nightly'))); line.lastChild.style.flex = '1 1 160px';
+        var dl = el('button', 'sm', 'Download'); dl.addEventListener('click', function () { location.href = 'api/backup/drawings/download?copy=' + encodeURIComponent(c.name); });
+        var rs = el('button', 'sm del', 'Restore'); rs.addEventListener('click', function () { restoreDrawings('the drawings from ' + bkWhen(c), function () { return api('api/backup/drawings/restore', { copy: c.name }); }); });
+        line.appendChild(dl); line.appendChild(rs); it.appendChild(line); list.appendChild(it);
+      });
+    }).catch(function (e) { $('kdErr').textContent = e.message; });
+  }
+  $('kdNow').addEventListener('click', function () {
+    $('kdErr').textContent = '';
+    api('api/backup/drawings/copies').then(function () { location.href = 'api/backup/drawings/download'; }).catch(function (e) { $('kdErr').textContent = e.message; });
+  });
+  $('kdFile').addEventListener('change', function () {
+    var f = $('kdFile').files[0]; if (!f) return;
+    restoreDrawings('“' + f.name + '”', function () {
+      return fetch('api/backup/drawings/restore', { method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'X-Chalk': '1' }, body: f })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status)); return j; }); });
+    });
+    $('kdFile').value = '';
+  });
+  function restoreDrawings(what, send) {
+    $('kdErr').textContent = '';
+    if (!confirm('This puts the kids’ drawings back as they are in ' + what + '. The calendar and everything else stay as they are, and the drawings as they are now are kept as a copy you can restore. Restore?')) return;
+    send().then(function () { $('kdErr').appendChild(el('span', 'ok', 'The drawings are restored.')); loadDrawingCopies(); loadStickers(); })
+      .catch(function (e) { $('kdErr').textContent = e.message; });
+  }
+
   // ---- the setup guide ----
   // One step at a time, showing just that part of the console (its own fields: nothing here is a copy). The board's
   // settings are saved together after Photos (that restarts the board), then the first screen is paired. Every step
@@ -1048,7 +1120,7 @@ button:disabled{opacity:.5;cursor:default}
   function tab(t) {
     Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) { b.classList.toggle('on', b.dataset.t === t); });
     $('tScreens').hidden = t !== 'screens'; $('tPeople').hidden = t !== 'people'; $('tAccount').hidden = t !== 'account'; $('tSecurity').hidden = t !== 'security'; $('tBoard').hidden = t !== 'board';
-    if (t === 'screens') loadScreens(); else if (t === 'people') loadPeople(); else if (t === 'security') loadSecurity(); else if (t === 'board') { loadBoard(); loadBackups(); } else loadAccount();
+    if (t === 'screens') loadScreens(); else if (t === 'people') loadPeople(); else if (t === 'security') loadSecurity(); else if (t === 'board') { loadBoard(); loadBackups(); loadStickers(); loadDrawingCopies(); } else loadAccount();
     try { history.replaceState(null, '', 'admin#' + t); } catch (e) {}
   }
   Array.prototype.forEach.call(document.querySelectorAll('#tabs button'), function (b) { b.addEventListener('click', function () { tab(b.dataset.t); }); });

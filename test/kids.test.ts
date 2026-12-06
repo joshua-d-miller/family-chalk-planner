@@ -124,6 +124,9 @@ test('a kid’s tablet sees only its own, and the family only kept ones', async 
   );
   assert.notEqual((await theo.api(`/api/kids/${nora.id}.svg`)).status, 200, 'not Nora’s');
   assert.equal((await family.api(`/api/kids/${waiting.id}.svg`)).status, 404, 'a waiting one draws nothing');
+  assert.equal((await ed.api(`/api/kids/${waiting.id}.svg`)).status, 404, 'not on a month, even a grown-up’s');
+  assert.equal((await ed.api(`/api/kids/${waiting.id}.svg?any=1`)).status, 200, 'a grown-up looking at it');
+  assert.equal((await family.api(`/api/kids/${waiting.id}.svg?any=1`)).status, 404, 'only a grown-up');
   const svg = await theo.api(`/api/kids/${waiting.id}.svg`);
   assert.equal(svg.status, 200, 'its own, waiting');
   assert.match(svg.headers.get('content-type') || '', /image\/svg\+xml/);

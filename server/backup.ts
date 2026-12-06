@@ -44,6 +44,11 @@
                                   pictures; a restore is checked, kept undoable
                                   and swapped in as the board starts again.
 
+                                  The kids' drawings: a nightly copy, in a
+                                  whole-board backup, and their own download
+                                  and restore (a whole-board restore leaves
+                                  them).
+
  1.5.0    2026-12-06   joshua    A second restore in the same second keeps
                         claude    its own copy (-2, -3), never stopping on
                                   or overwriting the first.
@@ -60,6 +65,7 @@ import type { Express, Request } from 'express';
 import { inside, readIfThere, writeWhole } from './files.ts';
 import { readTar, writeTar } from './tar.ts';
 import { SCHEMA_VERSION } from './migrations.ts';
+import { KIDS_FILE, KIDS_VERSION } from './kids.ts';
 
 const KEEP_SNAPSHOTS = 14;
 
@@ -135,6 +141,7 @@ export function setup({
   // VACUUM INTO makes a consistent copy while the board runs. The last 14   //
   // days are kept.                                                          //
   function snapshot() {
+    drawingsSnapshot();
     try {
       fs.mkdirSync(backupDir, { recursive: true });
       const file = path.join(backupDir, `chalkboard-${today()}.db`);
@@ -152,6 +159,23 @@ export function setup({
       console.log(`Chalkboard: snapshot ${path.basename(file)}`);
     } catch (e) {
       console.error('Chalkboard: snapshot failed:', (e as Error).message);
+    }
+  }
+  // the kids' drawings beside it (their own file: server/kids.ts), when there are any
+  function drawingsSnapshot() {
+    try {
+      const file = path.join(backupDir, `kids-drawings-${today()}.db`);
+      if (fs.existsSync(file) || !fs.existsSync(path.join(dataDir, KIDS_FILE))) return;
+      copyDrawings(path.join(dataDir, KIDS_FILE), file);
+      const old = fs
+        .readdirSync(backupDir)
+        .filter(f => /^kids-drawings-\d{4}-\d{2}-\d{2}\.db$/.test(f))
+        .sort()
+        .reverse()
+        .slice(KEEP_SNAPSHOTS);
+      for (const f of old) fs.unlinkSync(path.join(backupDir, f));
+    } catch (e) {
+      console.error('Chalkboard: the drawings’ snapshot failed:', (e as Error).message);
     }
   }
 
@@ -185,6 +209,44 @@ function mediaPath(mediaDir: string, name: string) {
   if (parts.length === 2 && NAME.test(parts[1])) return inside(mediaDir, parts[1]);
   if (parts.length === 3 && parts[1] === 'lunch' && NAME.test(parts[2])) return inside(mediaDir, 'lunch/' + parts[2]);
   return null;
+}
+
+// ---- the kids' drawings: their own file (server/kids.ts) ----
+const NOT_DRAWINGS = 'That isn’t a drawings backup';
+const DRAWINGS_COPY = /^kids-drawings-(?:before-restore-)?(\d{4}-\d{2}-\d{2})(?:-\d{6}(?:-\d{1,3})?)?\.db$/;
+// a consistent copy of the drawings file, even while the board uses it
+function copyDrawings(from: string, to: string) {
+  const d = new DatabaseSync(from, { readOnly: true });
+  try {
+    d.exec(`VACUUM INTO '${to.replace(/'/g, "''")}'`);
+  } catch (e) {
+    fs.rmSync(to, { force: true });
+    throw e;
+  } finally {
+    d.close();
+  }
+  fs.chmodSync(to, 0o600);
+}
+// a drawings file this board can use, or a 400 saying why not
+function checkDrawings(file: string) {
+  let v: number;
+  try {
+    const d = new DatabaseSync(file, { readOnly: true });
+    try {
+      const ok = (d.prepare('PRAGMA quick_check').get() as { quick_check: string }).quick_check;
+      const tables = (d.prepare(`SELECT name FROM sqlite_master WHERE type = 'table'`).all() as { name: string }[]).map(
+        t => t.name
+      );
+      if (ok !== 'ok' || !tables.includes('drawings') || !tables.includes('meta')) throw fail(NOT_DRAWINGS);
+      v = Number((d.prepare(`SELECT value FROM meta WHERE key = 'version'`).get() as { value: string }).value);
+    } finally {
+      d.close();
+    }
+  } catch {
+    throw fail(NOT_DRAWINGS);
+  }
+  if (!(v >= 1)) throw fail(NOT_DRAWINGS);
+  if (v > KIDS_VERSION) throw fail(NEWER);
 }
 
 // a board's database that this board can use, or a 400 saying why not
@@ -227,6 +289,7 @@ function routes({
   today: () => string;
   audit: (req: Request, event: string, o?: { target?: string; detail?: string }) => void;
 }) {
+  const kidsFile = path.join(dataDir, KIDS_FILE);
   const copyFile = (name: unknown) => (typeof name === 'string' && COPY.test(name) ? inside(backupDir, name) : null);
   // a copy that fails halfway (a full disk) is removed, never left looking like a whole one
   const vacuumInto = (file: string) => {
@@ -306,6 +369,17 @@ function routes({
     if (key) files.push({ name: 'secret.key', file: key });
     files.push(...mediaFiles(''), ...mediaFiles('lunch'));
     const date = want === 'now' ? today() : COPY.exec(want)![1];
+    // the kids' drawings: as they are now, or that night's copy (a whole-board restore leaves them be)
+    let drawings: string | null = null;
+    try {
+      if (want === 'now' && fs.existsSync(kidsFile)) copyDrawings(kidsFile, (drawings = temp('.db')));
+    } catch (e) {
+      console.error('Chalk Planner: the drawings were left out of the backup:', (e as Error).message);
+      drawings = null;
+    }
+    const nightly = path.join(backupDir, `kids-drawings-${date}.db`);
+    if (drawings) files.push({ name: KIDS_FILE, file: drawings });
+    else if (want !== 'now' && fs.existsSync(nightly)) files.push({ name: KIDS_FILE, file: nightly });
     audit(req, 'backup.download', { target: want });
     res.set({
       'Content-Type': 'application/x-tar',
@@ -319,6 +393,7 @@ function routes({
       res.destroy();
     } finally {
       if (made) fs.rmSync(made, { force: true });
+      if (drawings) fs.rmSync(drawings, { force: true });
     }
   });
 
@@ -411,6 +486,112 @@ function routes({
       fs.rmSync(upload, { force: true });
       fs.rmSync(staged, { recursive: true, force: true });
       if (!restarting) busy = false;
+    }
+  });
+
+  // ------------------------------------------------ //
+  // | The kids' drawings, downloaded and restored | //
+  // ------------------------------------------------ //
+  // On their own: restoring the drawings never touches the calendar, nor a  //
+  // whole-board restore the drawings. In place at once, no restart (the     //
+  // board opens the file afresh for each request: server/kids.ts); the      //
+  // drawings as they were kept, to undo it.                                 //
+  const drawingsCopy = (name: unknown) =>
+    typeof name === 'string' && DRAWINGS_COPY.test(name) ? inside(backupDir, name) : null;
+  app.get('/api/backup/drawings/copies', (_req, res) => {
+    let names: string[] = [];
+    try {
+      names = fs.readdirSync(backupDir).filter(n => DRAWINGS_COPY.test(n));
+    } catch {
+      /* no backup folder yet */
+    }
+    const copies = names
+      .map(name => {
+        const st = fs.statSync(path.join(backupDir, name));
+        return { name, date: new Date(st.mtimeMs).toISOString(), size: st.size };
+      })
+      .sort((a, b) => b.date.localeCompare(a.date));
+    res.set('Cache-Control', 'no-store').json({ copies });
+  });
+  app.get('/api/backup/drawings/download', (req, res) => {
+    const want = req.query.copy;
+    const made = temp('.db');
+    try {
+      const from = want ? drawingsCopy(want) : kidsFile;
+      if (!from || !fs.existsSync(from)) return res.status(404).json({ error: 'No drawings yet' });
+      copyDrawings(from, made);
+      audit(req, 'backup.download', { target: want ? String(want) : 'the kids’ drawings' });
+      res.set({
+        'Content-Type': 'application/vnd.sqlite3',
+        'Content-Disposition': `attachment; filename="kids-drawings-${today()}.db"`,
+        'Cache-Control': 'no-store'
+      });
+      res.send(fs.readFileSync(made));
+    } finally {
+      fs.rmSync(made, { force: true });
+    }
+  });
+  app.post('/api/backup/drawings/restore', async (req, res) => {
+    const upload = temp('.up');
+    const staged = temp('.db');
+    try {
+      let from: string;
+      if (req.is('application/json')) {
+        const f = drawingsCopy(req.body?.copy);
+        if (!f || !fs.existsSync(f)) throw fail('No such copy');
+        fs.copyFileSync(f, staged);
+        from = req.body.copy;
+      } else {
+        let got = 0;
+        const limit = new Transform({
+          transform(chunk: Buffer, _e, cb) {
+            got += chunk.length;
+            cb(got > MAX_UPLOAD ? Object.assign(new Error('That file is over 2 GB'), { status: 413 }) : null, chunk);
+          }
+        });
+        await pipeline(req, limit, fs.createWriteStream(upload, { mode: 0o600 }));
+        // a drawings file, or a whole-board backup with the drawings in it
+        const head = Buffer.alloc(16);
+        const fd = fs.openSync(upload, 'r');
+        fs.readSync(fd, head, 0, 16, 0);
+        fs.closeSync(fd);
+        if (head.toString('latin1') === 'SQLite format 3\0') fs.copyFileSync(upload, staged);
+        else
+          try {
+            readTar(upload, (name, _size, copyTo) => {
+              if (name === KIDS_FILE) copyTo(staged);
+            });
+          } catch {
+            throw fail(NOT_DRAWINGS);
+          }
+        if (!fs.existsSync(staged)) throw fail(NOT_DRAWINGS);
+        from = 'an uploaded backup';
+      }
+      checkDrawings(staged);
+      // the drawings as they are now, kept so this can be undone
+      let before: string | null = null;
+      if (fs.existsSync(kidsFile)) {
+        const stamp = new Date().toISOString().slice(11, 19).replace(/:/g, '');
+        fs.mkdirSync(backupDir, { recursive: true });
+        const named = (n: number) =>
+          path.join(backupDir, `kids-drawings-before-restore-${today()}-${stamp}${n > 1 ? '-' + n : ''}.db`);
+        let n = 1;
+        while (fs.existsSync(named(n))) n++;
+        copyDrawings(kidsFile, (before = named(n)));
+      }
+      fs.chmodSync(staged, 0o600);
+      fs.renameSync(staged, kidsFile); // in one step: a request sees the old file or the new one
+      audit(req, 'backup.restore', { target: from, detail: 'the kids’ drawings' });
+      console.log(`Chalk Planner: the kids’ drawings restored from ${from}`);
+      res.json({ ok: true, before: before && path.basename(before) });
+    } catch (e) {
+      const status = (e as { status?: number }).status;
+      if (!status) console.error('Chalk Planner: the drawings’ restore failed:', (e as Error).message);
+      if (!res.headersSent)
+        res.status(status || 500).json({ error: status ? (e as Error).message : 'The restore failed' });
+    } finally {
+      fs.rmSync(upload, { force: true });
+      fs.rmSync(staged, { force: true });
     }
   });
 }

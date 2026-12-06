@@ -19,6 +19,9 @@
  1.5.0    2026-12-05   joshua    New file.
                         claude
 
+                                  The kids' drawings backed up and restored on
+                                  their own.
+
  1.5.0    2026-12-06   joshua    Two restores back to back, in the same
                         claude    second.
 ===============================================================================
@@ -322,6 +325,77 @@ test('two restores back to back, in the same second: each keeps its own copy, an
   assert.equal(undo.status, 200, await undo.clone().text());
   await restarted();
   for (const f of planted) fs.rmSync(f);
+});
+
+// ---- kids' stickers, in their own file (server/kids.ts) ----
+const STICKER = { width: 100, height: 100, fill: 'M10 10 L90 10 L90 90 Z', lines: '' };
+const sticker = async (name: string) => {
+  const r = await post('/api/kids/drawings', { ...STICKER, name });
+  assert.equal(r.status, 200, await r.clone().text());
+  return (await r.json()).id as string;
+};
+const stickers = async () =>
+  ((await (await api('/api/kids/drawings')).json()).drawings as { name: string }[]).map(d => d.name).sort();
+const restoreDrawings = (body: Buffer) =>
+  api('/api/backup/drawings/restore', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/octet-stream' },
+    body: new Uint8Array(body)
+  });
+let withDrawings: Buffer;
+
+test('a whole-board backup holds the drawings, and restoring it leaves the stickers made since', async () => {
+  await sticker('A');
+  const r = await api('/api/backup/download?copy=now');
+  withDrawings = Buffer.from(await r.arrayBuffer());
+  const dir = tmp();
+  fs.writeFileSync(path.join(dir, 'b.tar'), withDrawings);
+  assert.ok(readAll(path.join(dir, 'b.tar'), dir)['kids-drawings.db'], 'the drawings are in it');
+  await sticker('B');
+  assert.equal((await restoreTar(withDrawings)).status, 200);
+  await restarted();
+  assert.deepEqual(await stickers(), ['A', 'B'], 'B, made since, is still there');
+  // and the board's start made tonight's copy of the drawings, beside the calendar's
+  assert.ok(
+    fs.readdirSync(path.join(board.data, 'backup')).some(n => /^kids-drawings-\d{4}-\d{2}-\d{2}\.db$/.test(n)),
+    'a nightly copy'
+  );
+});
+
+test('the drawings restored on their own, from either file, and the restore undone', async () => {
+  const r = await restoreDrawings(withDrawings);
+  assert.equal(r.status, 200, await r.clone().text());
+  const { before } = await r.json();
+  assert.deepEqual(await stickers(), ['A'], 'as in the backup, at once (no restart)');
+  const copies = (await (await api('/api/backup/drawings/copies')).json()).copies as { name: string }[];
+  assert.ok(
+    copies.some(c => c.name === before),
+    'the drawings as they were, listed'
+  );
+  const undo = await post('/api/backup/drawings/restore', { copy: before });
+  assert.equal(undo.status, 200, await undo.clone().text());
+  assert.deepEqual(await stickers(), ['A', 'B'], 'undone');
+  // a drawings file on its own (the download) restores too
+  const one = await api('/api/backup/drawings/download');
+  assert.equal(one.status, 200);
+  assert.match(one.headers.get('content-disposition') || '', /kids-drawings-\d{4}-\d{2}-\d{2}\.db/);
+  const file = Buffer.from(await one.arrayBuffer());
+  await sticker('C');
+  assert.equal((await restoreDrawings(file)).status, 200);
+  assert.deepEqual(await stickers(), ['A', 'B']);
+});
+
+test('a file that isn’t the drawings is refused, and the drawings stay', async () => {
+  const bad = async (body: Buffer) => {
+    const r = await restoreDrawings(body);
+    assert.equal(r.status, 400);
+    assert.equal((await r.json()).error, 'That isn’t a drawings backup');
+  };
+  await bad(fs.readFileSync(path.join(board.data, 'chalkboard.db')));
+  await bad(GIF);
+  await bad(saved); // a board backup from before there were drawings
+  assert.deepEqual(await stickers(), ['A', 'B']);
+  assert.equal((await post('/api/backup/drawings/restore', { copy: '../chalkboard.db' })).status, 400);
 });
 
 test('a restore set aside is swapped in when the board starts, key first', () => {
