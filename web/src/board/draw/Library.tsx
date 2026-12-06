@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | Drawing | Library.tsx
 ===============================================================================
- Version:   0.17.0
+ Version:   1.5.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-07
- Updated:   2026-11-14
+ Updated:   2026-12-06
 
  Purpose:
      Pictures: a search that always looks through every picture the board
@@ -50,6 +50,10 @@
                                   separate emoji to pick first; resize after
                                   placing. Openclipart's pictures, and "Look
                                   on the web" (public domain, Openverse).
+
+ 1.5.0     2026-12-06   joshua    A pack shows the family's stamps saved into
+                        claude    it first, under Yours; Your designs only those
+                                  in no pack.
 ===============================================================================
 */
 
@@ -70,6 +74,7 @@ import { unionBox } from '../geom.ts';
 // ---------- //
 // What goes on the board: one picture, or a saved design of several pieces //
 export type Stamp = { name: string; items: ArtItem[] };
+type Saved = Stamp & { id: number; pack: string | null }; // pack null: Your designs
 const GIF_MODES: [string, string][] = [
   ['gentle', 'Now and then'],
   ['loop', 'All the time'],
@@ -174,7 +179,7 @@ export function Library({
         ) : view.k === 'gif' ? (
           <GifPane pick={pick} />
         ) : (
-          <PackView id={view.id} name={view.name} {...tiles} setColor={setColor} />
+          <PackView id={view.id} name={view.name} {...tiles} setColor={setColor} pick={pick} bg={bg} />
         )}
       </div>
       <div className="sublbl credit">{CREDIT}</div>
@@ -317,7 +322,14 @@ function Tiles({
 // ------------ //
 // | One pack | //
 // ------------ //
-function PackView({ id, name, ...t }: TileProps & { id: string; name: string }) {
+// The family's own saved into it first ("Yours"), then the board's.       //
+function PackView({
+  id,
+  name,
+  pick,
+  bg,
+  ...t
+}: TileProps & { id: string; name: string; pick: (s: Stamp) => void; bg: number }) {
   const [list, setList] = useState<string[] | null>(null);
   const [err, setErr] = useState('');
   useEffect(() => {
@@ -329,6 +341,7 @@ function PackView({ id, name, ...t }: TileProps & { id: string; name: string }) 
   return (
     <>
       <h4 className="packname">{name}</h4>
+      <MinePane pick={pick} bg={bg} pack={id} />
       {err && <div className="empty">{err}</div>}
       {list && <Tiles list={list} {...t} />}
     </>
@@ -350,7 +363,7 @@ function FavView({ items, pick, bg, ...t }: TileProps & { items: string[]; pick:
         <div className="empty">Nothing pinned yet. Tap ★ on any picture to keep it here.</div>
       )}
       <h4 className="packname">Your designs</h4>
-      <MinePane pick={pick} bg={bg} />
+      <MinePane pick={pick} bg={bg} pack={null} />
     </>
   );
 }
@@ -639,14 +652,19 @@ function GifPane({ pick }: { pick: (s: Stamp) => void }) {
 // ---------------- //
 // | Saved stamps | //
 // ---------------- //
-function MinePane({ pick, bg }: { pick: (s: Stamp) => void; bg: number }) {
-  const [list, setList] = useState<(Stamp & { id: number })[] | null>(null);
+// The family's saved designs: those in Your designs (pack null), or those  //
+// saved into one pack (nothing at all when it has none).                  //
+function MinePane({ pick, bg, pack }: { pick: (s: Stamp) => void; bg: number; pack: string | null }) {
+  const [all, setList] = useState<Saved[] | null>(null);
   const [err, setErr] = useState('');
   useEffect(() => {
-    get<(Stamp & { id: number })[]>('api/stamps').then(setList, () => setErr('Couldn’t load the stamps'));
+    get<Saved[]>('api/stamps').then(setList, () => setErr('Couldn’t load the stamps'));
   }, []);
+  const list = all && all.filter(st => st.pack === pack);
+  if (pack && !list?.length) return null;
   return (
-    <div className="stamps">
+    <div className="stamps" data-pack={pack || undefined}>
+      {pack && <div className="sublbl">Yours</div>}
       {err && <div className="empty">{err}</div>}
       {list && !list.length && (
         <div className="empty">No stamps yet. Select part of a drawing and tap ★ Save as stamp.</div>

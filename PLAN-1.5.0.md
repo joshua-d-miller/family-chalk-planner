@@ -208,3 +208,10 @@ rules then, and post the demo link.
   Assistant sends `/lovelace/0` on to `/home/overview`, losing `?kiosk`, so the card and guide now say to copy the
   address Home Assistant shows; its sign-in reloads itself once a few seconds after a first visit. Not checked:
   the Kiosk Mode add-on (HACS needs a GitHub sign-in) and a real wall or tablet.
+- **2026-12-06: 🍂 seasonal doodles** (6). Josh chose doodles in the existing season packs, with their pictures
+  ("so they are together and have options"), and the family's own saved into any pack. 49 chalk doodles drawn in
+  code (`clipart/seasons.py`, with `doodles.py`'s helpers; `dd-winter-…`, `dd-spring-…`, `dd-summer-…`,
+  `dd-fall-…`), first in Winter, Easter & spring, Summer and Fall leaves, one on each cover. ★ Save as stamp has
+  *Where it goes* (Your designs or a pack); the stamps table gets a `pack` column (added on start for older
+  boards), checked against `packs.json`; a pack no longer there reads as Your designs. A pack shows the family's
+  first, under "Yours". Build plan: `docs/superpowers/plans/2026-12-06-seasonal-doodles.md`.

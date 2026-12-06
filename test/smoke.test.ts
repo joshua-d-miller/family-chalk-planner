@@ -4,7 +4,7 @@
 ===============================================================================
  Version:   1.5.0
  Author:    Joshua D. Miller, Colby Way, Claude
- Updated:   2026-12-05
+ Updated:   2026-12-06
 
  Purpose:
      End-to-end smoke test: real server + mock CalDAV + mock photo album,
@@ -100,6 +100,10 @@
                         claude    and what the console can load.
                                   🏠 The Home Assistant page: who changes it,
                                   and what the pages may show.
+
+                                  A stamp saved into a pack; a made-up pack
+                                  refused; one no longer there reads as Your
+                                  designs.
 ===============================================================================
 */
 
@@ -109,6 +113,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 
 const PORT = 3992,
   DAV = 5992,
@@ -261,7 +266,7 @@ test('chalk drawings and holiday borders', async () => {
   assert.match(garland, /width="256" height="\d+"/);
   assert.ok(Number(/height="(\d+)"/.exec(garland)![1]) < 100, 'long and thin');
   // the chalk doodles
-  assert.equal(styles.find(s => s.prefix === 'dd')!.count, 29);
+  assert.equal(styles.find(s => s.prefix === 'dd')!.count, 78); // 29 doodles, and 49 for the seasons (1.5.0)
   assert.equal((await api('/api/clip/dd-bee.svg')).status, 200);
   const noto = await (await api('/api/clip/list?style=no')).json();
   assert.ok(noto.includes('no-jack-o-lantern'));
@@ -386,6 +391,25 @@ test('clipart (Fluent Emoji) is served by the board and can be placed', async ()
   ).json();
   assert.ok(ids[0] > 0);
   assert.equal(ids[1], null);
+});
+
+test('a stamp can be saved into a picture pack; one in a pack no longer there shows in Your designs', async () => {
+  const items = [{ c: '#EDEAE0', w: 4, p: [1, 1, 20, 20] }];
+  const mine = await (await post('/api/stamps', { name: 'Mine', items })).json();
+  const snow = await (await post('/api/stamps', { name: 'Snow', items, pack: 'winter' })).json();
+  for (const pack of ['nope', '', 7]) assert.equal((await post('/api/stamps', { name: 'X', items, pack })).status, 400);
+  const db = new DatabaseSync(path.join(data, 'chalkboard.db'));
+  const gone = Number(
+    db.prepare("INSERT INTO stamps (name, data, created, pack) VALUES ('Old', '[]', 0, 'gone')").run().lastInsertRowid
+  );
+  db.close();
+  const all = (await (await api('/api/stamps')).json()) as { id: number; name: string; pack: string | null }[];
+  const packOf = (id: number) => all.find(s => s.id === id)?.pack;
+  assert.equal(packOf(mine.id), null);
+  assert.equal(packOf(snow.id), 'winter');
+  assert.equal(packOf(gone), null);
+  assert.ok(!all.some(s => s.name === 'X'));
+  for (const id of [mine.id, snow.id, gone]) await post('/api/stamps/delete', { id });
 });
 
 test('fonts come from the board itself; board pages allow nothing from elsewhere', async () => {

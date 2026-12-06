@@ -27,6 +27,9 @@ one also appear on the GitHub Releases page. Versions follow [semantic versionin
 - **🍂 Seasonal doodles:** about a dozen new chalk doodles for each season (a snowman, mittens and New Year's
   fireworks; an umbrella, a kite and a ladybug; ice cream, a sandcastle and a sailboat; a pumpkin, a school bus and
   a pie), first in ⭐ Pictures' Winter, Spring, Summer and Fall packs, with the pictures already there.
+- **A stamp can go in a pack:** ★ Save as stamp asks *Where it goes*: Your designs (as before) or any pack in ⭐
+  Pictures, where it shows first, under *Yours*. A snowman you drew this year is in Winter next year. Stamps saved
+  before stay in Your designs.
 - **Adding a language is easier:** one file and one line (CONTRIBUTING.md → Adding a language), and a check lists
   the words still to translate. A language that's partly done can come in: the rest stays English. Nothing changes
   on your board.

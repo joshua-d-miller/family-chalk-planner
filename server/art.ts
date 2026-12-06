@@ -5,14 +5,15 @@
  Version:   1.5.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-06
- Updated:   2026-12-05
+ Updated:   2026-12-06
 
  Purpose:
      The art layer: chalk and Posca drawings, words, clipart, GIFs and
      stamps on each month, plus the stamp library (saved designs to place
      again). Every change goes to every open screen straight away.
        strokes(id, month, data, created)   one item each, drawn in id order
-       stamps(id, name, data, created)     a saved design: a list of items
+       stamps(id, name, data, created,     a saved design: a list of items,
+              pack)                        in Your designs or a picture pack
 
      Art is placed on the calendar as it looks at the time. A holiday
      border makes the days a little smaller, so each month remembers which
@@ -67,6 +68,9 @@
 
  1.5.0    2026-12-05   joshua    The months with art, for 🗂️ From past
                         claude    months in Draw.
+
+                                  A stamp can be saved into a picture pack
+                                  (stamps.pack, added on start).
 ===============================================================================
 */
 
@@ -77,6 +81,7 @@ import { isDate, isYm } from './dates.ts';
 // art belongs to a month ('2026-11'), or a week drawn in the week view (its first day, '2026-11-08')
 const isKey = (s: unknown): s is string => isYm(s) || isDate(s);
 import type { Month } from './month.ts';
+import { loadPacks } from './packs.ts';
 import { BOARD_FONTS } from '../shared/fonts.ts';
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
@@ -194,6 +199,9 @@ export function setup({
     CREATE INDEX IF NOT EXISTS strokes_month ON strokes(month);
     CREATE TABLE IF NOT EXISTS stamps (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, data TEXT NOT NULL, created INTEGER NOT NULL);
   `);
+  // a stamp saved into a picture pack (null: Your designs); boards from before 1.5.0 get the column here
+  if (!(db.prepare('PRAGMA table_info(stamps)').all() as { name: string }[]).some(c => c.name === 'pack'))
+    db.exec('ALTER TABLE stamps ADD COLUMN pack TEXT');
   const q = {
     list: db.prepare('SELECT id, data FROM strokes WHERE month = ? ORDER BY id'),
     insert: db.prepare('INSERT INTO strokes (month, data, created) VALUES (?, ?, ?)'),
@@ -211,8 +219,8 @@ export function setup({
           + MAX(json_extract(data, '$.g') IS NULL AND json_extract(data, '$.k') IS NULL) AS n
       FROM strokes WHERE month GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]' AND NOT coalesce(json_extract(data, '$.e'), 0)
       GROUP BY month ORDER BY month`),
-    stamps: db.prepare('SELECT id, name, data FROM stamps ORDER BY id DESC'),
-    stampAdd: db.prepare('INSERT INTO stamps (name, data, created) VALUES (?, ?, ?)'),
+    stamps: db.prepare('SELECT id, name, data, pack FROM stamps ORDER BY id DESC'),
+    stampAdd: db.prepare('INSERT INTO stamps (name, data, created, pack) VALUES (?, ?, ?, ?)'),
     stampDelete: db.prepare('DELETE FROM stamps WHERE id = ?')
   };
   const add = (ym: string, item: ArtItem) => Number(q.insert.run(ym, JSON.stringify(item), Date.now()).lastInsertRowid);
@@ -409,26 +417,31 @@ export function setup({
   // | The stamp library | //
   // --------------------- //
   // ---- the stamp library ----                                             //
+  // (a pack no longer in packs.json: null, so its stamps show in Your designs)
+  const packIds = () => new Set(loadPacks().map(p => p.id));
   app.get('/api/stamps', (_req, res) => {
+    const ids = packIds();
     res.json(
-      (q.stamps.all() as { id: number; name: string; data: string }[]).map(r => ({
+      (q.stamps.all() as { id: number; name: string; data: string; pack: string | null }[]).map(r => ({
         id: r.id,
         name: r.name,
-        items: JSON.parse(r.data)
+        items: JSON.parse(r.data),
+        pack: r.pack && ids.has(r.pack) ? r.pack : null
       }))
     );
   });
 
   app.post('/api/stamps', (req, res) => {
-    const { name, items } = req.body || {};
+    const { name, items, pack } = req.body || {};
     const nm = String(name || '')
       .trim()
       .slice(0, 40);
     if (!nm || !Array.isArray(items) || !items.length || items.length > 5000)
       return res.status(400).json({ error: 'Give it a name and pick something to save' });
     const clean = items.map(cleanItem).filter(Boolean);
+    if (pack != null && !packIds().has(pack)) return res.status(400).json({ error: 'No such pack' });
     if (!clean.length) return res.status(400).json({ error: 'Nothing to save' });
-    const id = Number(q.stampAdd.run(nm, JSON.stringify(clean), Date.now()).lastInsertRowid);
+    const id = Number(q.stampAdd.run(nm, JSON.stringify(clean), Date.now(), pack ?? null).lastInsertRowid);
     res.json({ id });
   });
 

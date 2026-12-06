@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Tests | pictures.test.ts
 ===============================================================================
- Version:   1.2.8
+ Version:   1.5.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-14
- Updated:   2026-11-24
+ Updated:   2026-12-06
 
  Purpose:
      Pictures: one search through every picture (a turkey is the bird, not
@@ -23,12 +23,17 @@
  1.2.8    2026-11-24   joshua    Packs: the board lists every pack in the
                         claude    file, and each is asked for by the id the
                                   board gave.
+
+ 1.5.0     2026-12-06   joshua    A board from before stamps could go in a
+                        claude    pack: its stamps are in Your designs.
 ===============================================================================
 */
 
 import test from 'node:test';
 import assert from 'node:assert';
 import fs from 'node:fs';
+import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { client, makeAdmin, startServer } from './helpers.ts';
 import { loadPacks, packOrder } from '../server/packs.ts';
 
@@ -145,4 +150,26 @@ test('favorites: pinned from a family screen for every screen; the wall can’t'
   assert.equal((await fam.post('/api/clip/favorites', { id: 'not-a-picture-at-all', on: true })).status, 400);
   assert.equal((await wall.post('/api/clip/favorites', { id: 'turkey', on: true })).status, 403);
   await fam.post('/api/clip/favorites', { id: 'gi-acorn', on: false });
+});
+
+test('a board from before stamps could go in a pack: its stamps are in Your designs', async () => {
+  const old = await startServer(PORT + 1);
+  await old.stop();
+  const file = path.join(old.data, 'chalkboard.db');
+  const db = new DatabaseSync(file);
+  db.exec("ALTER TABLE stamps DROP COLUMN pack; INSERT INTO stamps (name, data, created) VALUES ('Ours', '[]', 0)");
+  db.close();
+  const again = await startServer(PORT + 1, {}, old.data);
+  try {
+    assert.ok(again.up, again.output());
+    const adm = client(
+      `http://127.0.0.1:${PORT + 1}`,
+      (await makeAdmin(`http://127.0.0.1:${PORT + 1}`, old.data)).cookie
+    );
+    const all = await (await adm.api('/api/stamps')).json();
+    assert.deepEqual(all, [{ id: 1, name: 'Ours', items: [], pack: null }]);
+  } finally {
+    await again.stop();
+    fs.rmSync(old.data, { recursive: true, force: true });
+  }
 });

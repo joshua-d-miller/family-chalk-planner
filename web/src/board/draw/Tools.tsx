@@ -5,7 +5,7 @@
  Version:   1.5.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-07
- Updated:   2026-12-05
+ Updated:   2026-12-06
 
  Purpose:
      The drawing tools on the strip, and the cards they open: writing,
@@ -40,17 +40,20 @@
 
  1.5.0    2026-12-05   joshua    🗂️ Past months, beside Pictures (on the
                         claude    month).
+
+                                  ★ Save as stamp: Where it goes (Your designs
+                                  or a pack).
 ===============================================================================
 */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ArtItem } from '../Art.tsx';
 import { fontCss } from '../Art.tsx';
 import { FontPicker } from '../../ui/FontPicker.tsx';
-import { Btn, Segs } from '../../ui/bits.tsx';
+import { Btn, Pick, Segs } from '../../ui/bits.tsx';
 import { CHALK, Colors, customColors, POSCA } from '../../ui/Colors.tsx';
 import { Sheet, useChanged } from '../../ui/Sheet.tsx';
-import { post } from '../../lib/api.ts';
+import { get, post } from '../../lib/api.ts';
 import { Thumb } from './Library.tsx';
 import { isPosca, SIZES, TEXT_SIZES } from './Draw.tsx';
 import type { Medium, Pen, Tool } from './Draw.tsx';
@@ -349,7 +352,8 @@ export function RecolorSheet({
 // | Saving a stamp | //
 // ------------------ //
 // ★ Save as stamp: what's selected goes in the family's stamp library, to   //
-// put up again any time                                                     //
+// put up again any time: in Your designs, or in a picture pack (this        //
+// month's first), where it shows first, as theirs                           //
 export function SaveStampSheet({
   items,
   bg,
@@ -362,6 +366,14 @@ export function SaveStampSheet({
   const [name, setName] = useState('');
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
+  const [pack, setPack] = useState(''); // '': Your designs
+  const [packs, setPacks] = useState<{ id: string; name: string }[]>([]);
+  useEffect(() => {
+    get<{ packs: { id: string; name: string }[] }>('api/clip/packs').then(
+      r => setPacks(r.packs),
+      () => {} // (only Your designs to pick, then)
+    );
+  }, []);
   const changed = useChanged(name); // (✕ with changes: "Discard your changes?")
   return (
     <Sheet title="Save as stamp" onClose={() => onClose()} dirty={changed} id="stampSheet">
@@ -370,6 +382,14 @@ export function SaveStampSheet({
         <span>Name</span>
         <input id="sName" maxLength={40} value={name} onChange={e => setName(e.target.value)} autoComplete="off" />
       </label>
+      <Pick id="sPack" label="Where it goes" value={pack} onChange={e => setPack(e.target.value)}>
+        <option value="">Your designs</option>
+        {packs.map(p => (
+          <option key={p.id} value={p.id}>
+            {p.name}
+          </option>
+        ))}
+      </Pick>
       <div className="err">{err}</div>
       <div className="actions">
         <Btn onClick={() => onClose()}>Cancel</Btn>
@@ -382,6 +402,7 @@ export function SaveStampSheet({
             try {
               await post('api/stamps', {
                 name: name.trim(),
+                pack: pack || null,
                 items: items.map(it => {
                   const o: Partial<ArtItem> = { ...it };
                   delete o.id;

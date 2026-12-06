@@ -468,6 +468,13 @@
   flex-wrap: wrap;
   gap: 10px;
 }
+/* a pack's "Yours": the family's own, above the pack's pictures */
+.stamps[data-pack] {
+  margin-bottom: 14px;
+}
+.stamps .sublbl {
+  flex-basis: 100%;
+}
 .stamp {
   position: relative;
   width: 140px;

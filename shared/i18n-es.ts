@@ -5,7 +5,7 @@
  Version:   1.5.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-21
- Updated:   2026-12-05
+ Updated:   2026-12-06
 
  Purpose:
      The board in Spanish: each piece of English on the screens and in the
@@ -43,7 +43,8 @@
  1.5.0    2026-12-05   joshua    The dictionary is the file's default export,
                         claude    as every language's is. School lunch;
                                   backups in the admin console; 🗂️ Past
-                                  months in Draw; 🏠 the Home Assistant page.
+                                  months in Draw; 🏠 the Home Assistant page;
+                                  a stamp saved into a picture pack.
 ===============================================================================
 */
 
@@ -1887,7 +1888,9 @@ const ES: Dict = {
   'Home Assistant’s address is like http://homeassistant.local:8123, with nothing after it':
     'La dirección de Home Assistant es como http://homeassistant.local:8123, sin nada después',
   'A dashboard needs a name of up to 40 letters': 'Un panel necesita un nombre de hasta 40 letras',
-  'A dashboard’s path starts with / (like /home/overview)': 'La ruta de un panel empieza con / (como /home/overview)'
+  'A dashboard’s path starts with / (like /home/overview)': 'La ruta de un panel empieza con / (como /home/overview)',
+  // a stamp saved into a picture pack (1.5.0)
+  'Where it goes': 'Dónde va'
 };
 
 export default ES;
