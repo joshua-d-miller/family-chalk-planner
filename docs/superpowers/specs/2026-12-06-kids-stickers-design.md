@@ -53,7 +53,7 @@ left to right), about 3 seconds in all. None with reduced motion or on a low-pow
 **Who can do what:**
 | | Make one | It's kept | Approve / turn down | Delete, rename | Place on the board | Sees |
 |---|---|---|---|---|---|---|
-| A kid's tablet | 📷 **Make a sticker** on their own page | waits for a grown-up | no | no | no (can't draw) | **My stickers**: their own kept ones, their waiting ones marked *Waiting for a grown-up*, and ones kept just for them (no mark) |
+| A kid's tablet | 📷 **Make a sticker** on their own page | waits for a grown-up | no | delete their own (asked twice); no rename | no (can't draw) | **My stickers**: their own kept ones, their waiting ones marked *Waiting for a grown-up*, and ones kept just for them (no mark) |
 | The family screen | ⭐ Pictures → 📷 From a drawing | straight away | no | no | yes | Kids' drawings pack |
 | A signed-in grown-up (editor or admin) | ⭐ Pictures → 📷 From a drawing | straight away | yes | rename yes; delete only from their own login or the admin console | yes | Kids' drawings pack, *Waiting* first; each kid's *Just for them* |
 
@@ -62,14 +62,17 @@ left to right), about 3 seconds in all. None with reduced motion or on a low-pow
   view but not accessible for the calendar"): it stays in that kid's My stickers, never in the Kids' drawings
   pack and can't be placed. A grown-up can change their mind later (Put it on the board, or back).
 - **Deleting is rare and deliberate** (Josh: "deleting a kids' drawing could be disastrous"): only a parent,
-  from their own signed-in login or the admin console, for something that shouldn't be kept at all. Never from
-  the family screen or a kid's tablet. It asks first, showing the sticker ("Delete Nora's dragon for good?
+  from their own signed-in login or the admin console, for something that shouldn't be kept at all; and a kid,
+  their own, from their tablet (Josh: asked twice, so they're "absolutely sure": "Delete your dragon?" then
+  "Are you really sure? It'll be gone for good", the second with the buttons swapped round so a quick
+  double tap doesn't do it). Never from the family screen. A grown-up's asks once, showing the sticker ("Delete Nora's dragon for good?
   It can't be brought back, except from a backup").
 - **One already on a month that becomes *Just for them*** shows as an empty spot there, as a deleted one does;
   put back on the board, it shows again.
 - **Kids' drawings pack** in ⭐ Pictures: kept stickers, newest first, labelled with the name. Placed like any
   picture (and can be ★ Saved as a stamp like anything on the board).
-- **My stickers** on a kid's tablet: beside their chores, big thumbnails, name and date, looking only.
+- **My stickers** on a kid's tablet: beside their chores, big thumbnails, name and date; looking, and deleting
+  their own (asked twice).
 - **A deleted sticker** is removed from `kids-drawings.db`; where it was placed, the board shows an empty
   spot (the piece stays in `chalkboard.db`, drawing nothing).
 - **The kid** a sticker belongs to: a kid's tablet's own person; from the family screen or a grown-up, picked
@@ -102,9 +105,9 @@ any SQLite tool. A placed sticker in `chalkboard.db` is a picture piece whose so
 **The server:** `GET /api/kids/drawings` (a kid's tablet: only its kid's, all three kinds; else the kept
 ones, and for a signed-in grown-up the waiting and just-for-them ones too), `POST /api/kids/drawings` (name, kid, width, height, fill, lines; checked: path data only
 `MLCZ` and numbers, sizes capped, so a sticker can't carry script), `POST /api/kids/drawings/:id/status` (kept or just for them; a signed-in grown-up),
-`DELETE /api/kids/drawings/:id` (a signed-in grown-up only), `POST /api/kids/drawings/:id/name`, `GET /api/kids/<id>.svg`. A kid's tablet may
-make one (status forced to waiting, kid forced to its own) and read its own: the one new thing it's allowed
-beside checking off its chores. Live updates on change, as other parts do.
+`DELETE /api/kids/drawings/:id` (a signed-in grown-up, or a kid's tablet its own kid's), `POST /api/kids/drawings/:id/name`, `GET /api/kids/<id>.svg`. A kid's tablet may
+make one (status forced to waiting, kid forced to its own), read its own and delete its own: the only new
+things it's allowed beside checking off its chores. Live updates on change, as other parts do.
 
 **On by default** (Josh: an exception to the release's "nothing changes unless turned on" rule), with a switch
 in the admin console (⚙️ Board → 🖍️ Kids' stickers) to turn it off. Off: no 📷 buttons, no My stickers on kids'
