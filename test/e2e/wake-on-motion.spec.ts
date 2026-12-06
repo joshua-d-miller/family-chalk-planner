@@ -195,3 +195,149 @@ test('set for any screen in the console', async ({ as, board }) => {
   }
   expect(page.errors).toEqual([]);
 });
+
+// ------------------------------------------------- //
+// | From the final review: each failed before its fix | //
+// ------------------------------------------------- //
+// a stand-in Fully Kiosk that counts what the board asks of it
+const countingFully = (p: Page, screenOnFires = false) =>
+  p.addInitScript(fires => {
+    const w = window as unknown as { fully: unknown; __fb: Record<string, string>; __on: number; __off: number };
+    w.__fb = {};
+    w.__on = 0;
+    w.__off = 0;
+    w.fully = {
+      bind: (e: string, js: string) => (w.__fb[e] = js),
+      turnScreenOff() {
+        w.__off++;
+      },
+      turnScreenOn() {
+        w.__on++;
+        if (fires && w.__fb.screenOn) eval(w.__fb.screenOn); // (Fully says its screen came on)
+      }
+    };
+  }, screenOnFires);
+const fullyCount = (p: Page) =>
+  p.evaluate(() => {
+    const w = window as unknown as { __on: number; __off: number };
+    return { on: w.__on, off: w.__off };
+  });
+// a clock time on the screen (the screen's timezone), some minutes from now
+const hmIn = (min: number) =>
+  new Intl.DateTimeFormat('en-GB', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+    timeZone: 'America/New_York'
+  }).format(new Date(Date.now() + min * 60e3));
+
+test('off with nobody around as the night begins: never turned on between', async ({ as, board }) => {
+  const was = (await (await board.admin.api('/api/photos')).json()).cfg;
+  const w = await as('wall');
+  const id = await idOf(w);
+  await board.admin.post('/api/devices/idleoff', { id, value: { after: 5, when: 'any' } });
+  await board.admin.post('/api/devices/motion', { id, value: { from: 'fully' } });
+  await board.admin.post('/api/devices/offhours', { id, value: 'off' });
+  await board.admin.post('/api/photos/settings', { night: true, from: hmIn(8), to: hmIn(180) });
+  try {
+    await countingFully(w);
+    await onClock(w);
+    await w.clock.fastForward('05:40');
+    await expect(w.locator('.offCover.idle')).toHaveCount(1);
+    expect(await fullyCount(w)).toEqual({ on: 0, off: 1 });
+    await w.clock.fastForward('04:00'); // the night begins
+    await expect(w.locator('.offCover.off')).toHaveCount(1);
+    expect((await fullyCount(w)).on).toBe(0);
+    expect(w.errors).toEqual([]);
+  } finally {
+    await tidy(board, id);
+    await board.admin.post('/api/photos/settings', { night: was.night, from: was.from, to: was.to });
+  }
+});
+
+test('off with nobody around for hours: kept off', async ({ as, board }) => {
+  const w = await as('wall');
+  const id = await idOf(w);
+  await board.admin.post('/api/devices/idleoff', { id, value: { after: 5, when: 'any' } });
+  await board.admin.post('/api/devices/motion', { id, value: { from: 'fully' } });
+  try {
+    await countingFully(w);
+    await onClock(w);
+    await w.clock.fastForward('05:40');
+    expect((await fullyCount(w)).off).toBe(1);
+    const asked: number[] = [];
+    w.on('request', r => {
+      if (r.url().endsWith('/api/screen/power') && /"off":true/.test(r.postData() || '')) asked.push(1);
+    });
+    await w.clock.fastForward('01:01:00'); // (the board's own "on again" is 12 hours away: it's told again each hour)
+    await expect.poll(() => asked.length).toBeGreaterThanOrEqual(1);
+    expect((await fullyCount(w)).on).toBe(0);
+  } finally {
+    await tidy(board, id);
+  }
+});
+
+test('the camera: one at a time, and off when it is no longer chosen', async ({ as, board, browserName }) => {
+  test.skip(browserName !== 'chromium', 'the pretend camera is Chromium’s');
+  const w = await as('wall');
+  const id = await idOf(w);
+  await w.addInitScript(() => {
+    const md = navigator.mediaDevices;
+    const real = md.getUserMedia.bind(md);
+    const w = window as unknown as { __streams: MediaStream[]; __vis: (v: string) => void };
+    w.__streams = [];
+    md.getUserMedia = async c => {
+      await new Promise(r => setTimeout(r, 800)); // (the camera taking its time to start)
+      const s = await real(c);
+      w.__streams.push(s);
+      return s;
+    };
+    let vis = 'visible';
+    Object.defineProperty(document, 'visibilityState', { get: () => vis });
+    w.__vis = v => {
+      vis = v;
+      document.dispatchEvent(new Event('visibilitychange'));
+    };
+  });
+  const live = () =>
+    w.evaluate(
+      () =>
+        (window as unknown as { __streams: MediaStream[] }).__streams.filter(s =>
+          s.getTracks().some(t => t.readyState === 'live')
+        ).length
+    );
+  await board.admin.post('/api/devices/motion', { id, value: { from: 'camera' } });
+  try {
+    await w.reload();
+    await w.locator('#grid').waitFor();
+    // hidden and shown again while the camera is still starting
+    await w.evaluate(() => {
+      const v = (window as unknown as { __vis: (v: string) => void }).__vis;
+      v('hidden');
+      v('visible');
+    });
+    await w.waitForTimeout(2500);
+    expect(await live()).toBe(1);
+    await board.admin.post('/api/devices/motion', { id, value: null });
+    await expect.poll(live).toBe(0);
+    expect(w.errors).toEqual([]);
+  } finally {
+    await tidy(board, id);
+  }
+});
+
+test('a camera that can’t start shows in the console', async ({ as, board }) => {
+  const w = await as('wall');
+  const id = await idOf(w);
+  await w.addInitScript(() => {
+    navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('no', 'NotAllowedError'));
+  });
+  await board.admin.post('/api/devices/motion', { id, value: { from: 'camera' } });
+  try {
+    await w.reload();
+    const status = async () => (await (await board.admin.api('/api/devices/status')).json()).status[id]?.camera;
+    await expect.poll(status, { timeout: 10_000 }).toBe('blocked');
+  } finally {
+    await tidy(board, id);
+  }
+});

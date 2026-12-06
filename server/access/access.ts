@@ -890,14 +890,16 @@ export function setup(
   // shows it. Only the latest, in memory: it's how things are, not a log.  //
   const SHOWS = ['calendar', 'slides', 'dim', 'clock', 'black', 'off', 'idle'];
   const AWAKE = ['kept', 'refused', 'none', 'sleeping'];
-  const screenNow = new Map<string, { shows: string; awake: string; at: number }>();
+  const CAMERA = ['on', 'blocked']; // (wake on motion: lib/motion.ts)
+  const screenNow = new Map<string, { shows: string; awake: string; camera?: string; at: number }>();
   app.post('/api/screen-status', (req, res) => {
     const d = deviceOf(req);
     if (!d) return res.status(401).json({ error: 'Pair this screen first', pair: true });
     if (tooMany('screenstatus:' + d.id, 60, 15 * 60e3)) return res.status(429).json({ error: 'Too many reports' });
     const b = req.body || {};
-    if (!SHOWS.includes(b.shows) || !AWAKE.includes(b.awake)) return res.status(400).json({ error: 'Unknown status' });
-    screenNow.set(d.id, { shows: b.shows, awake: b.awake, at: Date.now() });
+    if (!SHOWS.includes(b.shows) || !AWAKE.includes(b.awake) || (b.camera !== undefined && !CAMERA.includes(b.camera)))
+      return res.status(400).json({ error: 'Unknown status' });
+    screenNow.set(d.id, { shows: b.shows, awake: b.awake, ...(b.camera ? { camera: b.camera } : {}), at: Date.now() });
     res.json({ ok: true });
   });
   app.get('/api/devices/status', (_req, res) => res.json({ status: Object.fromEntries(screenNow) }));

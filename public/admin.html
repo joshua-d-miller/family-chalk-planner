@@ -1379,7 +1379,7 @@ button:disabled{opacity:.5;cursor:default}
     var box = el('div', 'nbot dim');
     box.appendChild(el('span', null, '📡 Now:'));
     if (!s) box.appendChild(document.createTextNode(' ')), box.appendChild(el('span', null, 'hasn’t said yet (it does when it’s open)'));
-    else [SHOWS[s.shows], AWAKE[s.awake], ago(s.at)].forEach(function (t, i) {
+    else [SHOWS[s.shows], AWAKE[s.awake]].concat(s.camera === 'blocked' ? ['📷 its camera couldn’t start (it needs HTTPS, and the camera allowed)'] : s.camera === 'on' ? ['📷 camera in use'] : []).concat([ago(s.at)]).forEach(function (t, i) {
       box.appendChild(document.createTextNode(i ? ' · ' : ' '));
       box.appendChild(el('span', null, t));
     });

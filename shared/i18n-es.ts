@@ -2001,7 +2001,10 @@ const ES: Dict = {
   'When nobody’s around on {0}': 'Cuando no hay nadie en {0}',
   'When, on {0}': 'Cuándo, en {0}',
   'Wakes on motion from, on {0}': 'Se enciende con movimiento de, en {0}',
-  'Motion sensor for {0}': 'Sensor de movimiento de {0}'
+  'Motion sensor for {0}': 'Sensor de movimiento de {0}',
+  '📷 its camera couldn’t start (it needs HTTPS, and the camera allowed)':
+    '📷 su cámara no pudo arrancar (necesita HTTPS y permiso para la cámara)',
+  '📷 camera in use': '📷 cámara en uso'
 };
 
 export default ES;

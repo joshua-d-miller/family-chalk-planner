@@ -795,26 +795,42 @@ export function Board({
     if (monthIn.asking) monthIn.nudge();
   });
   // off for real only where something can turn it on again: Fully Kiosk, or the board on a Home Assistant sensor
+  const camera = motion.camera;
   const realOff = (motion.from === 'fully' && 'fully' in window) || (motion.from === 'ha' && motion.power);
   const sleepNow = slides.cover === 'off' || (idle && realOff);
   const sleepUntil = slides.cover === 'off' ? slides.until : null;
+  const untilNow = useRef(sleepUntil);
+  untilNow.current = sleepUntil;
   useEffect(() => {
     if (!sleepNow) return;
-    letScreenSleep(true, sleepUntil);
-    return () => letScreenSleep(false);
-  }, [sleepNow, sleepUntil]);
+    letScreenSleep(true, untilNow.current);
+    // told again each hour: the board turns a screen on by itself 12 hours after "off" with no end time
+    const t = setInterval(() => letScreenSleep(true, untilNow.current), 60 * 60 * 1000);
+    return () => {
+      clearInterval(t);
+      letScreenSleep(false);
+    };
+  }, [sleepNow]);
+  // the night beginning or ending while it's off: the new time to turn it on, never turned on in between
+  const untilWas = useRef(sleepUntil);
+  useEffect(() => {
+    if (untilWas.current === sleepUntil) return;
+    untilWas.current = sleepUntil;
+    if (sleepNow) letScreenSleep(true, sleepUntil);
+  }, [sleepUntil, sleepNow]);
   // a paired screen tells the admin console what it shows now, and whether it's kept awake
   const shows = idle ? 'idle' : slides.on ? 'slides' : slides.cover || 'calendar';
   useEffect(() => {
     if (!paired) return;
-    const tell = () => void post('api/screen-status', { shows, awake: awakeNow() }).catch(() => {});
+    const tell = () =>
+      void post('api/screen-status', { shows, awake: awakeNow(), ...(camera ? { camera } : {}) }).catch(() => {});
     const first = setTimeout(tell, 3000); // (once asking to stay awake has had its answer)
     const t = setInterval(tell, 10 * 60 * 1000);
     return () => {
       clearTimeout(first);
       clearInterval(t);
     };
-  }, [shows, paired]);
+  }, [shows, paired, camera]);
   const closeDay = useCallback(() => setDay(null), []);
   // ----------------------- //
   // | Tapping and swiping | //

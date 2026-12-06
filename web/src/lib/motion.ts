@@ -30,9 +30,10 @@
 ===============================================================================
 */
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { subscribe, useLive } from './live.ts';
 import { useWho } from './who.ts';
+import { ownScreenOnAt } from './wallScreen.ts';
 
 export type MotionFrom = 'fully' | 'ha' | 'camera';
 
@@ -56,17 +57,25 @@ export const MOVED = 0.04; // someone walking in: more than this much of the pic
 
 type Fully = { bind?: (event: string, js: string) => void };
 
+// Fully saying its screen came on: someone (its "screen on on motion"), unless the board turned it on itself
+// in the last 3 seconds (letScreenSleep)
+export const screenOnIsMotion = (now: number, ownAt: number) => now - ownAt >= 3000;
+
+// whether this screen's camera is watching, or couldn't start (no HTTPS, not allowed, none): for the console
+export type CameraNow = 'on' | 'blocked' | null;
+
 // ---------------------------- //
 // | This screen's own motion | //
 // ---------------------------- //
 // onMove: someone moved. from: where it comes from here (null: a tap);     //
 // power: the board can turn this screen off and on (📴 Screen off)         //
-export function useMotion(onMove: () => void): { from: MotionFrom | null; power: boolean } {
+export function useMotion(onMove: () => void): { from: MotionFrom | null; power: boolean; camera: CameraNow } {
   const src = useLive<{ mine: { from: MotionFrom } | null; power: boolean }>('api/motion', ['motion-source']).data;
   const from = src?.mine?.from || null;
   const me = useWho().data?.device?.id;
   const move = useRef(onMove);
   move.current = onMove;
+  const [camera, setCamera] = useState<CameraNow>(null);
 
   // the board saying this screen's sensor turned on
   useEffect(() => {
@@ -81,15 +90,18 @@ export function useMotion(onMove: () => void): { from: MotionFrom | null; power:
   useEffect(() => {
     const fully = (window as unknown as { fully?: Fully }).fully;
     if (from !== 'fully' || !fully?.bind) return;
-    const w = window as unknown as { __chalkMoved?: () => void };
+    const w = window as unknown as { __chalkMoved?: () => void; __chalkScreenOn?: () => void };
     w.__chalkMoved = () => move.current();
+    w.__chalkScreenOn = () => screenOnIsMotion(Date.now(), ownScreenOnAt()) && move.current();
     try {
       fully.bind('onMotion', 'window.__chalkMoved&&window.__chalkMoved()');
-      fully.bind('screenOn', 'window.__chalkMoved&&window.__chalkMoved()');
+      fully.bind('screenOn', 'window.__chalkScreenOn&&window.__chalkScreenOn()');
     } catch {
       /* an older Fully Kiosk */
     }
-    return () => void (w.__chalkMoved = undefined); // (Fully keeps its binds: they call nothing now)
+    return () => {
+      w.__chalkMoved = w.__chalkScreenOn = undefined; // (Fully keeps its binds: they call nothing now)
+    };
   }, [from]);
 
   // the camera: 64×48 grey frames, two a second, only while the page shows
@@ -98,6 +110,7 @@ export function useMotion(onMove: () => void): { from: MotionFrom | null; power:
     let stream: MediaStream | null = null;
     let timer: ReturnType<typeof setInterval> | null = null;
     let gone = false;
+    let starting = false; // (one camera at a time, even when the page is hidden and shown while it starts)
     const video = document.createElement('video');
     video.muted = true;
     video.playsInline = true;
@@ -114,11 +127,14 @@ export function useMotion(onMove: () => void): { from: MotionFrom | null; power:
       prev = null;
     };
     const start = async () => {
-      if (gone || stream || document.visibilityState !== 'visible') return;
+      if (gone || stream || starting || document.visibilityState !== 'visible') return;
+      starting = true;
       try {
         const s = await navigator.mediaDevices.getUserMedia({ video: { width: 64, height: 48 }, audio: false });
-        if (gone || document.visibilityState !== 'visible') return s.getTracks().forEach(t => t.stop());
+        starting = false;
+        if (gone || stream || document.visibilityState !== 'visible') return s.getTracks().forEach(t => t.stop());
         stream = s;
+        setCamera('on');
         video.srcObject = s;
         await video.play().catch(() => {});
         timer = setInterval(() => {
@@ -129,7 +145,8 @@ export function useMotion(onMove: () => void): { from: MotionFrom | null; power:
           prev = cur;
         }, 500);
       } catch {
-        /* no camera, or not allowed here (it needs HTTPS): the console says so */
+        starting = false;
+        if (!gone) setCamera('blocked'); // no camera, or not allowed here (it needs HTTPS): the console says so
       }
     };
     const seen = () => (document.visibilityState === 'visible' ? void start() : stop());
@@ -139,8 +156,9 @@ export function useMotion(onMove: () => void): { from: MotionFrom | null; power:
       gone = true;
       document.removeEventListener('visibilitychange', seen);
       stop();
+      setCamera(null);
     };
   }, [from]);
 
-  return { from, power: !!src?.power };
+  return { from, power: !!src?.power, camera };
 }
