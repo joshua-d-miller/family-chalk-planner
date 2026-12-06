@@ -671,3 +671,174 @@
 .pastpiece.on:focus-within .thumb {
   outline-color: #f2d479;
 }
+
+/* 🖍️ Kids' drawings (KidsPack.tsx) and 📷 a sticker from a drawing (StickerMaker.tsx) */
+.kidspack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.kidspack > .seg {
+  align-self: flex-start;
+}
+.ktile .ctile {
+  background: #2b2b2b;
+}
+.ktile .klbl {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -18px;
+  font-size: 11px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ktile {
+  margin-bottom: 18px;
+}
+.ktile .kmore {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line, #555);
+  background: var(--card, #222);
+  color: var(--chalk, #eee);
+  padding: 0;
+}
+.kmenu {
+  position: absolute;
+  z-index: 5;
+  top: 24px;
+  right: -8px;
+  display: flex;
+  flex-direction: column;
+  min-width: 170px;
+  background: var(--card, #222);
+  border: 1.5px solid var(--line, #555);
+  border-radius: 12px;
+  padding: 4px;
+}
+.kmenu button {
+  text-align: left;
+  border: none;
+  background: none;
+  color: inherit;
+  padding: 10px 12px;
+  border-radius: 8px;
+}
+.kmenu button.del {
+  color: var(--red, #f7a1a1);
+}
+.kwait {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.kask {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.kask img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  background: #2b2b2b;
+  border-radius: 10px;
+}
+.kask span {
+  flex: 1 1 120px;
+}
+.kbadge {
+  color: var(--yellow);
+  font-style: normal;
+}
+.smShoot,
+.smCorners,
+.smTune {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.smLive video {
+  width: 100%;
+  max-height: 55vh;
+  border-radius: 12px;
+  background: #000;
+}
+.smLive {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.smFile {
+  position: relative;
+  align-self: flex-start;
+}
+.smFile input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.smPhoto {
+  position: relative;
+  touch-action: none;
+  user-select: none;
+}
+.smPhoto canvas,
+.smPhoto svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 60vh;
+  object-fit: contain;
+}
+.smPhoto svg {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+.smPhoto polygon {
+  fill: rgba(242, 212, 121, 0.15);
+  stroke: var(--yellow, #f2d479);
+  stroke-width: 0.4%;
+}
+.smDot {
+  fill: var(--yellow, #f2d479);
+  stroke: #191917;
+  stroke-width: 0.3%;
+}
+.smPreview {
+  border-radius: 12px;
+  padding: 12px;
+  min-height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.smPreview svg {
+  width: 100%;
+  max-height: 45vh;
+}
+.smSlider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+.smSlider input {
+  flex: 1;
+}
+.smName {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+}

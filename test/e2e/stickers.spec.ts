@@ -1,0 +1,187 @@
+/*
+===============================================================================
+ Family Chalk Planner | Tests | e2e/stickers.spec.ts
+===============================================================================
+ Version:   1.5.0
+ Author:    Joshua D. Miller, Claude
+ Created:   2026-12-06
+ Updated:   2026-12-06
+
+ Purpose:
+     Kids' stickers on real screens: a photo of a drawing (drawn here in
+     code: a sheet of paper on a table, a crayon sun with a pen outline)
+     made into a sticker in ⭐ Pictures and placed; the family screen's
+     kept straight away; what a kid's tablet sends waits for a grown-up;
+     a grown-up's ⋯ menu; and the photo never leaves the tablet.
+===============================================================================
+ CHANGELOG
+===============================================================================
+ Version   Date         Author    Description
+ -------   ----------   -------   --------------------------------------------
+ 1.5.0     2026-12-06   joshua    New file.
+                        claude
+===============================================================================
+*/
+
+import { expect, test, thisMonth } from './fixtures.ts';
+import type { Page } from '@playwright/test';
+
+// a photo of a kid's drawing: a sheet on a wooden table, a yellow crayon sun with a black pen outline and face
+async function drawingPhoto(page: Page) {
+  const url = await page.evaluate(() => {
+    const c = document.createElement('canvas');
+    c.width = 1200;
+    c.height = 900;
+    const g = c.getContext('2d')!;
+    g.fillStyle = '#6b4a32';
+    g.fillRect(0, 0, 1200, 900);
+    g.fillStyle = '#f4f2ec';
+    g.beginPath();
+    g.moveTo(170, 110);
+    g.lineTo(1040, 140);
+    g.lineTo(1010, 800);
+    g.lineTo(150, 770);
+    g.closePath();
+    g.fill();
+    g.fillStyle = '#f3cf3a';
+    g.beginPath();
+    g.arc(600, 450, 170, 0, Math.PI * 2);
+    g.fill();
+    g.strokeStyle = '#222';
+    g.lineWidth = 9;
+    g.stroke();
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      g.beginPath();
+      g.moveTo(600 + Math.cos(a) * 200, 450 + Math.sin(a) * 200);
+      g.lineTo(600 + Math.cos(a) * 270, 450 + Math.sin(a) * 270);
+      g.stroke();
+    }
+    g.beginPath();
+    g.arc(600, 470, 80, 0.15 * Math.PI, 0.85 * Math.PI);
+    g.stroke();
+    for (const x of [545, 655]) {
+      g.beginPath();
+      g.arc(x, 400, 14, 0, Math.PI * 2);
+      g.fillStyle = '#222';
+      g.fill();
+    }
+    return c.toDataURL('image/png');
+  });
+  return Buffer.from(url.split(',')[1], 'base64');
+}
+
+// ⭐ Pictures → 🖍️ Kids' drawings → 📷: the photo, the corners, a name, kept
+async function makeSticker(t: Page, name: string, keep = 'Keep it') {
+  await t.locator('#picturesBtn, #stampsBtn').first().click();
+  const lib = t.locator('#libSheet');
+  await expect(lib.locator('.clipq')).toBeVisible();
+  await t.waitForTimeout(400); // (the sheet opening)
+  await lib.locator('#pack-kids').click();
+  await lib.locator('#smOpen').click();
+  const sm = t.locator('#stickerSheet');
+  await sm
+    .locator('#smFile')
+    .setInputFiles({ name: 'drawing.png', mimeType: 'image/png', buffer: await drawingPhoto(t) });
+  await sm.locator('#smNext').click();
+  await expect(sm.locator('#smSvg path').first()).toBeVisible({ timeout: 10000 });
+  await sm.locator('#smName').fill(name);
+  await sm.getByRole('button', { name: keep }).click();
+  await expect(sm).toBeHidden();
+  return lib;
+}
+
+test('a grown-up makes a sticker from a drawing, places it, and the wall shows it', async ({ as, board }) => {
+  const { ym } = thisMonth();
+  await board.admin.post('/api/art/clear', { ym });
+  const t = await as('tablet', { path: '/edit', context: { viewport: { width: 1280, height: 800 } } });
+  await t.locator('#drawBtn').click();
+  // nothing but the finished sticker goes to the board: no picture upload, no image in any request
+  const sent: string[] = [];
+  t.on('request', r => {
+    if (r.method() !== 'GET')
+      sent.push(r.url() + ' ' + (r.headers()['content-type'] || '') + ' ' + (r.postData() || '').length);
+  });
+  const lib = await makeSticker(t, 'Sunny');
+  expect(sent.filter(s => /\/api\/kids\/drawings /.test(s))).toHaveLength(1);
+  expect(sent.filter(s => /\/api\/media|image\//.test(s))).toEqual([]);
+  const tile = lib.locator('#kidsPack .ktile', { hasText: 'Sunny' });
+  await expect(tile).toBeVisible();
+  // the sticker: the sun's fill (one shape) under the lines (the outline, rays, face)
+  const id = await tile.getAttribute('data-id');
+  const svg = await (await board.admin.api(`/api/kids/${id}.svg`)).text();
+  expect((svg.match(/<g class="lines".*<\/g>/s)![0].match(/<path /g) || []).length).toBeGreaterThanOrEqual(12);
+  await tile.locator('.ctile').click();
+  await expect(t.locator('.slate .status')).toContainText('Tap the board where “Sunny” should go');
+  const box = (await t.locator('.slate').boundingBox())!;
+  await t.mouse.click(box.x + box.width * 0.4, box.y + box.height * 0.5);
+  await expect(t.locator(`.slate img[src*="/api/kids/${id}"]`)).toHaveCount(1);
+  const w = await as('wall');
+  const img = w.locator(`.slate img[src*="/api/kids/${id}"]`);
+  await expect(img).toHaveCount(1);
+  await expect.poll(() => img.evaluate(i => (i as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  expect(t.errors).toEqual([]);
+  expect(w.errors).toEqual([]);
+  await board.admin.post('/api/art/clear', { ym });
+});
+
+test('the family screen’s sticker is kept straight away; it has no ⋯ menu', async ({ as, board }) => {
+  const f = await as('family', { context: { viewport: { width: 1280, height: 800 } } });
+  await f.locator('#editBtn').click();
+  const lib = await makeSticker(f, 'Kitchen sun');
+  await expect(lib.locator('#kidsPack .ktile', { hasText: 'Kitchen sun' })).toBeVisible();
+  await expect(lib.locator('#kidsPack .kmore')).toHaveCount(0);
+  const all = (await (await board.admin.api('/api/kids/drawings')).json()).drawings;
+  expect(all.find((d: { name: string }) => d.name === 'Kitchen sun').status).toBe('kept');
+  expect(f.errors).toEqual([]);
+});
+
+test('what a kid’s tablet sends waits, with a badge for a grown-up; then the ⋯ menu', async ({ as, board }) => {
+  await board.admin.post('/api/chores/people', {
+    people: [
+      { id: 'mom', name: 'Mom' },
+      { id: 'k1', name: 'Theo', kid: true }
+    ]
+  });
+  const kid = await as('kid:k1');
+  const sent = await kid.evaluate(() =>
+    fetch('api/kids/drawings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Chalk': '1' },
+      body: JSON.stringify({ name: 'Moon buggy', width: 100, height: 60, fill: 'M10 10 L90 10 L90 50 Z', lines: '' })
+    }).then(r => r.json())
+  );
+  expect(sent.status).toBe('waiting');
+  const t = await as('tablet', { path: '/edit', context: { viewport: { width: 1280, height: 800 } } });
+  await t.locator('#drawBtn').click();
+  await t.locator('#stampsBtn').click();
+  const lib = t.locator('#libSheet');
+  await expect(lib.locator('#pack-kids')).toContainText('1 waiting for you');
+  await lib.locator('#pack-kids').click();
+  const row = lib.locator('#kidsWaiting .kask', { hasText: 'Moon buggy' });
+  await expect(row).toContainText('Theo');
+  await row.getByRole('button', { name: 'Put it on the board' }).click();
+  const tile = lib.locator('#kidsPack .ktile', { hasText: 'Moon buggy' });
+  await expect(tile).toBeVisible();
+  await expect(lib.locator('#kidsWaiting')).toHaveCount(0);
+  // ⋯ Rename
+  t.removeAllListeners('dialog');
+  t.once('dialog', d => d.accept('Big buggy'));
+  await tile.locator('.kmore').click();
+  await tile.getByRole('menuitem', { name: 'Rename' }).click();
+  const big = lib.locator('#kidsPack .ktile', { hasText: 'Big buggy' });
+  await expect(big).toBeVisible();
+  // ⋯ Just for them: off the board, still kept for Theo
+  await big.locator('.kmore').click();
+  await big.getByRole('menuitem', { name: 'Just for them' }).click();
+  await expect(lib.locator('#kidsTheirs .ktile', { hasText: 'Big buggy' })).toBeVisible();
+  // ⋯ Delete, asked once
+  let asked = '';
+  t.once('dialog', d => ((asked = d.message()), d.accept()));
+  const theirs = lib.locator('#kidsTheirs .ktile', { hasText: 'Big buggy' });
+  await theirs.locator('.kmore').click();
+  await theirs.getByRole('menuitem', { name: 'Delete' }).click();
+  await expect(lib.locator('.ktile', { hasText: 'Big buggy' })).toHaveCount(0);
+  expect(asked).toBe('Delete Big buggy for good? It can’t be brought back, except from a backup');
+  expect(t.errors).toEqual([]);
+});

@@ -165,6 +165,9 @@
                                   stamp or piece is asked about the events
                                   under it afresh.
 
+                                  Pictures knows a signed-in grown-up (who
+                                  decides the kids' stickers).
+
                                   "Tap the board where it should go" shows
                                   while the board asks whether to hide events
                                   under art (neither showed, so a picture
@@ -1492,6 +1495,7 @@ export function Board({
         <Library
           bg={sf.lum}
           family={family}
+          grownUp={(who?.rank || 0) >= RANK.editor}
           onClose={closeEditor}
           onPick={(st, k) => {
             closeEditor();

@@ -55,11 +55,17 @@
                         claude    it first, under Yours; Your designs only those
                                   in no pack.
 
+                                  🖍️ Kids' drawings: stickers from drawings on
+                                  paper, what's waiting for a grown-up, and 📷
+                                  From a drawing.
+
                                   A family screen sees no ✕ on stamps and
                                   GIFs (it can't remove them).
 ===============================================================================
 */
 
+import { KidsPack, useKids } from './KidsPack.tsx';
+import { StickerMaker } from './StickerMaker.tsx';
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { get, post, upload, url } from '../../lib/api.ts';
 import { useLive } from '../../lib/live.ts';
@@ -90,7 +96,7 @@ type Anim = { cp: string; tags: string; cat: string };
 type PackCard = { id: string; name: string; now: boolean; cover: string[]; count: number };
 type Found = { subject: string; label: string; id: string; looks: string[] };
 // where the window is: the packs, Favorites, one pack, the moving pictures
-type View = { k: 'home' } | { k: 'fav' } | { k: 'gif' } | { k: 'pack'; id: string; name: string };
+type View = { k: 'home' } | { k: 'fav' } | { k: 'gif' } | { k: 'kids' } | { k: 'pack'; id: string; name: string };
 const CREDIT =
   'Pictures: Fluent Emoji (Microsoft), Noto (Google), Twemoji, OpenMoji, Streamline, EmojiOne, Firefox, IconPark, ' +
   'Meteocons, Iconito, Openclipart, chalk drawings from game-icons.net (CC BY 3.0), and drawn for the board. All credited in NOTICE.';
@@ -103,14 +109,19 @@ export function Library({
   onPick,
   onClose,
   bg,
-  family = false
+  family = false,
+  grownUp = false
 }: {
   onPick: (s: Stamp, k: number) => void;
   onClose: () => void;
   bg: number;
   family?: boolean;
+  grownUp?: boolean; // signed in (editor or admin): decides the kids' stickers
 }) {
   const [view, setView] = useState<View>({ k: 'home' });
+  const [making, setMaking] = useState(false);
+  const kids = useKids();
+  const waiting = grownUp ? (kids.data?.drawings || []).filter(d => d.status === 'waiting').length : 0;
   const [q, setQ] = useState('');
   const [color, setColor] = useState('#EDEAE0'); // the chalk drawings' color
   const favs = useLive<{ items: string[] }>('api/clip/favorites', ['clipfav']);
@@ -181,7 +192,9 @@ export function Library({
           {searching ? (
             <SearchView q={q} {...tiles} setColor={setColor} pick={pick} />
           ) : view.k === 'home' ? (
-            <Home open={setView} favCount={fav.size} />
+            <Home open={setView} favCount={fav.size} kids={kids.data?.on ? waiting : -1} />
+          ) : view.k === 'kids' ? (
+            <KidsPack grownUp={grownUp} pick={pick} onMake={() => setMaking(true)} />
           ) : view.k === 'fav' ? (
             <FavView items={favs.data?.items || []} {...tiles} setColor={setColor} pick={pick} bg={bg} />
           ) : view.k === 'gif' ? (
@@ -192,6 +205,18 @@ export function Library({
         </FamilyScreen.Provider>
       </div>
       <div className="sublbl credit">{CREDIT}</div>
+      {making && (
+        <StickerMaker
+          kid={null}
+          bg={bg}
+          onClose={() => setMaking(false)}
+          onDone={() => {
+            setMaking(false);
+            kids.reload();
+            setView({ k: 'kids' });
+          }}
+        />
+      )}
     </Sheet>
   );
 }
@@ -202,7 +227,8 @@ export function Library({
 // -------------------------------- //
 // Favorites first, then the packs (this month's first, marked), then the   //
 // moving pictures.                                                         //
-function Home({ open, favCount }: { open: (v: View) => void; favCount: number }) {
+// kids: the kids' stickers' card, with how many wait for a grown-up (-1: turned off)
+function Home({ open, favCount, kids }: { open: (v: View) => void; favCount: number; kids: number }) {
   const [packs, setPacks] = useState<PackCard[] | null>(null);
   const [err, setErr] = useState('');
   useEffect(() => {
@@ -245,6 +271,19 @@ function Home({ open, favCount }: { open: (v: View) => void; favCount: number })
           </span>
         </button>
       ))}
+      {kids >= 0 && (
+        <button type="button" className="pack" id="pack-kids" onClick={() => open({ k: 'kids' })}>
+          <span className="cover star" aria-hidden="true">
+            🖍️
+          </span>
+          <span className="pk">
+            <b>Kids’ drawings</b>
+            <small>
+              {kids ? <em className="kbadge">{kids} waiting for you</em> : 'stickers from drawings on paper'}
+            </small>
+          </span>
+        </button>
+      )}
       <button type="button" className="pack" id="pack-gif" onClick={() => open({ k: 'gif' })}>
         <span className="cover star" aria-hidden="true">
           ✨

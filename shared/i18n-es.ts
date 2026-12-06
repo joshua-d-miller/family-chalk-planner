@@ -45,6 +45,8 @@
                                   backups in the admin console; 🗂️ Past
                                   months in Draw; 🏠 the Home Assistant page;
                                   a stamp saved into a picture pack.
+
+                                  Kids' stickers.
 ===============================================================================
 */
 
@@ -1890,7 +1892,40 @@ const ES: Dict = {
   'A dashboard needs a name of up to 40 letters': 'Un panel necesita un nombre de hasta 40 letras',
   'A dashboard’s path starts with / (like /home/overview)': 'La ruta de un panel empieza con / (como /home/overview)',
   // a stamp saved into a picture pack (1.5.0)
-  'Where it goes': 'Dónde va'
+  'Where it goes': 'Dónde va',
+  // kids' stickers (1.5.0)
+  'Kids’ drawings': 'Dibujos de los niños',
+  'stickers from drawings on paper': 'pegatinas de dibujos en papel',
+  '{0} waiting for you': '{0} esperándote',
+  'From a drawing': 'De un dibujo',
+  'A sticker from a drawing': 'Una pegatina de un dibujo',
+  'Lay the drawing flat, in good light, and fit the whole sheet in.':
+    'Pon el dibujo plano, con buena luz, y que se vea toda la hoja.',
+  'Take the picture': 'Hacer la foto',
+  'Or choose a photo': 'O elige una foto',
+  'Take a picture of the drawing': 'Haz una foto del dibujo',
+  'Works best over HTTPS: the camera opens right here.': 'Funciona mejor con HTTPS: la cámara se abre aquí mismo.',
+  'How to set it up': 'Cómo configurarlo',
+  'That photo couldn’t be opened': 'No se pudo abrir esa foto',
+  'Drag the four dots onto the paper’s corners.': 'Arrastra los cuatro puntos a las esquinas del papel.',
+  Next: 'Siguiente',
+  'No drawing found: try the lighter / darker slider, or the corners again':
+    'No se encontró ningún dibujo: prueba el control de más claro / más oscuro, o las esquinas otra vez',
+  Lighter: 'Más claro',
+  Darker: 'Más oscuro',
+  'Its name': 'Su nombre',
+  'Nobody in particular': 'De nadie en concreto',
+  '‹ The corners': '‹ Las esquinas',
+  'Send it to a grown-up': 'Enviárselo a un adulto',
+  'Keep it': 'Guardarla',
+  Rename: 'Cambiar el nombre',
+  'Just for them': 'Solo para él o ella',
+  'Put it on the board': 'Ponerla en el tablero',
+  'The stickers can’t be read right now.': 'Ahora mismo no se pueden leer las pegatinas.',
+  'Waiting for a grown-up': 'Esperando a un adulto',
+  'No stickers yet. Tap 📷 From a drawing to make one from a drawing on paper.':
+    'Aún no hay pegatinas. Toca 📷 De un dibujo para hacer una de un dibujo en papel.',
+  'Just for them (not on the board)': 'Solo para él o ella (no en el tablero)'
 };
 
 export default ES;
