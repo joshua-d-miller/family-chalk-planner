@@ -165,6 +165,10 @@
                                   stamp or piece is asked about the events
                                   under it afresh.
 
+                                  Pictures know which month is on the screen,
+                                  so a kid's sticker put on the board while
+                                  it's open draws itself in.
+
                                   Pictures knows a signed-in grown-up (who
                                   decides the kids' stickers).
 
@@ -1173,6 +1177,7 @@ export function Board({
               under
               layer={artLayer}
               h={slateH}
+              at={week || shown || ''}
             />
           )}
           <Art
@@ -1184,6 +1189,7 @@ export function Board({
             looks={!boardFit.low}
             layer={artLayer}
             h={slateH}
+            at={week || shown || ''}
           />
           {edit && drawing && (
             <DrawLayer

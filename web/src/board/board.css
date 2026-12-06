@@ -369,8 +369,19 @@ body.boardpage {
   pointer-events: none;
   z-index: 5;
 }
-.slate .gifLayer img {
+.slate .gifLayer img,
+.slate .gifLayer .drawin {
   position: absolute;
+}
+/* a kid's sticker just placed: each shape appearing in turn (Art.tsx) */
+.slate .gifLayer .drawin path {
+  opacity: 0;
+  animation: drawin 0.45s ease-out forwards;
+}
+@keyframes drawin {
+  to {
+    opacity: var(--op, 1);
+  }
 }
 /* The art on a layer of its own: drawn once, apart from the calendar, and laid over it (or under it) like a
    sheet of glass. Painted together with the lines and boxes, a repaint of either at a fractional scale (1.53 on

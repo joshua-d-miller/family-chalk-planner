@@ -185,3 +185,78 @@ test('what a kid’s tablet sends waits, with a badge for a grown-up; then the �
   expect(asked).toBe('Delete Big buggy for good? It can’t be brought back, except from a backup');
   expect(t.errors).toEqual([]);
 });
+
+// a kept sticker, made by a grown-up through the board's own address
+async function kept(board: { admin: { post: (p: string, b: unknown) => Promise<Response> } }, name: string) {
+  const r = await board.admin.post('/api/kids/drawings', {
+    name,
+    width: 200,
+    height: 100,
+    fill: 'M10 10 L190 10 L190 90 L10 90 Z',
+    lines: 'M20 20 L60 20 L60 80 Z\nM100 20 L180 20 L140 80 Z'
+  });
+  return (await r.json()).id as string;
+}
+const place = (board: { admin: { post: (p: string, b: unknown) => Promise<Response> } }, ym: string, id: string) => {
+  const src = `/api/kids/${id}.svg`;
+  return board.admin.post('/api/art/bulk', { ym, items: [{ k: 'g', x: 500, y: 300, w: 192, h: 96, src, still: src }] });
+};
+
+test('a sticker reads on a light board, its white chalk drawn dark', async ({ as, board }) => {
+  const { ym } = thisMonth();
+  await board.admin.post('/api/art/clear', { ym });
+  const id = await kept(board, 'Light board kite');
+  await place(board, ym, id);
+  await board.admin.post('/api/theme', { p: 'classic', o: {}, s: 'white' });
+  try {
+    const w = await as('wall');
+    const img = w.locator(`.slate img[src*="/api/kids/${id}"]`);
+    await expect(img).toHaveAttribute('src', new RegExp(`/api/kids/${id}--[0-9a-f]{6}\\.svg`));
+    const svg = await img.evaluate(async e => (await fetch((e as HTMLImageElement).src)).text());
+    expect(svg).not.toContain('#EDEAE0');
+    expect(w.errors).toEqual([]);
+  } finally {
+    await board.admin.post('/api/theme', { p: 'classic', o: {} });
+    await board.admin.post('/api/art/clear', { ym });
+  }
+});
+
+test('a new sticker draws itself in on the wall watching, and is just there after a reload', async ({ as, board }) => {
+  const { ym } = thisMonth();
+  await board.admin.post('/api/art/clear', { ym });
+  const id = await kept(board, 'Draw-in dragon');
+  const w = await as('wall');
+  await w.waitForTimeout(2000); // (the month settled on the wall)
+  await place(board, ym, id);
+  const drawing = w.locator('.slate .gifLayer .drawin');
+  await expect(drawing).toHaveCount(1);
+  expect(await drawing.locator('path').count()).toBe(3);
+  // then the picture as usual
+  await expect(drawing).toHaveCount(0, { timeout: 8000 });
+  await expect(w.locator(`.slate img[src*="/api/kids/${id}"]`)).toHaveCount(1);
+  await w.reload();
+  await expect(w.locator(`.slate img[src*="/api/kids/${id}"]`)).toHaveCount(1);
+  await w.waitForTimeout(500);
+  await expect(w.locator('.slate .drawin')).toHaveCount(0);
+  expect(w.errors).toEqual([]);
+  await board.admin.post('/api/art/clear', { ym });
+});
+
+test('a sticker set Just for them, or deleted, leaves an empty spot on the board', async ({ as, board }) => {
+  const { ym } = thisMonth();
+  await board.admin.post('/api/art/clear', { ym });
+  const a = await kept(board, 'Spot one');
+  const b = await kept(board, 'Spot two');
+  await place(board, ym, a);
+  await place(board, ym, b);
+  await board.admin.post(`/api/kids/drawings/${a}/status`, { status: 'kid' });
+  await board.admin.post(`/api/kids/drawings/${b}/delete`, {});
+  const w = await as('wall');
+  for (const id of [a, b]) {
+    const img = w.locator(`.slate img[src*="/api/kids/${id}"]`);
+    await expect(img).toHaveCount(1);
+    await expect(img).toHaveCSS('visibility', 'hidden');
+  }
+  expect(w.errors).toEqual([]);
+  await board.admin.post('/api/art/clear', { ym });
+});

@@ -67,6 +67,10 @@
  1.5.0     2026-12-06   joshua    On a light board a doodle's white chalk is
                         claude    drawn in the color the board's own white
                                   chalk turns to there.
+
+                                  A kid's sticker put on the board draws itself
+                                  in, shape by shape; one taken off the board
+                                  leaves an empty spot, not a broken picture.
 ===============================================================================
 */
 
@@ -108,23 +112,99 @@ export type ArtItem = {
   cv?: 'hide' | 'under'; // over events: hide them, or sit behind the writing (none: not asked yet)
 };
 
-// a picture (clipart, an emoji, a GIF), in its 🖍 Look (lib/pictureLook.ts)
+// a picture (clipart, an emoji, a GIF), in its 🖍 Look (lib/pictureLook.ts); one that's gone (a kid's
+// sticker deleted, or kept just for them) leaves an empty spot, never a broken picture
 function Picture({ it, src, look, res }: { it: ArtItem; src: string; look: string; res: number }) {
   const shown = useLook(src, look, it.w || 0, it.h || 0, res);
+  const [gone, setGone] = useState('');
   return (
     <img
       alt=""
       decoding="async"
       src={shown}
-      style={{
-        left: (it.x || 0) - (it.w || 0) / 2,
-        top: (it.y || 0) - (it.h || 0) / 2,
-        width: it.w,
-        height: it.h,
-        transform: it.r ? `rotate(${it.r}deg)` : undefined
-      }}
+      onError={() => setGone(shown)}
+      style={{ ...placed(it), visibility: gone === shown ? 'hidden' : undefined }}
     />
   );
+}
+const placed = (it: ArtItem) => ({
+  left: (it.x || 0) - (it.w || 0) / 2,
+  top: (it.y || 0) - (it.h || 0) / 2,
+  width: it.w,
+  height: it.h,
+  transform: it.r ? `rotate(${it.r}deg)` : undefined
+});
+
+// ------------------------------- //
+// | A sticker drawing itself in | //
+// ------------------------------- //
+// A kid's sticker just put on the board: its shapes appear one by one,     //
+// the fill and then the lines (server/kids.ts numbers them), over about 3  //
+// seconds; then it's the picture as usual.                                 //
+const KIDS = /\/api\/kids\/[a-z0-9]{12}(--[0-9a-f]{6})?\.svg/;
+export const DRAW_IN_MS = 3000;
+function DrawIn({ it, src }: { it: ArtItem; src: string }) {
+  const [svg, setSvg] = useState<{ box: string; paths: { d: string; fill: boolean; ink: string }[] } | null>(null);
+  useEffect(() => {
+    let on = true;
+    fetch(src)
+      .then(r => (r.ok ? r.text() : Promise.reject()))
+      .then(t => {
+        const doc = new DOMParser().parseFromString(t, 'image/svg+xml');
+        const root = doc.documentElement;
+        // (only the shapes are taken from it: nothing else in it is drawn)
+        const paths = [...doc.querySelectorAll('path')].map(p => ({
+          d: p.getAttribute('d') || '',
+          fill: !!p.closest('g.fill'),
+          ink: (p.closest('g')?.getAttribute('fill') || '#EDEAE0').replace(/[^#0-9a-fA-F]/g, '')
+        }));
+        if (on) setSvg({ box: (root.getAttribute('viewBox') || '0 0 1 1').replace(/[^0-9. ]/g, ''), paths });
+      })
+      .catch(() => {});
+    return () => {
+      on = false;
+    };
+  }, [src]);
+  if (!svg) return null;
+  const step = DRAW_IN_MS / Math.max(1, svg.paths.length);
+  return (
+    <svg className="drawin" viewBox={svg.box} preserveAspectRatio="xMidYMid meet" style={placed(it)}>
+      {svg.paths.map((p, i) => (
+        <path
+          key={i}
+          d={p.d}
+          fill={p.ink}
+          fillRule="evenodd"
+          style={{ ['--op' as string]: p.fill ? 0.55 : 1, animationDelay: Math.round(i * step) + 'ms' }}
+        />
+      ))}
+    </svg>
+  );
+}
+// The stickers that arrive while this month is on the screen (not those already there when it opened)
+function useJustPlaced(items: ArtItem[], at: string, on: boolean) {
+  const known = useRef<{ at: string; ids: Set<number>; since: number } | null>(null);
+  const [fresh, setFresh] = useState<number[]>([]);
+  useEffect(() => {
+    const ids = items.filter(it => it.k === 'g' && it.id >= 0 && KIDS.test(it.src || '')).map(it => it.id);
+    const k = known.current;
+    // a month just opened, or its art still arriving: what's there is just there
+    if (!k || k.at !== at || Date.now() - k.since < 1500) {
+      known.current = {
+        at,
+        ids: new Set([...(k?.at === at ? k.ids : []), ...ids]),
+        since: k?.at === at ? k.since : Date.now()
+      };
+      return;
+    }
+    const added = ids.filter(id => !k.ids.has(id));
+    added.forEach(id => k.ids.add(id));
+    if (!added.length || !on) return;
+    setFresh(f => [...f, ...added]);
+    const t = setTimeout(() => setFresh(f => f.filter(id => !added.includes(id))), DRAW_IN_MS + 600);
+    return () => clearTimeout(t);
+  }, [items, at, on]);
+  return fresh;
 }
 
 // words written loosely: each letter tipped a little and up or down (dy is from the letter before)
@@ -255,9 +335,14 @@ const src = (s?: string) => (s ? clipUrl(s) : '');
 const STILL = /^\/?api\/anim\/[0-9a-f_]{2,48}\/svg$/;
 // A doodle's white chalk, on a light board, in the color the board's own white chalk turns to there
 // (server/clipart.ts: "dd-snowman--5a5a55"); on a dark board, as it is.
+// A kid's sticker the same way (server/kids.ts: "/api/kids/<id>--5a5a55.svg").
 const onBoard = (s: string, bg: number) => {
   const c = readable('#EDEAE0', bg, 3).toLowerCase();
-  return c === '#edeae0' ? s : s.replace(/(\/api\/clip\/dd-[a-z0-9-]+)\.svg/, `$1--${c.slice(1)}.svg`);
+  return c === '#edeae0'
+    ? s
+    : s
+        .replace(/(\/api\/clip\/dd-[a-z0-9-]+)\.svg/, `$1--${c.slice(1)}.svg`)
+        .replace(/(\/api\/kids\/[a-z0-9]{12})\.svg/, `$1--${c.slice(1)}.svg`);
 };
 const stillSrc = (s: string | undefined, w: number, h: number, res: number) => {
   if (!s || !STILL.test(s)) return src(s);
@@ -275,8 +360,10 @@ export function Art({
   layer = false,
   h = 642,
   look = '',
-  looks = true
+  looks = true,
+  at = ''
 }: {
+  at?: string; // which month (or week) this is: a kid's sticker placed while it's showing draws itself in
   look?: string; // the board style's look for pictures (🎨 Board style → Chalk): each picture's own 🖍 Look first
   looks?: boolean; // looks drawn at all (not on a low-power screen: as they are there)
   items: ArtItem[];
@@ -296,6 +383,8 @@ export function Art({
     return [...set];
   }, [items, bg]);
   const playing = useGentle(items, gifsPlay);
+  const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fresh = useJustPlaced(items, at, looks && !reduced);
   const pid = (c: string) => 'g' + c.slice(1);
   const paint = (c: string, chalk: boolean) => (chalk ? `url(#${pid(c)})` : c);
   return (
@@ -402,6 +491,7 @@ export function Art({
           .filter(it => it.k === 'g')
           .map(it => {
             const moving = gifsPlay && (it.mode === 'loop' || (it.mode === 'gentle' && playing.has(it.id)));
+            if (fresh.includes(it.id)) return <DrawIn key={it.id} it={it} src={onBoard(src(it.src), bg)} />;
             return (
               <Picture
                 key={it.id}
