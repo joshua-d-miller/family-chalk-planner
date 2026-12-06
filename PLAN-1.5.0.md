@@ -240,3 +240,13 @@ rules then, and post the demo link.
   in on screens watching; one taken off leaves an empty spot. A kid's tablet: 📷 Make a sticker and 🖍️ My
   stickers (`/stickers`). Spec: `docs/superpowers/specs/2026-12-06-kids-stickers-design.md`; build plan:
   `docs/superpowers/plans/2026-12-06-kids-stickers.md`.
+- **2026-12-06: ✍️ the month draws itself in** (8). Josh's call: never at midnight to an empty room ("Doesn't make
+  sense for it to play at midnight really does it"): a new month waits for a screen's first tap, like the
+  good-morning card, and on the 1st it goes first, then good morning. A see-through layer traces the grid's lines,
+  measured from the real grid (rows, then columns, a little bowed), the title is revealed left to right and the
+  days and art fade in; the real grid is never moved. The decision is one small function
+  (`web/src/lib/monthDrawsIn.ts`, unit-tested); the month last drawn in is kept in the screen's storage, and a
+  screen's very first look only remembers it. Each screen's switch is `/api/monthin` (a family screen's own, the
+  wall's in the console); the board's default (`kv monthinboard`) is decided once: off if anyone had signed up.
+  Spec: `docs/superpowers/specs/2026-12-06-month-draws-in-design.md`; build plan:
+  `docs/superpowers/plans/2026-12-06-month-draws-in.md`.

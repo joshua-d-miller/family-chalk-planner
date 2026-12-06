@@ -43,6 +43,11 @@ one also appear on the GitHub Releases page. Versions follow [semantic versionin
   **📷 Make a sticker** and **🖍️ My stickers**: what a kid makes waits for a grown-up to put it on the board or
   keep it *Just for them*, and a kid can delete their own after saying yes twice. On by default; the admin
   console's ⚙️ Board turns it off.
+- **✍️ The month draws itself in:** the first tap on a screen in a new month traces the grid in chalk and
+  writes the month's name, then the days and pictures come in (about 3 seconds; another tap skips it). It never
+  plays at midnight to an empty room, only once per screen per month, and never with "reduce motion". On for new
+  boards; on a board that updates it starts off: turn it on in ⚙️ Settings → This screen, or for the wall in the
+  admin console → 📺 Screens.
 - **Adding a language is easier:** one file and one line (CONTRIBUTING.md → Adding a language), and a check lists
   the words still to translate. A language that's partly done can come in: the rest stays English. Nothing changes
   on your board.
