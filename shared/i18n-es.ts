@@ -1953,7 +1953,8 @@ const ES: Dict = {
   '). A backup above includes them, but restoring the board never takes away stickers made since: restore them here, on their own, from a drawings file or a board backup. It doesn’t restart the board, and the drawings as they were are kept, so it can be undone.':
     '). Una copia de seguridad de arriba las incluye, pero restaurar el tablero nunca quita las pegatinas hechas después: restáuralas aquí, por separado, desde un archivo de dibujos o una copia del tablero. No reinicia el tablero, y los dibujos como estaban se guardan, así que se puede deshacer.',
   'Download the drawings': 'Descargar los dibujos',
-  'Restore the drawings from a file': 'Restaurar los dibujos desde un archivo'
+  'Restore the drawings from a file': 'Restaurar los dibujos desde un archivo',
+  'the kids’ drawings': 'los dibujos de los niños'
 };
 
 export default ES;
