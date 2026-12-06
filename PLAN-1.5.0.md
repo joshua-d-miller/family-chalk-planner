@@ -260,3 +260,21 @@ rules then, and post the demo link.
   still to try on a real tablet. Spec: `docs/superpowers/specs/2026-12-06-wake-on-motion-design.md`; build plan:
   `docs/superpowers/plans/2026-12-06-wake-on-motion.md`. Also: the lint tools' minimatch and cross-spawn updated
   past two Dependabot alerts.
+- **2026-12-06: the demo, decided with Josh, and a second spike** (11, thrown away after). Josh's calls: **a full
+  demo** (every screen and page: the wall, a family screen, a kid's tablet, the admin console); **nothing saved**
+  (changes work while the page is open and are gone after; this replaces "remembers changes until Start over"
+  above); **outside services shown with sample ones** (a sample calendar, not a note); **the board's own server
+  code runs in the demo** (not a hand-written stand-in); **GitHub Pages** from this repo. The spike: a service
+  worker ran the board's own `migrate`, kv, month, art, meals, jars, chores, styles, Notes, holidays, reminders,
+  timers, pantry, chalk notes, favorites and the **calendar** code, on SQLite for the browser (in memory), behind
+  the built page under `/demo/` (as GitHub Pages would serve it). What it took: a small stand-in for the part of
+  Express the routes use (one `handle(Request) → Response`, `/api/stream` as a stream), `DatabaseSync` over
+  `@sqlite.org/sqlite-wasm`, shims for `node:crypto` (`buffer`, `@noble/hashes`), `node:path`, and `node:fs` with
+  the files the board ships built in (`clipart/packs.json`); `server/address.ts` swapped for a `safeFetch` that
+  answers sample services inside the page. **The browser tests' `test/mock-caldav.ts` is an Express app and ran
+  unchanged in the worker as the sample calendar**: the month showed its events, the school feed and holidays,
+  and an added event went through the real CalDAV code and stayed (step 0's failure, gone). Sizes: the worker
+  148 KB and SQLite 400 KB, gzipped. **Found:** a service worker outlives a reload, so changes survived it: the
+  demo has to start its data over on a fresh load itself. Not tried: the access rules (scrypt, sessions; needed
+  to switch between screens), uploads and pictures (`sharp`, files), the picture library (reads `node_modules`),
+  lunch (tesseract), photos, `/fonts.css` and the console's page (both made by `server/pages.ts`).
