@@ -98,6 +98,11 @@ signed-in grown-up), `POST /api/kids/drawings` (name, kid, width, height, fill, 
 make one (status forced to waiting, kid forced to its own) and read its own: the one new thing it's allowed
 beside checking off its chores. Live updates on change, as other parts do.
 
+**On by default** (Josh: an exception to the release's "nothing changes unless turned on" rule), with a switch
+in the admin console (⚙️ Board → 🖍️ Kids' stickers) to turn it off. Off: no 📷 buttons, no My stickers on kids'
+tablets, and the Kids' drawings pack hidden; stickers already placed on months still show, and nothing is
+deleted.
+
 **Words:** English and Spanish; the user guide's ⭐ Pictures part and a kid's-tablet part; CHANGELOG.
 
 ## Builder's calls (Claude's, for Josh to check)
