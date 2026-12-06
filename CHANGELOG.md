@@ -13,7 +13,8 @@ one also appear on the GitHub Releases page. Versions follow [semantic versionin
 - **Backups in the admin console:** ⚙️ Board → 💾 Backup downloads the whole board as one file (settings,
   people, screens, chores, notes and pictures) and restores one, or one of the nightly copies, with no terminal.
   A file that isn't a board backup is refused, and the board as it was is kept as a copy, so a restore can be
-  undone. The board restarts with the backup in a few seconds.
+  undone. The board restarts with the backup in a few seconds. Two restores in the same second each keep their
+  own copy of the board as it was, so either can still be undone.
 - **Security fix:** the admin console's settings, people and security could be reached by a signed-in screen
   that wrote the address in other capital letters (like `/api/Users`) or with a `/` on the end. Capital letters still work in addresses
   (`/Admin`, `/Edit`), and now get the same checks.
