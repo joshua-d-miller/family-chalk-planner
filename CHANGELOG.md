@@ -16,13 +16,8 @@ one also appear on the GitHub Releases page. Versions follow [semantic versionin
   undone. The board restarts with the backup in a few seconds. Two restores in the same second each keep their
   own copy of the board as it was, so either can still be undone.
 - **Security fix:** the admin console's settings, people and security could be reached by a signed-in screen
-  that wrote the address in other capital letters (like `/api/Users`) or with a `/` on the end. Capital letters still work in addresses
-  (`/Admin`, `/Edit`), and now get the same checks.
-- **🚶 When nobody's around, and wake on motion:** each wall or family screen can turn its display off after 5, 15,
-  30 or 60 quiet minutes, any time, except overnight or only overnight (admin console → 📺 Screens, or a family
-  screen's own ⚙️ Settings). Someone walking in wakes it: Fully Kiosk's motion detection, a Home Assistant motion
-  sensor, or the screen's own camera (compared on the screen; no picture leaves it). Motion also shows the calendar
-  on a screen in its overnight look, as a tap does. Nothing changes until you pick it.
+  that wrote the address in other capital letters (like `/api/Users`) or with a `/` on the end. Capital letters
+  still work in addresses (`/Admin`, `/Edit`), and now get the same checks.
 - Security: the lint tools' copies of minimatch and cross-spawn are updated past two security bugs (a slow
   pattern in minimatch, and a Windows-only command injection in cross-spawn). Neither is part of the board itself.
 - **🗂️ Past months, in ✏️ Draw:** bring back what you drew before. It opens on last year's same month, with
@@ -55,6 +50,11 @@ one also appear on the GitHub Releases page. Versions follow [semantic versionin
   plays at midnight to an empty room, only once per screen per month, and never with "reduce motion". On for new
   boards; on a board that updates it starts off: turn it on in ⚙️ Settings → This screen, or for the wall in the
   admin console → 📺 Screens.
+- **🚶 When nobody's around, and wake on motion:** each wall or family screen can turn its display off after 5, 15,
+  30 or 60 quiet minutes, any time, except overnight or only overnight (admin console → 📺 Screens, or a family
+  screen's own ⚙️ Settings). Someone walking in wakes it: Fully Kiosk's motion detection, a Home Assistant motion
+  sensor, or the screen's own camera (compared on the screen; no picture leaves it). Motion also shows the calendar
+  on a screen in its overnight look, as a tap does. Nothing changes until you pick it.
 - **Adding a language is easier:** one file and one line (CONTRIBUTING.md → Adding a language), and a check lists
   the words still to translate. A language that's partly done can come in: the rest stays English. Nothing changes
   on your board.
