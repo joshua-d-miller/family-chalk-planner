@@ -125,6 +125,21 @@ test('a grown-up makes a sticker from a drawing, places it, and the wall shows i
   await board.admin.post('/api/art/clear', { ym });
 });
 
+test('the board’s own camera opens for a sticker (the screens may use it)', async ({ as, browserName }) => {
+  test.skip(browserName !== 'chromium', 'a pretend camera in Chromium only');
+  const t = await as('tablet', { path: '/edit', context: { permissions: ['camera'] } });
+  await t.locator('#drawBtn').click();
+  await t.locator('#stampsBtn').click();
+  const lib = t.locator('#libSheet');
+  await lib.locator('#pack-kids').click();
+  await lib.locator('#smOpen').click();
+  const sm = t.locator('#stickerSheet');
+  await expect(sm.locator('#smSnap')).toBeVisible();
+  await sm.locator('#smSnap').click();
+  await expect(sm.locator('#smNext')).toBeVisible(); // on to the corners, with the camera's picture
+  expect(t.errors).toEqual([]);
+});
+
 test('the family screen’s sticker is kept straight away; it has no ⋯ menu', async ({ as, board }) => {
   const f = await as('family', { context: { viewport: { width: 1280, height: 800 } } });
   await f.locator('#editBtn').click();

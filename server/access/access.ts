@@ -143,6 +143,11 @@
                                   the one other site a page may show
                                   (frame-src); only admins change it.
 
+                                  The screens may use the board's own camera (📷
+                                  a sticker from a drawing: the live camera on
+                                  HTTPS never opened); /stickers gets the
+                                  screens' rules.
+
                                   A kid's tablet may make a sticker of its own
                                   and delete its own; the family screen may
                                   make one.
@@ -616,15 +621,15 @@ export function setup(
   // ----------------------------------------- //
   // The board pages load everything from the board itself (fonts, pictures, //
   // live updates) and nothing else; the new screens allow no inline scripts //
-  // at all. No framing, no referrer, no camera or microphone, and nothing   //
-  // private is cached.                                                      //
+  // at all. No framing, no referrer, no microphone, the camera only on the //
+  // screens (a sticker from a drawing), and nothing private is cached.      //
   const CSP_CONSOLE =
     "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'self'";
   // the new screens (React): no inline scripts at all
   const CSP_APP =
     "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; media-src 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; base-uri 'self'";
   const APP_PATHS =
-    /^\/(|edit|week|chores|myday|note|settings|meals|lunch|home-assistant|reminders|timers|pantry|jars|albums|next\/[a-z-]+)$/; // (every page: test/smoke.test.ts)
+    /^\/(|edit|week|chores|myday|note|settings|meals|lunch|home-assistant|reminders|timers|pantry|jars|albums|stickers|next\/[a-z-]+)$/; // (every page: test/smoke.test.ts)
   // 🏠 the Home Assistant page: the one other site shown inside the pages, the address the admin gave
   const appCsp = () => {
     const ha = haOrigin(kv);
@@ -641,6 +646,8 @@ export function setup(
     });
     if (req.secure) res.set('Strict-Transport-Security', 'max-age=15552000');
     const p = req.path.toLowerCase(); // (addresses match in any letters: /Admin is /admin)
+    // the screens may open the board's own camera: 📷 a sticker from a drawing (only the sticker leaves it)
+    if (APP_PATHS.test(p)) res.set('Permissions-Policy', 'camera=(self), microphone=(), geolocation=(), payment=()');
     res.set(
       'Content-Security-Policy',
       p === '/admin' || p === '/join'

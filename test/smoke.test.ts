@@ -101,6 +101,10 @@
                                   🏠 The Home Assistant page: who changes it,
                                   and what the pages may show.
 
+                                  The screens may use the board's own camera;
+                                  the admin console and the board as it was may
+                                  not.
+
                                   A stamp saved into a pack; a made-up pack
                                   refused; one no longer there reads as Your
                                   designs.
@@ -437,7 +441,12 @@ test('fonts come from the board itself; board pages allow nothing from elsewhere
     // the screens (React) run no inline scripts; only the board as it was needs them
     if (p.startsWith('/classic')) assert.match(csp, /script-src 'self' 'unsafe-inline'/, p);
     else assert.match(csp, /script-src 'self';/, p);
+    // the screens may use the board's own camera (📷 a sticker from a drawing); nothing else may
+    const pp = r.headers.get('permissions-policy') || '';
+    if (p.startsWith('/classic')) assert.match(pp, /camera=\(\)/, p);
+    else assert.match(pp, /camera=\(self\), microphone=\(\)/, p);
   }
+  assert.match((await api('/admin')).headers.get('permissions-policy') || '', /camera=\(\)/);
 });
 
 test('unused pictures are tidied up; ones in use are kept', async () => {

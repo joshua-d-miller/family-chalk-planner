@@ -228,3 +228,15 @@ rules then, and post the demo link.
   (`/api/clip/dd-…--rrggbb.svg`); "Tap the board where …" named them "dd …"; and, older than the doodles, while
   the board asked "This covers 2 events… Hide them?", picking any picture showed neither the question nor "Tap
   the board", so nothing could be placed. Each pinned in test/e2e/pictures.spec.ts.
+- **2026-12-06: 🖍️ kids' stickers** (7). Josh's calls: HTTPS where it can (a live camera there; the camera app on
+  http); a kid's tablet's stickers wait for a signed-in grown-up, a grown-up's and the family screen's are kept at
+  once; turned down is *Just for them* (the kid still sees it, the board doesn't); only a parent deletes from the
+  board, a kid deletes their own after two questions (the second with its buttons swapped); on by default, off in
+  the admin console (`KIDS_STICKERS`). Traced in the browser (`web/src/lib/trace.ts`, no library): the paper's
+  corners found and straightened, the paper's colour fitted as a surface (shadows go), marks in two layers (fill
+  at 0.55 under the lines), so a pen line through colouring-in survives; only path data leaves the tablet, never
+  the photo. `server/kids.ts` keeps them in `data/kids-drawings.db`, opened per request, with its own nightly
+  copies, download and restore in 💾 Backup (a board restore leaves it alone). On the board a new one draws itself
+  in on screens watching; one taken off leaves an empty spot. A kid's tablet: 📷 Make a sticker and 🖍️ My
+  stickers (`/stickers`). Spec: `docs/superpowers/specs/2026-12-06-kids-stickers-design.md`; build plan:
+  `docs/superpowers/plans/2026-12-06-kids-stickers.md`.

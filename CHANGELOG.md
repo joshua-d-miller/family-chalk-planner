@@ -34,6 +34,15 @@ one also appear on the GitHub Releases page. Versions follow [semantic versionin
   before stay in Your designs.
 - **Fixed:** a picture couldn't be placed while the board was asking whether to hide the events under some art:
   "Tap the board where it should go" didn't show. It shows now, and the question comes back once it's placed.
+- **🖍️ Kids' drawings become stickers:** in ✏️ Draw → ⭐ Pictures → 🖍️ Kids' drawings, **📷 From a drawing**
+  takes a photo of a drawing on paper, finds the paper's corners (drag them to fix), and turns the drawing into
+  chalk: the colouring-in soft, the lines bright over it, so a pen line through a crayon sun stays a line. Two
+  sliders fix shadows and faint lines. A sticker put on the board draws itself in on the screens watching. Only
+  the finished sticker is kept, never the photo, in its own file on the board (`kids-drawings.db`, in the
+  nightly backups and downloaded and restored on its own in the admin console's 💾 Backup). A kid's tablet has
+  **📷 Make a sticker** and **🖍️ My stickers**: what a kid makes waits for a grown-up to put it on the board or
+  keep it *Just for them*, and a kid can delete their own after saying yes twice. On by default; the admin
+  console's ⚙️ Board turns it off.
 - **Adding a language is easier:** one file and one line (CONTRIBUTING.md → Adding a language), and a check lists
   the words still to translate. A language that's partly done can come in: the rest stays English. Nothing changes
   on your board.
