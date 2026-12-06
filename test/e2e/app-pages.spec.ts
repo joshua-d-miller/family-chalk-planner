@@ -83,8 +83,8 @@
                                   The overnight hours are off again after each
                                   test.
 
- 1.5.0    2026-12-05   joshua    Settings lists 🍎 School lunch.
-                        claude
+ 1.5.0    2026-12-05   joshua    Settings lists 🍎 School lunch and
+                        claude    🏠 Home Assistant.
 ===============================================================================
 */
 
@@ -470,6 +470,7 @@ test('⚙️ Settings on a computer: a card over the board, its parts down the s
     '🎉 Holidays',
     '🎂 Birthdays',
     '🍎 School lunch',
+    '🏠 Home Assistant',
     '📷 Photos',
     '🌙 Overnight hours',
     '🗑️ Trash',

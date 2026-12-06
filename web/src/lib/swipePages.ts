@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | Helpers | swipePages.ts
 ===============================================================================
- Version:   1.3.0
+ Version:   1.5.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-26
- Updated:   2026-11-28
+ Updated:   2026-12-05
 
  Purpose:
      Swiping between pages: from the calendar a swipe to the left goes to
@@ -29,6 +29,9 @@
                         claude    Board.tsx, now through the pinned pages);
                                   2 quiet minutes back; the dots coming back.
                                   The quiet minutes set for each screen.
+
+ 1.5.0    2026-12-05   joshua    🏠 Home Assistant: at least 10 quiet minutes,
+                        claude    counted from a tap into its dashboard.
 ===============================================================================
 */
 
@@ -128,8 +131,18 @@ export function useSwipePages(here: string, pins: string[]) {
     if (i < 0 || !swipedFrom()) return;
     let s: [number, number] | null = null;
     // quiet a while: back to the calendar by itself (a shared screen isn't left on a page)
-    const wait = () => (mins ? setTimeout(() => backToBoard(), mins * 60e3) : undefined);
+    // 🏠 Home Assistant: at least 10 minutes, counted from a tap into its dashboard (the taps after it are
+    // Home Assistant's: the board can't see them)
+    const quiet = mins && here === 'home-assistant' ? Math.max(mins, 10) : mins;
+    const wait = () => (quiet ? setTimeout(() => backToBoard(), quiet * 60e3) : undefined);
     let idle = wait();
+    // a tap into the dashboard: this window loses its focus to the frame
+    const blur = () =>
+      setTimeout(() => {
+        if (document.activeElement?.tagName !== 'IFRAME') return;
+        clearTimeout(idle);
+        idle = wait();
+      });
     const down = (e: PointerEvent) => {
       clearTimeout(idle);
       idle = wait();
@@ -154,10 +167,12 @@ export function useSwipePages(here: string, pins: string[]) {
     };
     addEventListener('pointerdown', down);
     addEventListener('pointerup', up);
+    addEventListener('blur', blur);
     return () => {
       clearTimeout(idle);
       removeEventListener('pointerdown', down);
       removeEventListener('pointerup', up);
+      removeEventListener('blur', blur);
     };
   }, [here, key, mins]);
 }

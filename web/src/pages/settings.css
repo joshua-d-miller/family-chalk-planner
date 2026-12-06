@@ -236,3 +236,13 @@
 .lunchstate span {
   flex: 1;
 }
+
+/* 🏠 Home Assistant: each dashboard's name and path */
+.haedit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 6px 0 10px;
+  border-bottom: 1px dashed rgba(201, 180, 122, 0.35);
+}

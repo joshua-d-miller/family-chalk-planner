@@ -72,6 +72,7 @@
 
  1.5.0    2026-12-05   joshua    The 🍎 School lunch page.
                         claude
+                                  /home-assistant: the 🏠 Home Assistant page.
 ===============================================================================
 */
 
@@ -110,7 +111,8 @@ const LATER = {
   pantry: later(() => import('./pages/Pantry.tsx').then(m => m.Pantry)),
   reminders: later(() => import('./pages/Reminders.tsx').then(m => m.Reminders)),
   timers: later(() => import('./pages/Timers.tsx').then(m => m.Timers)),
-  albums: later(() => import('./pages/Albums.tsx').then(m => m.Albums))
+  albums: later(() => import('./pages/Albums.tsx').then(m => m.Albums)),
+  'home-assistant': later(() => import('./pages/HomeAssistant.tsx').then(m => m.HomeAssistant))
 };
 // a page swiped to from the calendar: swipes go on through the pinned pages, or back (lib/swipePages.ts)
 function PageSwipes({ here }: { here: string }) {

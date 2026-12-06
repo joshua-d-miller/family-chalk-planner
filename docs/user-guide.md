@@ -116,6 +116,29 @@ theirs.
 - A school that publishes its menu as a calendar link (iCal) works too, as any [calendar link](calendars.md#calendar-links).
 - The pictures are kept in the backup folder (`media/lunch`) and the days for 12 months.
 
+### 🏠 Home Assistant
+A page to pin and swipe to that shows your Home Assistant dashboards, the whole page. An admin adds it in
+**⚙️ Settings → 🏠 Home Assistant**: Home Assistant's address (like `http://homeassistant.local:8123`, nothing
+after it) and up to 8 dashboards, each a name and its path (the end of the dashboard's address in Home Assistant,
+like `/lovelace/0` or `/dashboard-cameras`). With more than one, tabs at the top switch between them, and each
+screen remembers the last one. Only that address can be shown inside the board's pages.
+
+Home Assistant needs, once:
+- **To allow being shown in the board.** In Home Assistant's `configuration.yaml`, then restart Home Assistant:
+  ```yaml
+  http:
+    use_x_frame_options: false
+  ```
+- **To hide its own menu and header** (optional): the [Kiosk Mode](https://github.com/NemesisRE/kiosk-mode) add-on
+  from HACS. The board adds `?kiosk` to each dashboard (or use `?hide_header` / `?hide_sidebar` in a path).
+  Without the add-on the dashboard shows with Home Assistant's header and menu; the tabs still work.
+- **The same kind of address as the board:** a board on `https://` can only show Home Assistant on `https://`.
+- **Each screen signs in to Home Assistant once,** inside the page.
+
+A swipe on the dashboard is Home Assistant's; use **📅 Calendar** (or swipe on the title) to go back. A page swiped
+to goes back to the calendar after the screen's quiet minutes (at least 10 minutes on this page), counted from the first
+tap into the dashboard.
+
 ### ⚙️ Settings
 - Shown to admins signed in to the admin console (it asks again after 30 quiet minutes). **🛠 Admin console** opens `/admin` for screens and people.
 - **Calendar:** shows which calendar the board uses. With Google Calendar this is where you sign in and pick the calendar (see [google-calendar.md](google-calendar.md)).

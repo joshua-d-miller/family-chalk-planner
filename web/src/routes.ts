@@ -41,6 +41,7 @@
 
  1.5.0    2026-12-05   joshua    🍎 School lunch.
                         claude
+                                  🏠 Home Assistant.
 ===============================================================================
 */
 
@@ -72,6 +73,15 @@ export const PAGES: PageDef[] = [
   { id: 'meals', title: 'Meal plan', icon: '🍽️', href: 'meals', need: RANK.view, group: 'pages' },
   // (only once a school lunch menu is added: lib/albums.ts)
   { id: 'lunch', title: 'School lunch', icon: '🍎', href: 'lunch', need: RANK.view, group: 'pages' },
+  // (only once an admin adds Home Assistant: lib/albums.ts)
+  {
+    id: 'home-assistant',
+    title: 'Home Assistant',
+    icon: '🏠',
+    href: 'home-assistant',
+    need: RANK.view,
+    group: 'pages'
+  },
   { id: 'reminders', title: 'Reminders', icon: '🔔', href: 'reminders', need: RANK.view, group: 'pages' },
   { id: 'timers', title: 'Timers', icon: '⏲️', href: 'timers', need: RANK.view, group: 'pages' },
   { id: 'pantry', title: 'Pantry', icon: '🥫', href: 'pantry', need: RANK.view, group: 'pages' },

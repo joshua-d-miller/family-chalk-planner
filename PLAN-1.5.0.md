@@ -194,3 +194,12 @@ rules then, and post the demo link.
   picture, a drag picks what's in the box; beside it, its pieces (each picture, each word, all loose lines as
   one), ticked as they're picked. **Place them** hands them to the same placing as a stamp: one picture. The
   old month is never changed. Build plan: `docs/superpowers/plans/2026-12-05-past-months.md`.
+- **2026-12-06: 🏠 a Home Assistant page** (5). `/home-assistant`, pinnable like any page: a Home Assistant
+  dashboard framed full screen with `?kiosk` (the Kiosk Mode add-on from HACS hides Home Assistant's header and
+  menu; Home Assistant has no kiosk mode of its own), and tabs for the family's other dashboards (the admin lists
+  them: a name and a path each; no Home Assistant token on the board). Kept as kv `hapage`, read by every screen,
+  changed by admins. The app pages' CSP gets `frame-src 'self' <that address>` only while one is set. Home
+  Assistant must allow it (`http: use_x_frame_options: false`). A swiped-to page waits at least 10 minutes,
+  counted from a tap into the dashboard (the board sees nothing after it). Build plan:
+  `docs/superpowers/plans/2026-12-05-home-assistant-page.md`. **Hardware check:** that Home Assistant's
+  sign-in inside the page holds after the wall's browser restarts.

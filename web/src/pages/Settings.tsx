@@ -87,6 +87,8 @@
  1.5.0    2026-12-05   joshua    The board's language by its name from the list.
                         claude    🍎 School lunch: the menus, and which ones
                                   this screen (or every screen) shows.
+                                  🏠 Home Assistant (admins): the address and
+                                  the dashboards.
 ===============================================================================
 */
 
@@ -122,6 +124,10 @@ import type { Lang } from '../lib/lang.ts';
 import { Page } from '../ui/Page.tsx';
 import { LUNCH_COLORS, setMyLunchShow, useLunch, useMyLunchShow, useShownMenus } from '../lib/lunch.ts';
 import type { Lunch, LunchMenu } from '../lib/lunch.ts';
+import { useHaPage } from '../lib/albums.ts';
+import { MAX_DASHBOARDS } from '../../../shared/hapage.ts';
+import type { HaDashboard, HaPage } from '../../../shared/hapage.ts';
+
 import type { ChoresView } from '../../../shared/chores.ts';
 import { colorName } from '../ui/Colors.tsx';
 import './settings.css';
@@ -134,7 +140,7 @@ import './settings.css';
 // the board's parts, 🗓️ Week and 🖥️ This screen every screen with a menu   //
 // (a family screen too).                                                    //
 export type SectionId =
-  'calendar' | 'holidays' | 'birthdays' | 'lunch' | 'photos' | 'hours' | 'trash' | 'notes' | 'week' | 'screen';
+  'calendar' | 'holidays' | 'birthdays' | 'lunch' | 'ha' | 'photos' | 'hours' | 'trash' | 'notes' | 'week' | 'screen';
 interface Section {
   id: SectionId;
   icon: string;
@@ -151,6 +157,7 @@ export const SECTIONS: Section[] = [
   { id: 'holidays', icon: '🎉', title: 'Holidays', show: editor, El: () => <Holidays /> },
   { id: 'birthdays', icon: '🎂', title: 'Birthdays', show: editor, El: () => <Birthdays /> },
   { id: 'lunch', icon: '🍎', title: 'School lunch', show: editor, El: () => <SchoolLunch /> },
+  { id: 'ha', icon: '🏠', title: 'Home Assistant', show: isAdmin, El: () => <HomeAssistantCard /> },
   { id: 'photos', icon: '📷', title: 'Photos', show: editor, El: () => <Photos /> },
   { id: 'hours', icon: '🌙', title: 'Overnight hours', show: editor, El: () => <Photos part="hours" /> },
   { id: 'trash', icon: '🗑️', title: 'Trash', show: isAdmin, El: () => <Trash /> },
@@ -537,6 +544,85 @@ function Holidays() {
             <span className="emoji">{x.icon}</span> {x.title}
           </button>
         ))}
+      </div>
+      {sv.line}
+    </Card>
+  );
+}
+
+// ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
+// ------------------ //
+// | Home Assistant | //
+// ------------------ //
+// 🏠 The page's Home Assistant address and dashboards (admins: the address //
+// is the one other site the board's pages may show).                      //
+function HomeAssistantCard() {
+  const live = useHaPage();
+  const [draft, setDraft] = useState<HaPage | null>(null);
+  const sv = useSaved();
+  if (!live.data) return null;
+  const page = draft || live.data;
+  const list = page.dashboards.length ? page.dashboards : [{ name: '', path: '' }];
+  const set = (patch: Partial<HaPage>) => setDraft({ ...page, dashboards: list, ...patch });
+  const setDash = (i: number, patch: Partial<HaDashboard>) =>
+    set({ dashboards: list.map((d, k) => (k === i ? { ...d, ...patch } : d)) });
+  // an https board can't show an http Home Assistant (the browser blocks it)
+  const mixed = location.protocol === 'https:' && /^\s*http:/i.test(page.url);
+  async function save() {
+    const r = await sv.run(post<HaPage>('api/hapage', { ...page, dashboards: list }));
+    if (!r) return;
+    live.set(r);
+    setDraft(null);
+  }
+  return (
+    <Card title="Home Assistant" id="ha">
+      <p className="dim small">
+        A 🏠 Home Assistant page to pin and swipe to, showing your dashboards. Home Assistant needs a line in its
+        settings first (the user guide, Home Assistant page).
+      </p>
+      <Field
+        label="Home Assistant’s address"
+        value={page.url}
+        placeholder="http://homeassistant.local:8123"
+        onChange={e => set({ url: e.target.value })}
+      />
+      {mixed && (
+        <p className="err small">This board is on https, so it can only show a Home Assistant that’s on https too.</p>
+      )}
+      {list.map((d, i) => (
+        <div className="haedit" key={i}>
+          <Field
+            label="Dashboard"
+            value={d.name}
+            maxLength={40}
+            placeholder="House"
+            onChange={e => setDash(i, { name: e.target.value })}
+          />
+          <Field
+            label="Its path"
+            value={d.path}
+            placeholder="/lovelace/0"
+            onChange={e => setDash(i, { path: e.target.value })}
+          />
+          {list.length > 1 && (
+            <Btn kind="warn" onClick={() => set({ dashboards: list.filter((_, k) => k !== i) })}>
+              Remove
+            </Btn>
+          )}
+        </div>
+      ))}
+      <div className="actions">
+        {list.length < MAX_DASHBOARDS && (
+          <Btn onClick={() => set({ dashboards: [...list, { name: '', path: '' }] })}>+ Add a dashboard</Btn>
+        )}
+        {draft && (
+          <>
+            <Btn onClick={() => setDraft(null)}>Cancel</Btn>
+            <Btn kind="go" onClick={() => void save()}>
+              Save
+            </Btn>
+          </>
+        )}
       </div>
       {sv.line}
     </Card>
