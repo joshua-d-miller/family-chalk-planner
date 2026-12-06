@@ -5,7 +5,7 @@
  Version:   1.5.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-07
- Updated:   2026-12-05
+ Updated:   2026-12-06
 
  Purpose:
      The board: the month, the art on it, and the right-hand column, on
@@ -164,6 +164,9 @@
                                   pieces placed like a stamp). A placed
                                   stamp or piece is asked about the events
                                   under it afresh.
+
+                                  Pictures knows a family screen (no ✕ on the
+                                  library's stamps and GIFs).
 ===============================================================================
 */
 
@@ -1483,6 +1486,7 @@ export function Board({
       {editing?.k === 'library' && (
         <Library
           bg={sf.lum}
+          family={family}
           onClose={closeEditor}
           onPick={(st, k) => {
             closeEditor();

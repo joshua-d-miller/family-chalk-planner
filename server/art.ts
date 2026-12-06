@@ -33,7 +33,7 @@
      POST   /api/art/clear
      POST   /api/art/relayout
      GET    /api/stamps
-     POST   /api/stamps
+     POST   /api/stamps                     { name, items, pack? }
      POST   /api/stamps/delete
 
  Used by:

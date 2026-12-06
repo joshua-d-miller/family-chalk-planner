@@ -374,7 +374,7 @@ export function SaveStampSheet({
       () => {} // (only Your designs to pick, then)
     );
   }, []);
-  const changed = useChanged(name); // (✕ with changes: "Discard your changes?")
+  const changed = useChanged(name + pack); // (✕ with changes: "Discard your changes?")
   return (
     <Sheet title="Save as stamp" onClose={() => onClose()} dirty={changed} id="stampSheet">
       <Thumb items={items} bg={bg} />

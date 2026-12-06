@@ -152,6 +152,14 @@ test('a stamp saved into a pack shows first there, as Yours, and not in Your des
   await lib.locator('#pack-summer').click();
   await expect(lib.locator('.ptile').first()).toBeVisible();
   await expect(lib.locator('.stamps')).toHaveCount(0);
+  // a family screen places it but can't remove it: no ✕
+  const fam = await as('family', { context: { viewport: { width: 1280, height: 720 } } });
+  await fam.locator('#editBtn').click();
+  await fam.locator('#picturesBtn').click();
+  await fam.locator('#libSheet #pack-winter').click();
+  await expect(fam.locator('#libSheet .stamps[data-pack="winter"] .stamp .nm')).toHaveText(['Our snow']);
+  await expect(fam.locator('#libSheet .stamp .x')).toHaveCount(0);
+  expect(fam.errors).toEqual([]);
   // ✕ deletes it from Winter
   await lib.locator('#picBack').click();
   await lib.locator('#pack-winter').click();
