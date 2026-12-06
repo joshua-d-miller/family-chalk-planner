@@ -25,7 +25,9 @@
                                   board gave.
 
  1.5.0     2026-12-06   joshua    A board from before stamps could go in a
-                        claude    pack: its stamps are in Your designs.
+                        claude    pack: its stamps are in Your designs. The
+                                  season doodles served and found by their
+                                  words.
 ===============================================================================
 */
 
@@ -172,4 +174,33 @@ test('a board from before stamps could go in a pack: its stamps are in Your desi
     await again.stop();
     fs.rmSync(old.data, { recursive: true, force: true });
   }
+});
+
+test('the season doodles: every one served as a picture, and found by searching its words', async () => {
+  const dd = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '..', 'clipart', 'doodles.json'), 'utf8')) as {
+    icons: Record<string, unknown>;
+  };
+  const names = Object.keys(dd.icons).filter(n => /^(winter|spring|summer|fall)-/.test(n));
+  assert.ok(names.length >= 48);
+  for (const n of names) {
+    const r = await ed.api(`/api/clip/dd-${n}.svg`);
+    assert.equal(r.status, 200, n);
+    assert.match(r.headers.get('content-type') || '', /svg/, n);
+    assert.match(await r.text(), /^<svg [^>]*viewBox="0 0 \d+ \d+"[^>]*>.*<\/svg>$/s, n);
+  }
+  // found by the words a family would type
+  for (const [q, n] of [
+    ['snowman', 'dd-winter-snowman'],
+    ['mittens', 'dd-winter-mittens'],
+    ['umbrella', 'dd-spring-umbrella'],
+    ['ladybug', 'dd-spring-ladybug'],
+    ['sandcastle', 'dd-summer-sandcastle'],
+    ['lemonade', 'dd-summer-lemonade'],
+    ['acorn', 'dd-fall-acorn'],
+    ['school bus', 'dd-fall-school-bus']
+  ])
+    assert.ok(
+      (await find(q)).some(f => f.id === n || f.looks.includes(n)),
+      `"${q}" finds ${n}`
+    );
 });

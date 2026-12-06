@@ -22,6 +22,8 @@
 
  1.5.0     2026-12-06   joshua    A stamp saved into Winter shows there first,
                         claude    as Yours, not in Your designs; ✕ deletes it.
+                                  The season doodles: each whole (not blank,
+                                  nothing cut off), first in its pack, placed.
 ===============================================================================
 */
 
@@ -166,6 +168,78 @@ test('a stamp saved into a pack shows first there, as Yours, and not in Your des
   await yours.getByRole('button', { name: 'Delete stamp Our snow', exact: true }).click();
   await expect(yours).toHaveCount(0);
   await expect.poll(async () => (await saved()).length).toBe(0);
+  expect(t.errors).toEqual([]);
+  await board.admin.post('/api/art/clear', { ym });
+});
+
+test('the season doodles: each one whole, first in its pack, and placed on the board', async ({ as, board }) => {
+  const { ym } = thisMonth();
+  await board.admin.post('/api/art/clear', { ym });
+  const t = await as('tablet', { path: '/edit' });
+  // every doodle, drawn by the browser: it loads, has chalk on it, and nothing touches its edges (cut off)
+  const looked = await t.evaluate(async () => {
+    const names: string[] = [];
+    for (const s of ['winter', 'spring', 'summer', 'fall'])
+      names.push(...((await (await fetch('/api/clip/pack/' + s)).json()) as { pictures: string[] }).pictures);
+    const out: { n: string; ok: boolean; ink: number; edge: number }[] = [];
+    for (const n of names.filter(x => /^dd-(winter|spring|summer|fall)-/.test(x) && x !== 'dd-fall-leaf')) {
+      const img = new Image();
+      img.src = `/api/clip/${n}.svg`;
+      const ok = await img.decode().then(
+        () => img.naturalWidth > 0,
+        () => false
+      );
+      const w = 200;
+      const h = Math.round((200 * img.naturalHeight) / (img.naturalWidth || 1)) || 200;
+      const c = document.createElement('canvas');
+      c.width = w;
+      c.height = h;
+      const g = c.getContext('2d')!;
+      g.drawImage(img, 0, 0, w, h);
+      const px = g.getImageData(0, 0, w, h).data;
+      let ink = 0;
+      let edge = 0;
+      for (let y = 0; y < h; y++)
+        for (let x = 0; x < w; x++)
+          if (px[(y * w + x) * 4 + 3] > 40) {
+            ink++;
+            if (x === 0 || y === 0 || x === w - 1 || y === h - 1) edge++;
+          }
+      out.push({ n, ok, ink: ink / (w * h), edge });
+    }
+    return out;
+  });
+  expect(looked.length).toBeGreaterThanOrEqual(48);
+  expect(looked.filter(l => !l.ok).map(l => l.n)).toEqual([]); // each loads
+  expect(looked.filter(l => l.ink < 0.03).map(l => l.n)).toEqual([]); // each has a drawing on it
+  expect(looked.filter(l => l.edge).map(l => l.n)).toEqual([]); // none is cut off at its edges
+  // each season's pack shows its doodles first, every one loaded
+  await t.locator('#drawBtn').click();
+  const lib = t.locator('#libSheet');
+  await t.locator('#stampsBtn').click();
+  for (const s of ['winter', 'spring', 'summer', 'fall']) {
+    await lib.locator(`#pack-${s}`).click();
+    const first = lib.locator('.ptile .ctile img').first();
+    await expect(first).toHaveAttribute('src', new RegExp(`/api/clip/dd-(${s}-|fall-leaf)`));
+    const mine = lib.locator(`.ptile .ctile img[src*="/api/clip/dd-${s}-"]`);
+    await expect.poll(() => mine.count()).toBeGreaterThanOrEqual(12);
+    await expect
+      .poll(() =>
+        mine.evaluateAll(els =>
+          els.every(e => (e as HTMLImageElement).complete && (e as HTMLImageElement).naturalWidth > 0)
+        )
+      )
+      .toBe(true);
+    if (s !== 'fall') await lib.locator('#picBack').click();
+  }
+  // a doodle placed on the board: tap it, tap the board; it's there after a reload
+  await lib.locator('.ptile .ctile img[src*="/api/clip/dd-fall-pumpkin"]').click();
+  await expect(t.locator('.slate .status')).toContainText('Tap the board');
+  const box = (await t.locator('.slate').boundingBox())!;
+  await t.mouse.click(box.x + box.width * 0.4, box.y + box.height * 0.5);
+  await expect(t.locator('.slate img[src*="/api/clip/dd-fall-pumpkin"]')).toHaveCount(1);
+  await t.reload();
+  await expect(t.locator('.slate img[src*="/api/clip/dd-fall-pumpkin"]')).toHaveCount(1);
   expect(t.errors).toEqual([]);
   await board.admin.post('/api/art/clear', { ym });
 });

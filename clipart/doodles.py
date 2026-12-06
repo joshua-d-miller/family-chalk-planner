@@ -19,6 +19,7 @@
      traced from anyone's) and free for anyone to use (CC0).
 
      python3 clipart/doodles.py      (after changing a drawing)
+     python3 clipart/doodles.py FILE (written there instead: the tests)
 ===============================================================================
  CHANGELOG
 ===============================================================================
@@ -28,7 +29,8 @@
                         claude
 
  1.5.0     2026-12-06   joshua    The seasons' doodles (clipart/seasons.py) are
-                        claude    written out with these.
+                        claude    written out with these; a FILE to write
+                                  them to instead (the tests).
 ===============================================================================
 """
 
@@ -36,6 +38,7 @@ import json
 import math
 import os
 import random
+import sys
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "doodles.json")
 
@@ -487,21 +490,21 @@ TAGS = {
 }
 
 
-def main():
+def main(out=OUT):
     icons = {}
     import seasons  # (the seasons' doodles: clipart/seasons.py, drawn with these helpers)
 
     for name, draw in {**PICTURES, **seasons.PICTURES}.items():
         body, w, h = draw()
         icons[name] = {"body": body, "width": w, "height": h}
-    with open(OUT, "w") as fh:
+    with open(out, "w") as fh:
         json.dump(
             {"prefix": "dd", "icons": icons, "tags": {**TAGS, **seasons.TAGS}, "width": 100, "height": 100},
             fh,
             separators=(",", ":"),
         )
-    print(f"{len(icons)} pictures -> {OUT}")
+    print(f"{len(icons)} pictures -> {out}")
 
 
 if __name__ == "__main__":
-    main()
+    main(*sys.argv[1:2])

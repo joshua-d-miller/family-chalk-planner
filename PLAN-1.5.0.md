@@ -214,4 +214,10 @@ rules then, and post the demo link.
   `dd-fall-…`), first in Winter, Easter & spring, Summer and Fall leaves, one on each cover. ★ Save as stamp has
   *Where it goes* (Your designs or a pack); the stamps table gets a `pack` column (added on start for older
   boards), checked against `packs.json`; a pack no longer there reads as Your designs. A pack shows the family's
-  first, under "Yours". Build plan: `docs/superpowers/plans/2026-12-06-seasonal-doodles.md`.
+  first, under "Yours". Build plan: `docs/superpowers/plans/2026-12-06-seasonal-doodles.md`. Josh found the
+  first drawings sloppy ("they need to look like a human drew them"): redrawn as smooth outlines written like SVG
+  paths, with a slow wobble of the hand instead of a jitter, lines that run a touch past their start, and nothing
+  crossing where a person would stop the line. Tested: `doodles.json` is what the code draws (test/doodles.test.ts),
+  each pack starts with its doodles, each is served and found by its words, and in a browser each loads, isn't
+  blank and isn't cut off at its edges (that found four: icicles, the nest, the sunglasses, the ice cream's cherry),
+  and one placed stays after a reload.
