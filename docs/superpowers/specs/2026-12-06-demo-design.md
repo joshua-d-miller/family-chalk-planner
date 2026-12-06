@@ -96,10 +96,13 @@ A board on a public server that resets nightly was ruled out earlier (no public 
   `admin.html` with its language options, `/i18n-<code>.js`) are written out as files at build time by the same
   code, so they match.
 - **The build:** a `npm run build:demo` that builds the screens as usual, bundles the worker, and writes
-  `demo-dist/` (index, console, assets, fonts, icons, `sqlite3.wasm`). Base path `/family-chalk-planner/` (the
-  Pages address `joshua-d-miller.github.io/family-chalk-planner/`); the screens already use a relative `<base>`.
-- **Publishing:** the release workflow builds and publishes the demo to GitHub Pages on each release tag (Pages
-  set to "GitHub Actions" in the repo's settings: Josh does that once). The README's first link is the demo.
+  `demo-dist/` (index, console, assets, fonts, icons, `sqlite3.wasm`). Base path `/family-chalk-planner/demo/`; the screens already use a relative `<base>`.
+- **Publishing:** GitHub Pages already publishes the docs, from a branch (no Pages workflow or `gh-pages` branch
+  in the repo; Josh to say which branch and folder). Committing the built demo (~5 MB, every release) to `main`
+  would bloat the repo, so Pages moves to "GitHub Actions" (my call): one workflow builds the docs exactly as
+  GitHub does now (`actions/jekyll-build-pages` on the same folder, same addresses) and the demo under `/demo/`
+  (`joshua-d-miller.github.io/family-chalk-planner/demo/`), on each release tag and whenever `docs/` changes on
+  `main`. Josh switches the source once the workflow has run green. The README's first link is the demo.
 - **Tests in CI:** a Playwright run against the built demo, in Chromium, Firefox and WebKit (the existing
   other-browsers matrix): every screen in the switcher opens with no script errors and no route the demo
   doesn't answer; an event added on the family screen shows on the wall; a chore ticked on the kid's tablet
