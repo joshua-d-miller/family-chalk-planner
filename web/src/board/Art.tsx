@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | Board | Art.tsx
 ===============================================================================
- Version:   1.4.2
+ Version:   1.5.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-07
- Updated:   2026-12-01
+ Updated:   2026-12-06
 
  Purpose:
      The art on a month: chalk and Posca lines, fills, words, clipart and
@@ -63,6 +63,10 @@
 
  1.4.2    2026-12-01   joshua    A picture placed on the board shows as it's
                         claude    drawn in this version (clipUrl).
+
+ 1.5.0     2026-12-06   joshua    On a light board a doodle's white chalk is
+                        claude    drawn in the color the board's own white
+                                  chalk turns to there.
 ===============================================================================
 */
 
@@ -249,6 +253,12 @@ const src = (s?: string) => (s ? clipUrl(s) : '');
 // board pixels × res, the screen's pixels per board pixel): 256, 512, 1024 or 2048 across (server/clipart.ts).
 // Sharp on any screen, and a small emoji never holds a big picture in the screen's memory.
 const STILL = /^\/?api\/anim\/[0-9a-f_]{2,48}\/svg$/;
+// A doodle's white chalk, on a light board, in the color the board's own white chalk turns to there
+// (server/clipart.ts: "dd-snowman--5a5a55"); on a dark board, as it is.
+const onBoard = (s: string, bg: number) => {
+  const c = readable('#EDEAE0', bg, 3).toLowerCase();
+  return c === '#edeae0' ? s : s.replace(/(\/api\/clip\/dd-[a-z0-9-]+)\.svg/, `$1--${c.slice(1)}.svg`);
+};
 const stillSrc = (s: string | undefined, w: number, h: number, res: number) => {
   if (!s || !STILL.test(s)) return src(s);
   const need = Math.max(w, h) * res;
@@ -396,7 +406,7 @@ export function Art({
               <Picture
                 key={it.id}
                 it={it}
-                src={moving ? src(it.src) : stillSrc(it.still, it.w || 0, it.h || 0, res)}
+                src={onBoard(moving ? src(it.src) : stillSrc(it.still, it.w || 0, it.h || 0, res), bg)}
                 // (moving, a GIF is as it is: its look is for its still)
                 look={moving || !looks ? '' : it.lk === 'none' ? '' : it.lk || look}
                 res={res}

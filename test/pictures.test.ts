@@ -28,6 +28,8 @@
                         claude    pack: its stamps are in Your designs. The
                                   season doodles served and found by their
                                   words.
+
+                                  A doodle in a light board's color.
 ===============================================================================
 */
 
@@ -188,6 +190,15 @@ test('the season doodles: every one served as a picture, and found by searching 
     assert.match(r.headers.get('content-type') || '', /svg/, n);
     assert.match(await r.text(), /^<svg [^>]*viewBox="0 0 \d+ \d+"[^>]*>.*<\/svg>$/s, n);
   }
+  // on a light board, a doodle's white chalk comes in the color asked for; the rest of it as it is
+  const plain = await (await ed.api('/api/clip/dd-winter-snowman.svg')).text();
+  const onLight = await ed.api('/api/clip/dd-winter-snowman--5a5a55.svg');
+  assert.equal(onLight.status, 200);
+  const light = await onLight.text();
+  assert.ok(plain.includes('#EDEAE0') && !light.includes('#EDEAE0') && light.includes('#5a5a55'));
+  assert.equal(light.replaceAll('#5a5a55', '#EDEAE0'), plain);
+  for (const bad of ['dd-nope--5a5a55', 'dd-winter-snowman--zzzzzz', 'dd-winter-snowman--5a5a5'])
+    assert.equal((await ed.api(`/api/clip/${bad}.svg`)).status, 404, bad);
   // found by the words a family would type
   for (const [q, n] of [
     ['snowman', 'dd-winter-snowman'],

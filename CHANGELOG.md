@@ -26,10 +26,13 @@ one also appear on the GitHub Releases page. Versions follow [semantic versionin
   settings first (the user guide, 🏠 Home Assistant). Nothing changes until it's added.
 - **🍂 Seasonal doodles:** about a dozen new chalk doodles for each season (a snowman, mittens and New Year's
   fireworks; an umbrella, a kite and a ladybug; ice cream, a sandcastle and a sailboat; a pumpkin, a school bus and
-  a pie), first in ⭐ Pictures' Winter, Spring, Summer and Fall packs, with the pictures already there.
+  a pie), first in ⭐ Pictures' Winter, Spring, Summer and Fall packs, with the pictures already there. On a
+  light background (like the whiteboard) their white chalk is drawn dark so they show.
 - **A stamp can go in a pack:** ★ Save as stamp asks *Where it goes*: Your designs (as before) or any pack in ⭐
   Pictures, where it shows first, under *Yours*. A snowman you drew this year is in Winter next year. Stamps saved
   before stay in Your designs.
+- **Fixed:** a picture couldn't be placed while the board was asking whether to hide the events under some art:
+  "Tap the board where it should go" didn't show. It shows now, and the question comes back once it's placed.
 - **Adding a language is easier:** one file and one line (CONTRIBUTING.md → Adding a language), and a check lists
   the words still to translate. A language that's partly done can come in: the rest stays English. Nothing changes
   on your board.

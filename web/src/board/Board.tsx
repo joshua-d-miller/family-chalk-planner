@@ -165,6 +165,11 @@
                                   stamp or piece is asked about the events
                                   under it afresh.
 
+                                  "Tap the board where it should go" shows
+                                  while the board asks whether to hide events
+                                  under art (neither showed, so a picture
+                                  couldn't be placed).
+
                                   Pictures knows a family screen (no ✕ on the
                                   library's stamps and GIFs).
 ===============================================================================
@@ -1232,7 +1237,7 @@ export function Board({
               </button>
             </div>
           )}
-          {!ask && (note || ed.err || placing) && (
+          {(placing || (!ask && (note || ed.err))) && (
             <div className="status" role="status">
               {placing ? `Tap the board where “${placing.st.name}” should go` : note || ed.err}
             </div>

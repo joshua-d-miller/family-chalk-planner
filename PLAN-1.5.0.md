@@ -221,3 +221,10 @@ rules then, and post the demo link.
   each pack starts with its doodles, each is served and found by its words, and in a browser each loads, isn't
   blank and isn't cut off at its edges (that found four: icicles, the nest, the sunglasses, the ice cream's cherry),
   and one placed stays after a reload.
+  Then used as a family would (scratch browser runs, not committed): all 49 at real size on the wall on slate,
+  white, cork, kraft and linen; on a tablet placed, made bigger, turned and copied; one placed from a family
+  screen. Found and fixed: on the white board the doodles' white chalk vanished (snowflakes, mugs, the wave), so
+  on a light board it's drawn in the color the board's own white chalk turns to there
+  (`/api/clip/dd-…--rrggbb.svg`); "Tap the board where …" named them "dd …"; and, older than the doodles, while
+  the board asked "This covers 2 events… Hide them?", picking any picture showed neither the question nor "Tap
+  the board", so nothing could be placed. Each pinned in test/e2e/pictures.spec.ts.

@@ -2,9 +2,9 @@
 ===============================================================================
  Family Chalk Planner | Screens | Board | clip.ts
 ===============================================================================
- Version:   1.4.2
+ Version:   1.5.0
  Author:    Joshua D. Miller, Claude
- Updated:   2026-12-01
+ Updated:   2026-12-06
 
  Purpose:
      Clipart: the pictures the board has (Fluent emoji, Game Icons "gi-",
@@ -38,6 +38,9 @@
                         claude    board's version (clipUrl), so a picture
                                   redrawn in an update shows: screens kept
                                   the old one (cached for a year).
+
+ 1.5.0     2026-12-06   joshua    A doodle's name reads without its "dd".
+                        claude
 ===============================================================================
 */
 
@@ -119,10 +122,10 @@ export function searchClip(names: string[], q: string, max = 60) {
   return [...syn, ...names.filter(n => !syn.includes(n) && terms.every(t => n.includes(t)))].slice(0, max);
 }
 // a picture's name without its set's short name (gi- chalk drawings, tb- line drawings, se- no- om- tw- fx- eo- ip-
-// the other styles, cp- the board's own, mc- weather, ic- food)
+// the other styles, cp- the board's own, dd- its doodles, mc- weather, ic- food)
 export const clipLabel = (n: string) =>
   n
-    .replace(/^(gi|tb|se|no|om|tw|fx|eo|ip|cp|mc|ic|oc)-/, '')
+    .replace(/^(gi|tb|se|no|om|tw|fx|eo|ip|cp|mc|ic|oc|dd)-/, '')
     .replace(/-\d+$/, '')
     .replace(/-/g, ' ');
 

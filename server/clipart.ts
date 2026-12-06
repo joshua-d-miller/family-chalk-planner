@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Server | clipart.ts
 ===============================================================================
- Version:   1.2.8
+ Version:   1.5.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-06
- Updated:   2026-11-24
+ Updated:   2026-12-06
 
  Purpose:
      Pictures to place on the board:
@@ -59,6 +59,9 @@
                                   An emoji's still comes in the size a screen
                                   asks for (256 to 2048), made from the 2048
                                   one once each.
+
+ 1.5.0     2026-12-06   joshua    A doodle's white chalk in a color that reads
+                        claude    on a light board ("dd-snowman--5a5a55").
 ===============================================================================
 */
 
@@ -255,6 +258,21 @@ export function setup({ app, cacheDir, kv }: { app: Express; cacheDir: string; k
       }
       if (!svg) return res.sendStatus(404);
       return res.set('Cache-Control', FOREVER).type('image/svg+xml').send(svg);
+    }
+    // a doodle on a light board: its white chalk in a color that reads there ("dd-snowman--5a5a55")
+    const dark = /^(dd-[a-z0-9]+(?:-[a-z0-9]+)*?)--([0-9a-f]{6})$/.exec(name);
+    if (dark) {
+      const f = styles.fileOf(dark[1]);
+      let svg: string;
+      try {
+        svg = fs.readFileSync(f || '', 'utf8');
+      } catch {
+        return res.sendStatus(404);
+      }
+      return res
+        .set('Cache-Control', FOREVER)
+        .type('image/svg+xml')
+        .send(svg.replaceAll('#EDEAE0', '#' + dark[2]));
     }
     const file = styles.fileOf(name);
     if (file)

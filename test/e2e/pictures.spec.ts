@@ -24,6 +24,10 @@
                         claude    as Yours, not in Your designs; ✕ deletes it.
                                   The season doodles: each whole (not blank,
                                   nothing cut off), first in its pack, placed.
+
+                                  A doodle reads on a light board; a picture is
+                                  placed while "hide the events?" is asked; a
+                                  doodle's name without "dd".
 ===============================================================================
 */
 
@@ -234,12 +238,67 @@ test('the season doodles: each one whole, first in its pack, and placed on the b
   }
   // a doodle placed on the board: tap it, tap the board; it's there after a reload
   await lib.locator('.ptile .ctile img[src*="/api/clip/dd-fall-pumpkin"]').click();
-  await expect(t.locator('.slate .status')).toContainText('Tap the board');
+  await expect(t.locator('.slate .status')).toContainText('Tap the board where “fall pumpkin” should go'); // (not "dd …")
   const box = (await t.locator('.slate').boundingBox())!;
   await t.mouse.click(box.x + box.width * 0.4, box.y + box.height * 0.5);
   await expect(t.locator('.slate img[src*="/api/clip/dd-fall-pumpkin"]')).toHaveCount(1);
   await t.reload();
   await expect(t.locator('.slate img[src*="/api/clip/dd-fall-pumpkin"]')).toHaveCount(1);
   expect(t.errors).toEqual([]);
+  await board.admin.post('/api/art/clear', { ym });
+});
+
+test('a doodle’s white chalk reads on a light board, and stays white on a dark one', async ({ as, board }) => {
+  const { ym } = thisMonth();
+  await board.admin.post('/api/art/clear', { ym });
+  const src = '/api/clip/dd-winter-cocoa.svg';
+  await board.admin.post('/api/art/bulk', { ym, items: [{ k: 'g', x: 300, y: 300, w: 80, h: 80, src, still: src }] });
+  const chalkOf = (w: Awaited<ReturnType<typeof as>>) =>
+    w.locator('.slate img[src*="/api/clip/dd-winter-cocoa"]').evaluate(async e => {
+      const img = e as HTMLImageElement;
+      await img.decode();
+      const svg = await (await fetch(img.src)).text();
+      return { src: img.getAttribute('src'), loaded: img.naturalWidth > 0, white: svg.includes('#EDEAE0') };
+    });
+  // the whiteboard: drawn dark, as the board's white chalk lines are there
+  await board.admin.post('/api/theme', { p: 'classic', o: {}, s: 'white' });
+  let w = await as('wall');
+  let c = await chalkOf(w);
+  expect(c.src).toMatch(/dd-winter-cocoa--[0-9a-f]{6}\.svg/);
+  expect(c.loaded).toBe(true);
+  expect(c.white).toBe(false);
+  expect(w.errors).toEqual([]);
+  await w.context().close();
+  // the slate: as drawn
+  await board.admin.post('/api/theme', { p: 'classic', o: {} });
+  w = await as('wall');
+  c = await chalkOf(w);
+  expect(c.src).toMatch(/dd-winter-cocoa\.svg/);
+  expect(c.white).toBe(true);
+  expect(w.errors).toEqual([]);
+  await board.admin.post('/api/art/clear', { ym });
+});
+
+test('a picture can be placed while the board waits on “hide the events under art?”', async ({ as, board }) => {
+  const { ym } = thisMonth();
+  await board.admin.post('/api/art/clear', { ym });
+  // a big snowman over a week of events, its question never answered
+  const src = '/api/clip/dd-winter-snowman.svg';
+  await board.admin.post('/api/art/bulk', { ym, items: [{ k: 'g', x: 340, y: 160, w: 320, h: 320, src, still: src }] });
+  const fam = await as('family', { context: { viewport: { width: 1280, height: 720 } } });
+  await fam.locator('#editBtn').click();
+  await fam.locator('#picturesBtn').click();
+  const fl = fam.locator('#libSheet');
+  await expect(fl.locator('.clipq')).toBeVisible();
+  await fam.waitForTimeout(400); // (the sheet opening)
+  await fl.locator('#pack-summer').click();
+  await fl.locator('.ptile .ctile img[src*="/api/clip/dd-summer-sailboat."]').first().click();
+  await expect(fam.locator('.slate .status')).toContainText('Tap the board where “summer sailboat” should go');
+  const box = (await fam.locator('.slate').boundingBox())!;
+  await fam.mouse.click(box.x + box.width * 0.85, box.y + box.height * 0.3);
+  await expect(fam.locator('.slate img[src*="/api/clip/dd-summer-sailboat"]')).toHaveCount(1);
+  // and the question is still asked once it's placed
+  await expect(fam.locator('.status.ask[role="alertdialog"]')).toContainText('This covers');
+  expect(fam.errors).toEqual([]);
   await board.admin.post('/api/art/clear', { ym });
 });
