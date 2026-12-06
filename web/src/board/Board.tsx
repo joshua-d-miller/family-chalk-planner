@@ -165,6 +165,9 @@
                                   stamp or piece is asked about the events
                                   under it afresh.
 
+                                  ⭐ Pictures counts the kids' stickers waiting
+                                  for a signed-in grown-up.
+
                                   Pictures know which month is on the screen,
                                   so a kid's sticker put on the board while
                                   it's open draws itself in.
@@ -182,6 +185,7 @@
 ===============================================================================
 */
 
+import { Waiting } from './draw/KidsPack.tsx';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
 import { useLive, useOnline } from '../lib/live.ts';
@@ -1289,6 +1293,7 @@ export function Board({
               drawing ? (
                 <Tools
                   family={family}
+                  grownUp={(who?.rank || 0) >= RANK.editor}
                   pen={pen}
                   setPen={setPen}
                   onUndo={ed.undo}
@@ -1330,6 +1335,7 @@ export function Board({
                   ⭐
                 </span>{' '}
                 Pictures
+                {(who?.rank || 0) >= RANK.editor && <Waiting />}
               </button>
             )}
             {m && !drawing && (

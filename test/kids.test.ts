@@ -122,7 +122,11 @@ test('a kid’s tablet sees only its own, and the family only kept ones', async 
     (await list(ed)).drawings.some((d: { id: string }) => d.id === waiting.id),
     'a grown-up sees what waits'
   );
-  assert.notEqual((await theo.api(`/api/kids/${nora.id}.svg`)).status, 200, 'not Nora’s');
+  // Nora's kept one is on the board, so it draws there on Theo's tablet too (🗓️ Week); hers just for her doesn't
+  assert.equal((await theo.api(`/api/kids/${nora.id}.svg`)).status, 200, 'Nora’s, on the board');
+  const hers = await make(ed, { kid_id: 'k2' });
+  await ed.post(`/api/kids/drawings/${hers.id}/status`, { status: 'kid' });
+  assert.notEqual((await theo.api(`/api/kids/${hers.id}.svg`)).status, 200, 'not Nora’s own');
   assert.equal((await family.api(`/api/kids/${waiting.id}.svg`)).status, 404, 'a waiting one draws nothing');
   assert.equal((await ed.api(`/api/kids/${waiting.id}.svg`)).status, 404, 'not on a month, even a grown-up’s');
   assert.equal((await ed.api(`/api/kids/${waiting.id}.svg?any=1`)).status, 200, 'a grown-up looking at it');
@@ -162,6 +166,27 @@ test('a sticker carries only path data, and not too much', async () => {
   assert.equal((await bad({ width: 0 })).status, 400);
   assert.equal((await bad({ fill: '', lines: '' })).status, 400);
   assert.equal((await bad({ kid_id: 'mom' })).status, 400, 'only a kid');
+});
+
+test('a drawings file from elsewhere can’t put anything but shapes in the picture', async () => {
+  const s = await make(ed);
+  const d = new DatabaseSync(file());
+  d.prepare('UPDATE drawings SET fill = ?, lines = ?, width = ? WHERE id = ?').run(
+    'M1 1 L2 2 Z\n"/><script>alert(1)</script><path d="',
+    'M3 3 L4 4 Z',
+    '1" onload="alert(1)',
+    s.id
+  );
+  d.close();
+  const r = await family.api(`/api/kids/${s.id}.svg`);
+  assert.equal(r.status, 404, 'its size isn’t a number');
+  new DatabaseSync(file()).prepare('UPDATE drawings SET width = 100 WHERE id = ?').run(s.id);
+  const ok = await family.api(`/api/kids/${s.id}.svg`);
+  assert.equal(ok.status, 200);
+  assert.match(ok.headers.get('content-security-policy') || '', /default-src 'none'/);
+  const svg = await ok.text();
+  assert.doesNotMatch(svg, /script|onload|alert/);
+  assert.equal(svg.match(/<path /g)!.length, 2, 'the good shapes only');
 });
 
 test('no more than 500 waiting', async () => {

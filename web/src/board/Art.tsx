@@ -68,6 +68,10 @@
                         claude    drawn in the color the board's own white
                                   chalk turns to there.
 
+                                  A screen that's open hides a sticker taken
+                                  off the board at once, and shows it again
+                                  when it's put back.
+
                                   A kid's sticker put on the board draws itself
                                   in, shape by shape; one taken off the board
                                   leaves an empty spot, not a broken picture.
@@ -77,6 +81,7 @@
 import { fontShorthand } from '../../../shared/fonts.ts';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLook } from '../lib/pictureLook.ts';
+import { subscribe } from '../lib/live.ts';
 import { seeded } from '../lib/chalk.ts';
 import { readable } from './color.ts';
 import { trail } from './trail.ts';
@@ -113,9 +118,17 @@ export type ArtItem = {
 };
 
 // a picture (clipart, an emoji, a GIF), in its 🖍 Look (lib/pictureLook.ts); one that's gone (a kid's
-// sticker deleted, or kept just for them) leaves an empty spot, never a broken picture
+// sticker deleted, or kept just for them) leaves an empty spot, never a broken picture. A sticker is
+// asked for again whenever the stickers change, so a screen that's open hides it, or shows it again, then
 function Picture({ it, src, look, res }: { it: ArtItem; src: string; look: string; res: number }) {
-  const shown = useLook(src, look, it.w || 0, it.h || 0, res);
+  const kid = KIDS.test(src);
+  const [v, setV] = useState(0);
+  useEffect(() => {
+    if (!kid) return;
+    const off = subscribe('kids', () => setV(n => n + 1));
+    return () => void off();
+  }, [kid]);
+  const shown = useLook(v ? `${src}?v=${v}` : src, look, it.w || 0, it.h || 0, res);
   const [gone, setGone] = useState('');
   return (
     <img

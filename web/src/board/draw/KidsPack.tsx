@@ -41,6 +41,16 @@ export function stickerStamp(d: Drawing): Stamp {
   return { name: d.name, items: [{ id: 0, k: 'g', x: 0, y: 0, w, h, src, still: src, mode: 'still' }] };
 }
 export const useKids = () => useLive<KidsList>('api/kids/drawings', ['kids']);
+// on ⭐ Pictures, for a signed-in grown-up: how many of the kids' stickers are waiting for them
+export function Waiting() {
+  const k = useKids().data;
+  const n = k?.on ? k.drawings.filter(d => d.status === 'waiting').length : 0;
+  return n ? (
+    <span className="kcount" aria-label={`${n} waiting`}>
+      {n}
+    </span>
+  ) : null;
+}
 
 export function KidsPack({
   grownUp,

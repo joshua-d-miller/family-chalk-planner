@@ -387,3 +387,47 @@ test('with Kids’ stickers off, a kid’s tablet shows neither button', async (
   await expect(kid.getByRole('button', { name: '🖍️ My stickers' })).toHaveCount(0);
   expect(kid.errors).toEqual([]);
 });
+
+test('a wall that’s open hides a sticker as soon as it’s taken off the board, and shows it when it’s put back', async ({
+  as,
+  board
+}) => {
+  const { ym } = thisMonth();
+  await board.admin.post('/api/art/clear', { ym });
+  const id = await kept(board, 'Wall watcher');
+  await place(board, ym, id);
+  const w = await as('wall');
+  const img = w.locator(`.slate img[src*="/api/kids/${id}"]`);
+  await expect.poll(() => img.evaluate(i => (i as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await expect(img).not.toHaveCSS('visibility', 'hidden');
+  await board.admin.post(`/api/kids/drawings/${id}/status`, { status: 'kid' });
+  await expect(img).toHaveCSS('visibility', 'hidden');
+  await board.admin.post(`/api/kids/drawings/${id}/status`, { status: 'kept' });
+  await expect(img).not.toHaveCSS('visibility', 'hidden');
+  await expect.poll(() => img.evaluate(i => (i as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  expect(w.errors).toEqual([]);
+  await board.admin.post('/api/art/clear', { ym });
+});
+
+test('a grown-up sees on ⭐ Pictures itself that a kid’s sticker is waiting', async ({ as, board }) => {
+  await kidsHere(board);
+  const t = await as('tablet', { path: '/edit', context: { viewport: { width: 1280, height: 800 } } });
+  const f = await as('family', { context: { viewport: { width: 1280, height: 800 } } });
+  const n = (await (await board.admin.api('/api/kids/drawings')).json()).drawings.filter(
+    (d: { status: string }) => d.status === 'waiting'
+  ).length;
+  const kid = await as('kid:k1');
+  await kid.evaluate(() =>
+    fetch('api/kids/drawings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Chalk': '1' },
+      body: JSON.stringify({ name: 'Badge bug', width: 100, height: 60, fill: 'M10 10 L90 10 L90 50 Z', lines: '' })
+    })
+  );
+  await expect(t.locator('#picturesBtn .kcount')).toHaveText(String(n + 1));
+  await t.locator('#drawBtn').click();
+  await expect(t.locator('#stampsBtn .kcount')).toHaveText(String(n + 1));
+  await expect(f.locator('#picturesBtn')).toBeVisible();
+  await expect(f.locator('.kcount')).toHaveCount(0); // the family screen doesn't decide
+  expect(t.errors).toEqual([]);
+});

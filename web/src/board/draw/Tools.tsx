@@ -41,11 +41,15 @@
  1.5.0    2026-12-05   joshua    🗂️ Past months, beside Pictures (on the
                         claude    month).
 
+                                  Pictures counts the kids' stickers waiting
+                                  for a signed-in grown-up.
+
                                   ★ Save as stamp: Where it goes (Your designs
                                   or a pack).
 ===============================================================================
 */
 
+import { Waiting } from './KidsPack.tsx';
 import { useEffect, useState } from 'react';
 import type { ArtItem } from '../Art.tsx';
 import { fontCss } from '../Art.tsx';
@@ -96,7 +100,8 @@ export function Tools({
   onClear,
   onStamps,
   onPast,
-  family = false
+  family = false,
+  grownUp = false
 }: {
   pen: Pen;
   setPen: (p: Pen) => void;
@@ -107,6 +112,7 @@ export function Tools({
   onClear: () => void;
   onStamps: () => void;
   onPast?: () => void; // 🗂️ From past months (the month, not a week)
+  grownUp?: boolean; // a signed-in grown-up: the kids' stickers waiting for them, counted on Pictures
   family?: boolean; // a family screen decorates: stamps, writing, moving; no pens, no wiping the month
 }) {
   const tool = (t: Tool) => setPen({ ...pen, tool: t });
@@ -210,6 +216,7 @@ export function Tools({
       <button type="button" className="tool medium" id="stampsBtn" aria-label="Pictures" onClick={onStamps}>
         <Ic d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM3 16l5-5 4 4 3-3 6 6M15.5 9.5h.01" />
         Pictures
+        {grownUp && <Waiting />}
       </button>
       {onPast && (
         <button type="button" className="tool medium" id="pastBtn" aria-label="From past months" onClick={onPast}>

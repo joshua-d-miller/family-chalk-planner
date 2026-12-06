@@ -250,28 +250,36 @@ export function setup({
   // ------------------------- //
   // Fill shapes, softer, under the lines; each path numbered in the order   //
   // it draws itself in. White chalk, or the color asked for (a light board: //
-  // web/src/board/Art.tsx). Only the kept ones on the board; a kid's tablet //
-  // sees its own, whatever they are.                                        //
+  // web/src/board/Art.tsx). The kept ones, on every screen; a kid's tablet  //
+  // also its own, whatever they are.                                        //
   app.get(/^\/api\/kids\/([a-z0-9]{12})(?:--([0-9a-f]{6}))?\.svg$/, (req, res) => {
     const m = /^\/api\/kids\/([a-z0-9]{12})(?:--([0-9a-f]{6}))?\.svg$/.exec(req.path)!;
     const r = one(m[1]);
     const kid = kidOf(req);
     // ?any=1: a grown-up looking at what's waiting or kept just for a kid (never on a month: that asks without it)
     const any = req.query.any === '1' && grownUp(req);
-    if (!r || (kid ? r.kid_id !== kid : r.status !== 'kept' && !any)) return res.sendStatus(404);
+    // a kept one is on the board for every screen; otherwise a kid's tablet sees its own, a grown-up asks with ?any=1
+    if (!r || (r.status !== 'kept' && !(kid ? r.kid_id === kid : any))) return res.sendStatus(404);
+    // the file may have come from elsewhere (a restore): its size must be a size, its shapes only shapes
+    const [w, h] = [Number(r.width), Number(r.height)];
+    if (!(Number.isInteger(w) && Number.isInteger(h) && w >= 1 && w <= 1000 && h >= 1 && h <= 1000))
+      return res.sendStatus(404);
     const ink = m[2] ? '#' + m[2] : '#EDEAE0';
     let n = 0;
     const paths = (s: string) =>
       s
         .split('\n')
-        .filter(p => p.trim())
+        .filter(p => p.trim() && PATHS.test(p))
         .map(p => `<path data-n="${n++}" d="${p.trim()}"/>`)
         .join('');
     const svg =
-      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${r.width} ${r.height}" width="${r.width}" height="${r.height}">` +
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">` +
       `<g class="fill" fill="${ink}" fill-rule="evenodd" opacity="0.55">${paths(r.fill)}</g>` +
       `<g class="lines" fill="${ink}" fill-rule="evenodd">${paths(r.lines)}</g></svg>`;
-    res.set('Cache-Control', 'no-store').type('image/svg+xml').send(svg);
+    res
+      .set({ 'Cache-Control': 'no-store', 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'" })
+      .type('image/svg+xml')
+      .send(svg);
   });
 
   return { file };
