@@ -250,3 +250,13 @@ rules then, and post the demo link.
   wall's in the console); the board's default (`kv monthinboard`) is decided once: off if anyone had signed up.
   Spec: `docs/superpowers/specs/2026-12-06-month-draws-in-design.md`; build plan:
   `docs/superpowers/plans/2026-12-06-month-draws-in.md`.
+- **2026-12-06: 🚶 when nobody's around, and wake on motion** (9). Josh's calls: always-on screens count, turning
+  the display off is an option, and how is up to each family ("They configure it the way they want"), from the
+  console and from the screen. Each screen picks the quiet minutes (5/15/30/60, or never) and when: any time, except
+  overnight (its overnight look stays all night) or only overnight. Motion comes from Fully Kiosk, a Home Assistant
+  motion sensor (the board watches it over one kept websocket and turns a really-off screen on first), or the
+  screen's camera (compared on the screen). Off for real only where something can turn it back on; else black. The
+  decision is `idleNow` in `web/src/lib/idleOff.ts` (unit-tested). Fully's event names (`onMotion`, `screenOn`) are
+  still to try on a real tablet. Spec: `docs/superpowers/specs/2026-12-06-wake-on-motion-design.md`; build plan:
+  `docs/superpowers/plans/2026-12-06-wake-on-motion.md`. Also: the lint tools' minimatch and cross-spawn updated
+  past two Dependabot alerts.

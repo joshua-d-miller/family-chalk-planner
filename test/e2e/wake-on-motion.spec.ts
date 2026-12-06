@@ -153,3 +153,45 @@ test('except overnight: the overnight look stays all night', async ({ as, board 
     await board.admin.post('/api/photos/settings', { night: was.night, from: was.from, to: was.to });
   }
 });
+
+test('set from a family screen’s ⚙️ Settings', async ({ as }) => {
+  const f = await as('family', { path: '/settings' });
+  const mine = () => f.evaluate(async () => (await (await fetch('api/idleoff')).json()).mine);
+  const after = f.getByRole('radiogroup', { name: '🚶 When nobody’s around, turn off after' });
+  await after.getByRole('radio', { name: '5 min', exact: true }).click();
+  await expect.poll(mine).toEqual({ after: 5, when: 'any' });
+  await f.getByRole('radiogroup', { name: 'When' }).getByRole('radio', { name: 'Only overnight' }).click();
+  await expect.poll(mine).toEqual({ after: 5, when: 'night' });
+  await after.getByRole('radio', { name: 'Never' }).click();
+  await expect.poll(mine).toBe(null);
+  await expect(f.getByText('Wakes on motion: set in the admin console')).toBeVisible();
+  expect(f.errors).toEqual([]);
+});
+
+test('set for any screen in the console', async ({ as, board }) => {
+  const w = await as('wall');
+  const id = await idOf(w);
+  const { name } = (await (await board.admin.api('/api/devices')).json()).devices.find(
+    (d: { id: string }) => d.id === id
+  );
+  const page = await as('admin', { path: '/admin' });
+  const after = page.getByRole('combobox', { name: 'When nobody’s around on ' + name });
+  if (!(await after.isVisible())) await page.getByText('📺 Screens', { exact: false }).first().click();
+  const of = async (s: string) => (await (await board.admin.api('/api/devices/' + s)).json()).screens[id];
+  try {
+    await after.selectOption('15');
+    await page.getByRole('combobox', { name: 'When, on ' + name }).selectOption('night');
+    await expect.poll(() => of('idleoff')).toEqual({ after: 15, when: 'night' });
+    const from = page.getByRole('combobox', { name: 'Wakes on motion from, on ' + name });
+    await from.selectOption('camera');
+    await expect.poll(() => of('motion')).toEqual({ from: 'camera' });
+    await expect(from.locator('xpath=..').getByText('📷 camera in use', { exact: false })).toBeVisible();
+    await from.selectOption('');
+    await expect.poll(() => of('motion')).toBe(undefined);
+    await after.selectOption('');
+    await expect.poll(() => of('idleoff')).toBe(undefined);
+  } finally {
+    await tidy(board, id);
+  }
+  expect(page.errors).toEqual([]);
+});

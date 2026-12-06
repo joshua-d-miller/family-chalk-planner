@@ -46,6 +46,8 @@
                                   months in Draw; 🏠 the Home Assistant page;
                                   a stamp saved into a picture pack.
 
+                                  🚶 When nobody's around, and wake on motion.
+
                                   ✍️ The month draws itself in.
 
                                   The admin console's 🖍️ Kids' stickers and
@@ -1965,7 +1967,41 @@ const ES: Dict = {
   'The board’s usual': 'Lo habitual del tablero',
   'On (on its first tap in a new month)': 'Activado (con el primer toque de un mes nuevo)',
   'Show the month': 'Mostrar el mes',
-  Skip: 'Saltar'
+  Skip: 'Saltar',
+  // wake on motion: when nobody's around (lib/idleOff.ts, lib/motion.ts, the console)
+  '15 min': '15 min',
+  '30 min': '30 min',
+  '60 min': '60 min',
+  '🚶 When nobody’s around, turn off after': '🚶 Cuando no hay nadie, apagar después de',
+  'Except overnight': 'Menos por la noche',
+  'Only overnight': 'Solo por la noche',
+  'Set the overnight hours first': 'Primero pon el horario nocturno',
+  'Wakes on motion: Fully Kiosk’s motion detection': 'Se enciende con movimiento: la detección de Fully Kiosk',
+  'Wakes on motion: a Home Assistant motion sensor': 'Se enciende con movimiento: un sensor de Home Assistant',
+  'Wakes on motion: this screen’s camera': 'Se enciende con movimiento: la cámara de esta pantalla',
+  'Wakes on motion: set in the admin console': 'Se enciende con movimiento: se elige en la consola de administración',
+  'Wake the screen': 'Encender la pantalla',
+  '🚶 When nobody’s around:': '🚶 Cuando no hay nadie:',
+  'Stay on': 'Seguir encendida',
+  'Off after 5 quiet minutes': 'Apagar tras 5 minutos sin nadie',
+  'Off after 15 quiet minutes': 'Apagar tras 15 minutos sin nadie',
+  'Off after 30 quiet minutes': 'Apagar tras 30 minutos sin nadie',
+  'Off after 60 quiet minutes': 'Apagar tras 60 minutos sin nadie',
+  'Except in the overnight hours': 'Menos en el horario nocturno',
+  'Only in the overnight hours': 'Solo en el horario nocturno',
+  '🚶 Wakes on motion from:': '🚶 Se enciende con movimiento de:',
+  'Nothing (a tap wakes it)': 'Nada (un toque la enciende)',
+  'Fully Kiosk’s motion detection': 'La detección de movimiento de Fully Kiosk',
+  'A Home Assistant motion sensor': 'Un sensor de movimiento de Home Assistant',
+  'This screen’s camera': 'La cámara de esta pantalla',
+  '📷 camera in use (compared on the screen; no picture leaves it)':
+    '📷 cámara en uso (se compara en la pantalla; ninguna imagen sale de ella)',
+  'Goes black, not off: nothing could turn it back on': 'Se pone negra, no se apaga: nada podría volver a encenderla',
+  'off: nobody’s around': 'apagada: no hay nadie',
+  'When nobody’s around on {0}': 'Cuando no hay nadie en {0}',
+  'When, on {0}': 'Cuándo, en {0}',
+  'Wakes on motion from, on {0}': 'Se enciende con movimiento de, en {0}',
+  'Motion sensor for {0}': 'Sensor de movimiento de {0}'
 };
 
 export default ES;

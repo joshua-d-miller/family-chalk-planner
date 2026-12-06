@@ -1372,7 +1372,7 @@ button:disabled{opacity:.5;cursor:default}
   }
   // what it shows now, and whether it's kept awake (it says so every 10 minutes, and when it changes)
   var screenNow = {};
-  var SHOWS = { calendar: 'the calendar', slides: 'the slideshow', dim: 'the calendar, dimmed', clock: 'the night clock', black: 'a black screen', off: 'turned off (or going to sleep)' };
+  var SHOWS = { calendar: 'the calendar', slides: 'the slideshow', dim: 'the calendar, dimmed', clock: 'the night clock', black: 'a black screen', off: 'turned off (or going to sleep)', idle: 'off: nobody’s around' };
   var AWAKE = { kept: 'kept awake', refused: 'can’t be kept awake here (it needs HTTPS or the kiosk app’s own setting)', none: 'its browser can’t be asked to stay awake (the kiosk app’s own setting decides)', sleeping: 'let sleep for the night' };
   function nowLine(x) {
     var s = screenNow[x.id];
@@ -1493,9 +1493,70 @@ button:disabled{opacity:.5;cursor:default}
     show();
     return box;
   }
+  // when nobody's around (server/favorites.ts: idleoff), and where its motion comes from (server/motion.ts)
+  var idleoff = {}, motionSrc = {}, motionHa = false, motionSensors = [], nightSet = false;
+  function idleLine(x) {
+    var box = el('div', 'nbot'), cur = idleoff[x.id] || null;
+    box.appendChild(el('span', 'dim', '🚶 When nobody’s around:'));
+    var after = el('select'); after.setAttribute('aria-label', 'When nobody’s around on ' + x.name);
+    [['', 'Stay on'], ['5', 'Off after 5 quiet minutes'], ['15', 'Off after 15 quiet minutes'], ['30', 'Off after 30 quiet minutes'], ['60', 'Off after 60 quiet minutes']].forEach(function (o) {
+      var op = el('option', null, o[1]); op.value = o[0]; after.appendChild(op);
+    });
+    var when = el('select'); when.setAttribute('aria-label', 'When, on ' + x.name);
+    [['any', 'Any time'], ['day', 'Except in the overnight hours'], ['night', 'Only in the overnight hours']].forEach(function (o) {
+      var op = el('option', null, o[1]); op.value = o[0]; when.appendChild(op);
+    });
+    after.value = cur ? String(cur.after) : '';
+    when.value = cur ? cur.when : 'any';
+    var note = el('span', 'dim', 'Set the overnight hours first');
+    function show() {
+      when.hidden = !after.value;
+      note.hidden = !(after.value && when.value === 'night' && !nightSet);
+    }
+    function save() {
+      show();
+      var value = after.value ? { after: +after.value, when: when.value } : null;
+      api('api/devices/idleoff', { id: x.id, value: value }).then(function () { idleoff[x.id] = value; }).catch(function (e) { $('dvErr').textContent = e.message; });
+    }
+    after.addEventListener('change', save);
+    when.addEventListener('change', save);
+    [after, when, note].forEach(function (e) { box.appendChild(e); });
+    show();
+    return box;
+  }
+  function motionLine(x) {
+    var box = el('div', 'nbot'), cur = motionSrc[x.id] || {};
+    box.appendChild(el('span', 'dim', '🚶 Wakes on motion from:'));
+    var sel = el('select'); sel.setAttribute('aria-label', 'Wakes on motion from, on ' + x.name);
+    [['', 'Nothing (a tap wakes it)'], ['fully', 'Fully Kiosk’s motion detection']].concat(motionHa ? [['ha', 'A Home Assistant motion sensor']] : []).concat([['camera', 'This screen’s camera']]).forEach(function (o) {
+      var op = el('option', null, o[1]); op.value = o[0]; sel.appendChild(op);
+    });
+    sel.value = cur.from || '';
+    var sensor = el('select'); sensor.setAttribute('aria-label', 'Motion sensor for ' + x.name);
+    motionSensors.forEach(function (m) { var op = el('option', null, m.name); op.value = m.id; sensor.appendChild(op); });
+    if (cur.entity) sensor.value = cur.entity;
+    var cam = el('span', 'dim', '📷 camera in use (compared on the screen; no picture leaves it)');
+    var black = el('span', 'dim', 'Goes black, not off: nothing could turn it back on');
+    function show() {
+      sensor.hidden = sel.value !== 'ha';
+      cam.hidden = sel.value !== 'camera';
+      black.hidden = !(screenpower[x.id] && sel.value !== 'ha' && sel.value !== 'fully');
+    }
+    function save() {
+      show();
+      var value = !sel.value ? null : sel.value === 'ha' ? { from: 'ha', entity: sensor.value } : { from: sel.value };
+      if (value && value.from === 'ha' && !value.entity) return;
+      api('api/devices/motion', { id: x.id, value: value }).then(function () { $('dvErr').textContent = ''; motionSrc[x.id] = value; }).catch(function (e) { $('dvErr').textContent = e.message; });
+    }
+    sel.addEventListener('change', save);
+    sensor.addEventListener('change', save);
+    [sel, sensor, cam, black].forEach(function (e) { box.appendChild(e); });
+    show();
+    return box;
+  }
   function loadScreens() {
     var bottoms = {}, cols = {}, boardNotes = null, sleeps = {}, weekfrom = {}, weekview = {}, boardfit = {};
-    return loadChorePeople().then(function () { return api('api/devices/notes-bottom').then(function (b) { bottoms = b.bottoms || {}; }, function () {}); }).then(function () { return api('api/devices/notes-col').then(function (b) { cols = b.cols || {}; }, function () {}); }).then(function () { return api('api/extras').then(function (e) { boardNotes = e.notes; }, function () {}); }).then(function () { return api('api/devices/sleeps').then(function (b) { sleeps = b.sleeps || {}; }, function () {}); }).then(function () { return api('api/devices/weekfrom').then(function (b) { weekfrom = b.weekfrom || {}; }, function () {}); }).then(function () { return api('api/devices/weekview').then(function (b) { weekview = b.weekview || {}; }, function () {}); }).then(function () { return api('api/devices/boardfit').then(function (b) { boardfit = b.boardfit || {}; }, function () {}); }).then(function () { return api('api/devices/lang').then(function (b) { screenLangs = b.lang || {}; boardLang = b.board || 'en'; }, function () {}); }).then(function () { return api('api/devices/offhours').then(function (b) { offhours = b.screens || {}; }, function () {}); }).then(function () { return api('api/lunch').then(function (b) { lunch = b; }, function () {}); }).then(function () { return api('api/devices/lunchshow').then(function (b) { lunchshow = b.screens || {}; }, function () {}); }).then(function () { return api('api/devices/screenpower').then(function (b) { screenpower = b.screens || {}; haApp = !!b.ha; }, function () {}); }).then(function () { return api('api/devices/arrows').then(function (b) { arrows = b.screens || {}; }, function () {}); }).then(function () { return api('api/devices/backafter').then(function (b) { backafter = b.screens || {}; }, function () {}); }).then(function () { return api('api/devices/monthin').then(function (b) { monthin = b.screens || {}; }, function () {}); }).then(function () { return api('api/devices/favorites').then(function (b) { screenPins = b.screens || {}; }, function () {}); }).then(function () { return api('api/devices/status').then(function (b) { screenNow = b.status || {}; }, function () {}); }).then(function () { return api('api/devices'); }).then(function (d) {
+    return loadChorePeople().then(function () { return api('api/devices/notes-bottom').then(function (b) { bottoms = b.bottoms || {}; }, function () {}); }).then(function () { return api('api/devices/notes-col').then(function (b) { cols = b.cols || {}; }, function () {}); }).then(function () { return api('api/extras').then(function (e) { boardNotes = e.notes; }, function () {}); }).then(function () { return api('api/devices/sleeps').then(function (b) { sleeps = b.sleeps || {}; }, function () {}); }).then(function () { return api('api/devices/weekfrom').then(function (b) { weekfrom = b.weekfrom || {}; }, function () {}); }).then(function () { return api('api/devices/weekview').then(function (b) { weekview = b.weekview || {}; }, function () {}); }).then(function () { return api('api/devices/boardfit').then(function (b) { boardfit = b.boardfit || {}; }, function () {}); }).then(function () { return api('api/devices/lang').then(function (b) { screenLangs = b.lang || {}; boardLang = b.board || 'en'; }, function () {}); }).then(function () { return api('api/devices/offhours').then(function (b) { offhours = b.screens || {}; }, function () {}); }).then(function () { return api('api/lunch').then(function (b) { lunch = b; }, function () {}); }).then(function () { return api('api/devices/lunchshow').then(function (b) { lunchshow = b.screens || {}; }, function () {}); }).then(function () { return api('api/devices/screenpower').then(function (b) { screenpower = b.screens || {}; haApp = !!b.ha; }, function () {}); }).then(function () { return api('api/devices/arrows').then(function (b) { arrows = b.screens || {}; }, function () {}); }).then(function () { return api('api/devices/backafter').then(function (b) { backafter = b.screens || {}; }, function () {}); }).then(function () { return api('api/devices/monthin').then(function (b) { monthin = b.screens || {}; }, function () {}); }).then(function () { return api('api/devices/idleoff').then(function (b) { idleoff = b.screens || {}; }, function () {}); }).then(function () { return api('api/devices/motion').then(function (b) { motionSrc = b.screens || {}; motionHa = !!b.ha; motionSensors = b.sensors || []; }, function () {}); }).then(function () { return api('api/photos').then(function (b) { nightSet = !!(b.cfg && b.cfg.night); }, function () {}); }).then(function () { return api('api/devices/favorites').then(function (b) { screenPins = b.screens || {}; }, function () {}); }).then(function () { return api('api/devices/status').then(function (b) { screenNow = b.status || {}; }, function () {}); }).then(function () { return api('api/devices'); }).then(function (d) {
       var w = $('dvWaiting'); w.innerHTML = '';
       d.waiting.forEach(function (p) { w.appendChild(el('p', 'dim', '⏳ ' + p.agent + ' is showing a code (' + ago(p.created) + ') - type it above.')); });
       var list = $('dvList'); list.innerHTML = '';
@@ -1526,6 +1587,10 @@ button:disabled{opacity:.5;cursor:default}
         if (lunch.menus.length) it.appendChild(lunchLine(x));
         it.appendChild(offLine(x));
         it.appendChild(powerLine(x));
+        if (!/^kid:/.test(x.role)) {
+          it.appendChild(idleLine(x));
+          it.appendChild(motionLine(x));
+        }
         if (!/^kid:/.test(x.role)) {
           it.appendChild(pickLine(x, '◀ ▶ Month arrows:', 'arrows', arrows[x.id], [['', x.role === 'family' ? 'Usual (fade)' : 'Usual (always there)'], ['always', 'Always there'], ['fade', 'Fade when nobody’s touching it'], ['never', 'None (tap the month’s name)']]));
           it.appendChild(pagesLine(x));

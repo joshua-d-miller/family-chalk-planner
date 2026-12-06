@@ -18,6 +18,11 @@ one also appear on the GitHub Releases page. Versions follow [semantic versionin
 - **Security fix:** the admin console's settings, people and security could be reached by a signed-in screen
   that wrote the address in other capital letters (like `/api/Users`) or with a `/` on the end. Capital letters still work in addresses
   (`/Admin`, `/Edit`), and now get the same checks.
+- **🚶 When nobody's around, and wake on motion:** each wall or family screen can turn its display off after 5, 15,
+  30 or 60 quiet minutes, any time, except overnight or only overnight (admin console → 📺 Screens, or a family
+  screen's own ⚙️ Settings). Someone walking in wakes it: Fully Kiosk's motion detection, a Home Assistant motion
+  sensor, or the screen's own camera (compared on the screen; no picture leaves it). Motion also shows the calendar
+  on a screen in its overnight look, as a tap does. Nothing changes until you pick it.
 - Security: the lint tools' copies of minimatch and cross-spawn are updated past two security bugs (a slow
   pattern in minimatch, and a Windows-only command injection in cross-spawn). Neither is part of the board itself.
 - **🗂️ Past months, in ✏️ Draw:** bring back what you drew before. It opens on last year's same month, with

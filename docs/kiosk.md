@@ -15,6 +15,7 @@ screen**, and a 16:9 or 16:10 screen can use all of its height with **Fill the s
 
 - [Android: FreeKiosk](#android-freekiosk)
 - [Android: Fully Kiosk Browser](#android-fully-kiosk-browser)
+- [Wake on motion](#wake-on-motion)
 - [Linux or Raspberry Pi: Chromium in kiosk mode](#linux-or-raspberry-pi-chromium-in-kiosk-mode)
 - [Windows: Microsoft Edge kiosk](#windows-microsoft-edge-kiosk)
 - [Mac](#mac)
@@ -61,6 +62,27 @@ FreeKiosk shows the board in Android's own web view, so keep **Android System We
   stops the browser's).
 - **Hardware acceleration** on (Web Content Settings) makes moving pictures smoother. If pieces of an old picture
   stay behind after moving it, ↻ Reload clears them.
+
+## Wake on motion
+
+A screen can turn its display off when nobody's around and wake when someone walks in (admin console → 📺 Screens →
+**🚶 When nobody's around** and **🚶 Wakes on motion from**; a family screen also sets the first in its own ⚙️ Settings).
+Where the motion comes from:
+
+- **Fully Kiosk's motion detection** (Fully Plus): turn on **Motion Detection** in Fully's settings (Motion Detection
+  (PLUS)) and allow it the camera. The board listens for Fully's motion event (`onMotion` in its JavaScript
+  interface) and Fully turning its screen on. *Not yet tried on a real tablet:* if the board doesn't wake on motion
+  while its screen is off, also turn on Fully's own **Turn screen on on motion**: the board notices the screen coming
+  on and wakes with it.
+- **A Home Assistant motion sensor** (the board as the Home Assistant app): pick the sensor. The board watches it,
+  turns the screen on first if it's off for real (📴 Screen off through Home Assistant), then wakes the board.
+- **This screen's camera** (Chrome, or any browser with a camera): needs the board over **HTTPS** and the camera
+  allowed. Tiny grey frames are compared on the screen itself, twice a second; no picture is kept or sent anywhere.
+  The console shows **📷 camera in use** for that screen.
+
+The display goes off for real only where something can turn it back on: in Fully Kiosk with its motion, or with a
+Home Assistant sensor and 📴 Screen off through Home Assistant. With the camera or a tap only, it goes black instead,
+since a tablet may pause the page while its display is off.
 
 ## Linux or Raspberry Pi: Chromium in kiosk mode
 

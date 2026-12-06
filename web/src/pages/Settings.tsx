@@ -90,6 +90,8 @@
                                   🏠 Home Assistant (admins): the address and
                                   the dashboards.
 
+                                  🚶 When nobody's around, on a family screen.
+
                                   This screen: ✍️ the month draws itself in
                                   (on, off, or the board's usual).
 ===============================================================================
@@ -119,6 +121,7 @@ import type { WeekView } from '../lib/weekFrom.ts';
 import { setHideZoom, useHideZoom } from '../lib/zoomControls.ts';
 import { arrowsDefault, setArrows, useMyArrows } from '../lib/arrows.ts';
 import { setMonthIn, useMonthIn } from '../lib/monthDrawsIn.ts';
+import { IDLE_AFTER, setIdleOff, useIdleOff, type IdleOff } from '../lib/idleOff.ts';
 import { BACK_AFTER, setBackAfter, useBackAfter } from '../lib/swipePages.ts';
 import { OFF_MODES, setOffHours, useOffHours } from '../lib/offHours.ts';
 import { setBoardFit, useBoardFit } from '../lib/boardFit.ts';
@@ -1383,6 +1386,9 @@ function ThisScreen() {
   const hideZoom = useHideZoom();
   const myArrows = useMyArrows();
   const monthIn = useMonthIn().data;
+  const idleOff = useIdleOff().data;
+  const motionFrom = useLive<{ mine: { from: string } | null }>('api/motion', ['motion-source']).data?.mine?.from;
+  const nightSet = !!useLive<{ cfg?: { night?: boolean } }>('api/photos', ['photos']).data?.cfg?.night;
   const offHours = useOffHours();
   const backAfter = useBackAfter();
   const signedIn = !!shell.who?.user;
@@ -1575,6 +1581,41 @@ function ThisScreen() {
           ]}
           onChange={v => void setMonthIn(v === 'default' ? null : v === 'on')}
         />
+      )}
+      {/* when nobody's around (lib/idleOff.ts): a wall's is set in the admin console */}
+      {(shell.who?.rank || 0) >= RANK.family && !!shell.who?.device && idleOff && (
+        <>
+          <Segs
+            label="🚶 When nobody’s around, turn off after"
+            value={String(idleOff.mine?.after ?? 0)}
+            options={[['0', 'Never'], ...IDLE_AFTER.map(m => [String(m), `${m} min`] as [string, string])]}
+            onChange={v =>
+              void setIdleOff(+v ? { after: +v as IdleOff['after'], when: idleOff.mine?.when || 'any' } : null)
+            }
+          />
+          {idleOff.mine && (
+            <Segs
+              label="When"
+              value={idleOff.mine.when}
+              options={[
+                ['any', 'Any time'],
+                ['day', 'Except overnight'],
+                ['night', 'Only overnight']
+              ]}
+              onChange={v => void setIdleOff({ after: idleOff.mine!.after, when: v as IdleOff['when'] })}
+            />
+          )}
+          {idleOff.mine?.when === 'night' && !nightSet && <p className="dim small">Set the overnight hours first</p>}
+          <p className="dim small">
+            {motionFrom === 'fully'
+              ? 'Wakes on motion: Fully Kiosk’s motion detection'
+              : motionFrom === 'ha'
+                ? 'Wakes on motion: a Home Assistant motion sensor'
+                : motionFrom === 'camera'
+                  ? 'Wakes on motion: this screen’s camera'
+                  : 'Wakes on motion: set in the admin console'}
+          </p>
+        </>
       )}
       <Segs
         label="A page swiped to goes back to the calendar after (quiet minutes)"
