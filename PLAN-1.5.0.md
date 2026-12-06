@@ -277,4 +277,10 @@ rules then, and post the demo link.
   148 KB and SQLite 400 KB, gzipped. **Found:** a service worker outlives a reload, so changes survived it: the
   demo has to start its data over on a fresh load itself. Not tried: the access rules (scrypt, sessions; needed
   to switch between screens), uploads and pictures (`sharp`, files), the picture library (reads `node_modules`),
-  lunch (tesseract), photos, `/fonts.css` and the console's page (both made by `server/pages.ts`).
+  lunch (tesseract), photos, `/fonts.css` and the console's page (both made by `server/pages.ts`). **In every
+  browser** (Josh: "make sure it works in all types of browsers"): the same check passed in Chromium 158, Firefox
+  159 and WebKit 27 (Safari's engine, which every iPhone and iPad browser uses), with the worker built as a
+  classic script for the board's targets (firefox100, safari15): a module service worker is too new for those.
+  The added event showed on the board in WebKit too (the live stream through the worker). Not tried: the old
+  versions themselves, and private windows (where a browser may turn service workers off): the demo needs a
+  fallback that runs the same code in the page.
