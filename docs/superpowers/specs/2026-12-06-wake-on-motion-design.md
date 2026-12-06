@@ -12,12 +12,17 @@ screen (idle or overnight) that comes back on when someone walks in, without a t
 - **Turning the display off when nobody's around is an option**, and it's up to the family: whether it happens,
   when (any time of day, or only in the overnight hours) and after how long.
 - **Set from both places**: the admin console (any screen) and the screen's own ⚙️ Settings.
+- **At night, off or the overnight look is the family's choice**, per screen (the "When" choice below), not a
+  rule the board picks.
 - **Option 1**: a new setting of its own, beside "what it does overnight", not folded into it.
 
 ## Goals
 - A per-screen setting **"When nobody's around"**:
   - **Turn off after**: Never (default) / 5 / 15 / 30 / 60 minutes with no motion and no touch.
-  - **When**: Any time / Only in the overnight hours.
+  - **When**: Any time (overnight too) / Except in the overnight hours / Only in the overnight hours. "Except in
+    the overnight hours" keeps the screen's overnight look (slideshow, clock, dim…) all night, as today, and turns
+    off only outside those hours. "Any time" turns off at night too, and a wake at night shows the overnight
+    look for the chosen minutes, then off again. Each family picks per screen (Josh: "up to the user").
 - Motion (or a touch) turns the screen back on and starts the minutes again. The screen stays on for the
   chosen minutes after the last motion.
 - **Motion also wakes a screen in its overnight mode** (dim, clock, black, off, slideshow) for the same minutes,
@@ -75,7 +80,7 @@ screen (idle or overnight) that comes back on when someone walks in, without a t
 
 ## The how, as decided
 - **Settings** (server/favorites.ts `screenSetting`):
-  - `idleoff`: `{ after: 0|5|15|30|60, when: 'any'|'night' }` (null: Never). Family may post it (FAMILY_POSTS).
+  - `idleoff`: `{ after: 5|15|30|60, when: 'any'|'day'|'night' }` (null: Never). Family may post it (FAMILY_POSTS).
   - `motion`: `{ from: 'fully'|'ha'|'camera', entity?: string }` or null. Admin-only, set through
     `/api/devices/motion` (validation like `cleanPower`: `ha` needs the app and a `binary_sensor.` entity).
 - **On the screen** (a new `web/src/lib/motion.ts`): one `useMotion()` that reports "moved" from whichever source
