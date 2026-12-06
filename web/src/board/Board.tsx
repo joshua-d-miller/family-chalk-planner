@@ -165,6 +165,9 @@
                                   stamp or piece is asked about the events
                                   under it afresh.
 
+                                  ✍️ A new month draws itself in on a screen's
+                                  first tap (then good morning, on the 1st).
+
                                   ⭐ Pictures counts the kids' stickers waiting
                                   for a signed-in grown-up.
 
@@ -185,6 +188,8 @@
 ===============================================================================
 */
 
+import { MonthDrawsIn } from './MonthDrawsIn.tsx';
+import { useMonthDrawsIn } from '../lib/monthDrawsIn.ts';
 import { Waiting } from './draw/KidsPack.tsx';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
@@ -697,6 +702,21 @@ export function Board({
     wasNight.current = slides.night;
     wasAsleep.current = slides.on || !!slides.cover;
   });
+  // the month drawing itself in: a new month, on this screen's first tap (lib/monthDrawsIn.ts)
+  const monthIn = useMonthDrawsIn({
+    ym: shown || '',
+    today: today?.ym || '',
+    awake: !slides.on && !slides.cover,
+    busy: !!editing || drawing,
+    still:
+      !!week ||
+      boardFit.low ||
+      (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)
+  });
+  const monthInDone = useCallback(() => {
+    monthIn.done();
+    setMorning(x => (x === 'next' ? 'open' : x)); // on the 1st after the night: then good morning
+  }, [monthIn.done]); // (setMorning never changes)
   // a wall that's been up all day starts again fresh once a night, while asleep and while the board can be
   // reached (a screen that stays up for weeks gathers whatever builds up in a browser; never into an error page)
   const online = useOnline();
@@ -1107,7 +1127,7 @@ export function Board({
         }}
       >
         <div
-          className={'slate' + (bigDay ? ' bigday' : '')}
+          className={'slate' + (bigDay ? ' bigday' : '') + (monthIn.playing ? ' monthin' : '')}
           id="slate"
           ref={slateRef}
           data-surface={sf.id}
@@ -1119,6 +1139,13 @@ export function Board({
         >
           <style>{css}</style>
           {bigDay && <Confetti day={bigDay} />}
+          {monthIn.playing && m && (
+            <MonthDrawsIn
+              color={tv.grid === 'hand' ? tv.lineC : undefined}
+              seed={m.grid.y * 100 + m.grid.m}
+              onDone={monthInDone}
+            />
+          )}
           {m && (
             <Month
               data={m}
@@ -1418,7 +1445,11 @@ export function Board({
           </button>
         </div>
       )}
-      {morning === 'next' && !slides.on && !slides.cover && (
+      {monthIn.asking && (
+        // a new month: the first tap draws it in (and opens nothing)
+        <button type="button" className="offCover wake monthask" aria-label="Show the month" onClick={monthIn.nudge} />
+      )}
+      {morning === 'next' && !slides.on && !slides.cover && !monthIn.asking && !monthIn.playing && (
         <button type="button" className="offCover wake" aria-label="Show today" onClick={() => setMorning('open')} />
       )}
       {morning === 'open' && m && today && (
