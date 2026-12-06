@@ -53,16 +53,24 @@ left to right), about 3 seconds in all. None with reduced motion or on a low-pow
 **Who can do what:**
 | | Make one | It's kept | Approve / turn down | Delete, rename | Place on the board | Sees |
 |---|---|---|---|---|---|---|
-| A kid's tablet | 📷 **Make a sticker** on their own page | waits for a grown-up | no | no | no (can't draw) | **My stickers**: their own kept ones, and their waiting ones marked *Waiting for a grown-up* |
+| A kid's tablet | 📷 **Make a sticker** on their own page | waits for a grown-up | no | no | no (can't draw) | **My stickers**: their own kept ones, their waiting ones marked *Waiting for a grown-up*, and ones kept just for them (no mark) |
 | The family screen | ⭐ Pictures → 📷 From a drawing | straight away | no | no | yes | Kids' drawings pack |
-| A signed-in grown-up (editor or admin) | ⭐ Pictures → 📷 From a drawing | straight away | yes | yes | yes | Kids' drawings pack, *Waiting* first |
+| A signed-in grown-up (editor or admin) | ⭐ Pictures → 📷 From a drawing | straight away | yes | rename yes; delete only from their own login or the admin console | yes | Kids' drawings pack, *Waiting* first; each kid's *Just for them* |
 
-- **Waiting:** a badge on ⭐ Pictures (for a signed-in grown-up) while any are waiting; **Keep it** / **No
-  thanks** on each, in Pictures and in the admin console. Turned down: deleted from the file for good.
+- **Waiting:** a badge on ⭐ Pictures (for a signed-in grown-up) while any are waiting; **Put it on the board**
+  / **Just for them** on each, in Pictures and in the admin console. *Just for them* (Josh: "kept in the kids
+  view but not accessible for the calendar"): it stays in that kid's My stickers, never in the Kids' drawings
+  pack and can't be placed. A grown-up can change their mind later (Put it on the board, or back).
+- **Deleting is rare and deliberate** (Josh: "deleting a kids' drawing could be disastrous"): only a parent,
+  from their own signed-in login or the admin console, for something that shouldn't be kept at all. Never from
+  the family screen or a kid's tablet. It asks first, showing the sticker ("Delete Nora's dragon for good?
+  It can't be brought back, except from a backup").
+- **One already on a month that becomes *Just for them*** shows as an empty spot there, as a deleted one does;
+  put back on the board, it shows again.
 - **Kids' drawings pack** in ⭐ Pictures: kept stickers, newest first, labelled with the name. Placed like any
   picture (and can be ★ Saved as a stamp like anything on the board).
 - **My stickers** on a kid's tablet: beside their chores, big thumbnails, name and date, looking only.
-- **Deleting** a kept sticker removes it from `kids-drawings.db`; where it was placed, the board shows an empty
+- **A deleted sticker** is removed from `kids-drawings.db`; where it was placed, the board shows an empty
   spot (the piece stays in `chalkboard.db`, drawing nothing).
 - **The kid** a sticker belongs to: a kid's tablet's own person; from the family screen or a grown-up, picked
   from the family's kids (people with `kid` on), or none.
@@ -75,7 +83,7 @@ drawings(id TEXT PRIMARY KEY,                     -- random, 12 lowercase letter
          kid_id TEXT, kid TEXT,                   -- the board's person id (whose tablet sees it), and the
                                                   -- kid's first name as it was then (reads without chalkboard.db)
          made TEXT NOT NULL,                      -- ISO date
-         status TEXT NOT NULL,                    -- 'kept' | 'waiting'
+         status TEXT NOT NULL,                    -- 'kept' | 'waiting' | 'kid' (just for them)
          width INTEGER NOT NULL, height INTEGER NOT NULL,
          fill TEXT NOT NULL, lines TEXT NOT NULL) -- SVG path data, in the 0..width, 0..height box
 ```
@@ -91,10 +99,10 @@ any SQLite tool. A placed sticker in `chalkboard.db` is a picture piece whose so
   spots, and 📷 says stickers can't be kept right now. The file is made on first use.
 - **Local only:** no route sends a drawing anywhere; nothing in the update check or anywhere else reads it.
 
-**The server:** `GET /api/kids/drawings` (a kid's tablet: only its kid's; else all kept, and waiting for a
-signed-in grown-up), `POST /api/kids/drawings` (name, kid, width, height, fill, lines; checked: path data only
-`MLCZ` and numbers, sizes capped, so a sticker can't carry script), `POST /api/kids/drawings/:id/keep`,
-`DELETE /api/kids/drawings/:id`, `POST /api/kids/drawings/:id/name`, `GET /api/kids/<id>.svg`. A kid's tablet may
+**The server:** `GET /api/kids/drawings` (a kid's tablet: only its kid's, all three kinds; else the kept
+ones, and for a signed-in grown-up the waiting and just-for-them ones too), `POST /api/kids/drawings` (name, kid, width, height, fill, lines; checked: path data only
+`MLCZ` and numbers, sizes capped, so a sticker can't carry script), `POST /api/kids/drawings/:id/status` (kept or just for them; a signed-in grown-up),
+`DELETE /api/kids/drawings/:id` (a signed-in grown-up only), `POST /api/kids/drawings/:id/name`, `GET /api/kids/<id>.svg`. A kid's tablet may
 make one (status forced to waiting, kid forced to its own) and read its own: the one new thing it's allowed
 beside checking off its chores. Live updates on change, as other parts do.
 
@@ -109,7 +117,6 @@ deleted.
 - The plan's order: step 10's HTTPS guide is written before this step, so "Works best over HTTPS" has
   somewhere to point (proposed to Josh; he asked for HTTPS where possible).
 - Only signed-in grown-ups approve; the family screen keeps its own straight away (Josh) but doesn't approve.
-- A turned-down sticker is deleted, not hidden.
 - The kid is stored by the board's person id (what a kid's tablet matches on: two kids with one name, or a
   renamed kid, still see only their own) and by first name as text, so the file reads on its own.
 - Every screen watching draws a new sticker in, not just the one that placed it: the wall is where it's seen.
