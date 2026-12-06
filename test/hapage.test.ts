@@ -35,6 +35,14 @@ test('the settings: an address and dashboards, or off', () => {
     dashboards: [house]
   });
   assert.deepEqual(cleanHaPage({ url: '', dashboards: [house] }), { url: '', dashboards: [] }, 'off');
+  assert.equal(
+    (cleanHaPage({ url: 'HTTP://HA.Local:8123', dashboards: [house] }) as { url: string }).url,
+    'http://ha.local:8123'
+  );
+  assert.equal(
+    (cleanHaPage({ url: 'http://[fd00::1]:8123', dashboards: [house] }) as { url: string }).url,
+    'http://[fd00::1]:8123'
+  );
   for (const url of [
     'javascript:alert(1)',
     'data:text/html,x',
@@ -42,7 +50,10 @@ test('the settings: an address and dashboards, or off', () => {
     'http://ha.local/x',
     'http://ha.local?x=1',
     'http://u:p@ha.local',
-    'ha.local:8123'
+    'ha.local:8123',
+    'http://x,script-src', // (it goes into the security rules as it is)
+    'http://a;sandbox',
+    "http://a'b"
   ])
     assert.equal(typeof cleanHaPage({ url, dashboards: [house] }), 'string', url);
   const ok = (dashboards: unknown[]) => typeof cleanHaPage({ url: 'https://ha.example', dashboards }) !== 'string';

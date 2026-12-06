@@ -137,12 +137,13 @@ export function useSwipePages(here: string, pins: string[]) {
     const wait = () => (quiet ? setTimeout(() => backToBoard(), quiet * 60e3) : undefined);
     let idle = wait();
     // a tap into the dashboard: this window loses its focus to the frame
+    let later: ReturnType<typeof setTimeout> | undefined;
     const blur = () =>
-      setTimeout(() => {
+      (later = setTimeout(() => {
         if (document.activeElement?.tagName !== 'IFRAME') return;
         clearTimeout(idle);
         idle = wait();
-      });
+      }));
     const down = (e: PointerEvent) => {
       clearTimeout(idle);
       idle = wait();
@@ -170,6 +171,7 @@ export function useSwipePages(here: string, pins: string[]) {
     addEventListener('blur', blur);
     return () => {
       clearTimeout(idle);
+      clearTimeout(later);
       removeEventListener('pointerdown', down);
       removeEventListener('pointerup', up);
       removeEventListener('blur', blur);

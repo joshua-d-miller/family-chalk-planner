@@ -138,7 +138,7 @@
                                   is a board page. Backups are the admin's.
                                   Addresses are checked in lower case, as
                                   routes match them (/api/Users is
-                                  /api/users).
+                                  /api/users), and with a / on the end.
                                   🏠 The Home Assistant page: its address is
                                   the one other site a page may show
                                   (frame-src); only admins change it.
@@ -789,8 +789,9 @@ export function setup(
   // the screen what to do: sign in, pair, or sign in to the console again.  //
   app.use('/api', (req, res, next) => {
     const write = !(req.method === 'GET' || req.method === 'HEAD');
-    // routes match in any letters (/api/Users is /api/users), so the lists are checked that way too
-    const at = req.path.toLowerCase();
+    // routes match in any letters and with a / on the end (/api/Users/ is /api/users), so the lists are
+    // checked that way too
+    const at = req.path.toLowerCase().replace(/(.)\/$/, '$1');
     if (write && req.get('X-Chalk') !== '1') return res.status(403).json({ error: 'Missing request header' }); // no cross-site form posts
     // the app: people sign in to Home Assistant, not to the board
     if (haApp() && (/^\/(account|passkey)\//.test(at) || /^\/users\/(invite|reinvite)/.test(at)))

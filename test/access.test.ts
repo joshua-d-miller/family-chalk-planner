@@ -2,9 +2,9 @@
 ===============================================================================
  Family Chalk Planner | Tests | access.test.ts
 ===============================================================================
- Version:   1.2.8
+ Version:   1.5.0
  Author:    Joshua D. Miller, Claude
- Updated:   2026-11-24
+ Updated:   2026-12-05
 
  Purpose:
      Who may do what: paired screens (view / family), people (editor /
@@ -55,6 +55,9 @@
  1.2.8    2026-11-24   joshua    The setup code comes from the board's log,
                         claude    and setup-code.txt is checked to hold the
                                   same one.
+
+ 1.5.0    2026-12-05   joshua    An address with a / on the end gets the
+                        claude    same checks (an editor can't change 🏠).
 ===============================================================================
 */
 
@@ -721,6 +724,16 @@ test('a passkey the device refused is logged in Activity (rate limited)', async 
   );
   for (let i = 0; i < 10; i++) await anon.post('/api/passkey/client-error', { stage: 'create', name: 'X' });
   assert.equal((await anon.post('/api/passkey/client-error', {})).status, 429);
+});
+
+test('an address with a / on the end gets the same checks (the routes answer it too)', async () => {
+  const ed = client(base, (await invitePerson('slash', 'editor')).cookie);
+  const page = { url: 'http://evil.example', dashboards: [{ name: 'x', path: '/x' }] };
+  for (const at of ['/api/hapage', '/api/hapage/', '/api/HaPage/'])
+    assert.equal((await ed.post(at, page)).status, 403, at);
+  assert.equal((await ed.post('/api/trash/', { day: 3 })).status, 403, '/api/trash/');
+  assert.equal((await ed.api('/api/hapage')).status, 200, 'it reads it');
+  assert.equal((await ed.post('/api/meals/', { items: [] })).status, 200, 'and a family post still works with one');
 });
 
 test('deploy/reset-admin.sh: everyone and every screen is removed, a new setup code works', async () => {

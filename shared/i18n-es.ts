@@ -1879,8 +1879,9 @@ const ES: Dict = {
   'At most 8 dashboards': 'Como máximo 8 paneles',
   'Home Assistant’s address': 'La dirección de Home Assistant',
   'An admin adds Home Assistant in ⚙️ Settings.': 'Un administrador añade Home Assistant en ⚙️ Ajustes.',
-  'A 🏠 Home Assistant page to pin and swipe to, showing your dashboards. Home Assistant needs a line in its settings first (the user guide, Home Assistant page).':
-    'Una página 🏠 Home Assistant para fijar y llegar deslizando, con tus paneles. Antes, Home Assistant necesita una línea en su configuración (la guía de uso, página de Home Assistant).',
+  'A 🏠 Home Assistant page to pin and swipe to, showing your dashboards. Home Assistant needs a line in its settings first: see the':
+    'Una página 🏠 Home Assistant para fijar y llegar deslizando, con tus paneles. Antes, Home Assistant necesita una línea en su configuración: mira la',
+  'user guide': 'guía de uso',
   'This board is on https, so it can only show a Home Assistant that’s on https too.':
     'Este tablero usa https, así que solo puede mostrar un Home Assistant que también use https.',
   'Home Assistant’s address is like http://homeassistant.local:8123, with nothing after it':

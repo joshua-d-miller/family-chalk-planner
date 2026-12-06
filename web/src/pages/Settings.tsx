@@ -578,7 +578,11 @@ function HomeAssistantCard() {
     <Card title="Home Assistant" id="ha">
       <p className="dim small">
         A 🏠 Home Assistant page to pin and swipe to, showing your dashboards. Home Assistant needs a line in its
-        settings first (the user guide, Home Assistant page).
+        settings first: see the{' '}
+        <a href="https://github.com/joshua-d-miller/family-chalk-planner/blob/main/docs/user-guide.md#-home-assistant">
+          user guide
+        </a>
+        .
       </p>
       <Field
         label="Home Assistant’s address"

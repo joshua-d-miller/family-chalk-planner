@@ -788,7 +788,8 @@ test('🏠 the Home Assistant page: admins set it, every screen reads it, and on
   const st = await fetch(base + '/api/pair/status', { headers: { cookie: pairCookie } });
   const hall = client(base, st.headers.getSetCookie()[0].split(';')[0]);
   assert.equal((await hall.api('/api/hapage')).status, 200);
-  for (const at of ['/api/hapage', '/api/HaPage'])
+  // (in any letters, or with a / on the end: the routes answer those too)
+  for (const at of ['/api/hapage', '/api/HaPage', '/api/hapage/', '/api/HAPAGE/'])
     assert.equal((await hall.post(at, { url: 'http://evil.example', dashboards: page.dashboards })).status, 403, at);
   // off again: nothing framed
   assert.equal((await post('/api/hapage', { url: '', dashboards: [] })).status, 200);

@@ -15,7 +15,7 @@ one also appear on the GitHub Releases page. Versions follow [semantic versionin
   A file that isn't a board backup is refused, and the board as it was is kept as a copy, so a restore can be
   undone. The board restarts with the backup in a few seconds.
 - **Security fix:** the admin console's settings, people and security could be reached by a signed-in screen
-  that wrote the address in other capital letters (like `/api/Users`). Capital letters still work in addresses
+  that wrote the address in other capital letters (like `/api/Users`) or with a `/` on the end. Capital letters still work in addresses
   (`/Admin`, `/Edit`), and now get the same checks.
 - **🗂️ Past months, in ✏️ Draw:** bring back what you drew before. It opens on last year's same month, with
   its calendar and art; tap or drag over what you want (or tick it in the list), then place it on this month

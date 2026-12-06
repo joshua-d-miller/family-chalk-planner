@@ -51,7 +51,13 @@ export function cleanHaPage(raw: unknown): HaPage | string {
   } catch {
     /* (said below) */
   }
-  if (!u || !/^https?:$/.test(u.protocol) || u.origin !== typed)
+  // (a name of plain letters, digits, dots and dashes, or an IP: it goes into the security rules as it is)
+  if (
+    !u ||
+    !/^https?:$/.test(u.protocol) ||
+    u.origin !== typed.toLowerCase() ||
+    !/^([a-z0-9-]+\.)*[a-z0-9-]+$|^\[[0-9a-f:.]+\]$/.test(u.hostname)
+  )
     return 'Home Assistant’s address is like http://homeassistant.local:8123, with nothing after it';
   if (!list.length) return 'Add a dashboard';
   if (list.length > MAX_DASHBOARDS) return `At most ${MAX_DASHBOARDS} dashboards`;
