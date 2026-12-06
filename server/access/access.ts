@@ -143,6 +143,9 @@
                                   the one other site a page may show
                                   (frame-src); only admins change it.
 
+                                  /monthin: a screen's switch for the month
+                                  drawing itself in.
+
                                   The screens may use the board's own camera (📷
                                   a sticker from a drawing: the live camera on
                                   HTTPS never opened); /stickers gets the
@@ -773,6 +776,7 @@ export function setup(
     '/arrows', // its month arrows: always, or fading when nobody's touching it
     '/offhours', // what it does overnight: the slideshow, dimmed, black or nothing
     '/backafter', // how soon a page swiped to goes back to the calendar
+    '/monthin', // the month drawing itself in
     '/lunchshow', // the school lunch menus it shows
     '/weekview', // its 🗓️ Week: Split View, and what's under the week
     '/boardfit', // fill the screen, and the wooden frame

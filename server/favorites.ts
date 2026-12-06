@@ -4,7 +4,7 @@
 ===============================================================================
  Version:   1.5.0
  Author:    Joshua D. Miller, Colby Way, Claude
- Updated:   2026-12-05
+ Updated:   2026-12-06
 
  Purpose:
      Favorites: the few things each person (and each family screen) uses
@@ -131,6 +131,10 @@
 
  1.5.0    2026-12-05   joshua    A screen's language: any in LANGUAGES.
                         claude    The school lunch menus a screen shows.
+
+                                  Each screen's switch for the month drawing
+                                  itself in (/api/monthin), with the board's
+                                  own default.
 ===============================================================================
 */
 
@@ -183,13 +187,15 @@ export function setup({
   kv,
   whose,
   broadcast,
-  boardLanguage = 'en'
+  boardLanguage = 'en',
+  monthIn = () => true
 }: {
   app: Express;
   kv: Kv;
   whose: (req: Request) => string | null; // 'p:<id>' or 's:<id>', null for nobody
   broadcast: (event: string, data: unknown) => void;
   boardLanguage?: string; // ⚙️ Board → the board's language
+  monthIn?: () => boolean; // the board's own default for the month drawing itself in
 }) {
   const all = () => kv.get<Record<string, string[]>>('favorites') || {};
   app.get('/api/favorites', (req, res) => {
@@ -690,7 +696,8 @@ export function setup({
   // ({ value }, null to go back to the default); the admin console reads   //
   // and sets any screen's at /api/devices/<name>. `ok` says what may be    //
   // kept; anything else is refused with `error`.                           //
-  const screenSetting = (name: string, ok: (v: unknown) => boolean, error: string) => {
+  // board: the board's own default, sent with a screen's own (`{ mine, board }`)
+  const screenSetting = (name: string, ok: (v: unknown) => boolean, error: string, board?: () => unknown) => {
     const read = () => kv.get<Record<string, unknown>>(name) || {};
     const save = (k: string, v: unknown) => {
       const map = read();
@@ -703,7 +710,7 @@ export function setup({
     const valid = (v: unknown) => v === null || ok(v);
     app.get('/api/' + name, (req, res) => {
       const k = whose(req);
-      res.json({ mine: (k && read()[k]) ?? null });
+      res.json(board ? { mine: (k && read()[k]) ?? null, board: board() } : { mine: (k && read()[k]) ?? null });
     });
     app.post('/api/' + name, (req, res) => {
       const k = whose(req);
@@ -737,6 +744,8 @@ export function setup({
   screenSetting('arrows', v => v === 'always' || v === 'fade' || v === 'never', 'Pick always, fade or never');
   // how many quiet minutes a page swiped to stays before going back to the calendar (0: it stays)
   screenSetting('backafter', v => [0, 1, 2, 5, 10].includes(v as number), 'Pick 0, 1, 2, 5 or 10 minutes');
+  // the month drawing itself in on its first tap or wake in a new month (null: the board's own default)
+  screenSetting('monthin', v => typeof v === 'boolean', 'Pick on or off', monthIn);
   // the school lunch menus it shows (server/lunch/lunch.ts); null: the board's own choice
   screenSetting(
     'lunchshow',

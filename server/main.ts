@@ -96,6 +96,10 @@
                                   the settings (only the tests raise it).
                                   🏠 The Home Assistant page's settings.
 
+                                  The month drawing itself in: on for a new
+                                  board, off for one that updates (decided
+                                  once).
+
                                   Kids' stickers (kids.ts).
 ===============================================================================
 */
@@ -500,11 +504,16 @@ pantry.setup({ app, db, today: clock.today, broadcast });
 // | Favorites on the strip | //
 // -------------------------- //
 // Kept per person when someone is signed in, otherwise per screen.          //
+// the month drawing itself in (web/src/lib/monthDrawsIn.ts): on for a new board, off for one that updates to
+// 1.5.0 (one that already has people signed up), decided once
+if (kv.get('monthinboard') === undefined || kv.get('monthinboard') === null)
+  kv.set('monthinboard', db.prepare('SELECT 1 FROM users LIMIT 1').get() ? 'off' : 'on');
 favorites.setup({
   app,
   kv,
   broadcast,
   boardLanguage: cfg.language,
+  monthIn: () => kv.get('monthinboard') !== 'off',
   whose: req => {
     const u = who.userOf(req);
     if (u) return 'p:' + u.id;
