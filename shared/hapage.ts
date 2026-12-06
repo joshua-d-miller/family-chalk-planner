@@ -67,7 +67,7 @@ export function cleanHaPage(raw: unknown): HaPage | string {
     const name = String(it.name ?? '').trim();
     const path = String(it.path ?? '').trim();
     if (!name || name.length > 40) return 'A dashboard needs a name of up to 40 letters';
-    if (!/^\/(?!\/)[^#\\\s]{0,199}$/.test(path)) return 'A dashboard’s path starts with / (like /lovelace/0)';
+    if (!/^\/(?!\/)[^#\\\s]{0,199}$/.test(path)) return 'A dashboard’s path starts with / (like /home/overview)';
     dashboards.push({ name, path });
   }
   return { url: u.origin, dashboards };

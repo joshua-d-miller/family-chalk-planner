@@ -201,5 +201,10 @@ rules then, and post the demo link.
   changed by admins. The app pages' CSP gets `frame-src 'self' <that address>` only while one is set. Home
   Assistant must allow it (`http: use_x_frame_options: false`). A swiped-to page waits at least 10 minutes,
   counted from a tap into the dashboard (the board sees nothing after it). Build plan:
-  `docs/superpowers/plans/2026-12-05-home-assistant-page.md`. **Hardware check:** that Home Assistant's
-  sign-in inside the page holds after the wall's browser restarts.
+  `docs/superpowers/plans/2026-12-05-home-assistant-page.md`. **Checked against a real Home Assistant** (2026.2.3, in a scratch Python
+  environment here, on another site than the board): its sign-in works inside the page and holds after the
+  browser is closed and opened again (a kept profile), both dashboards show, the tabs switch them, a tap into the
+  dashboard is seen by the board (the frame takes the focus), and no security-rule errors. Found: a new Home
+  Assistant sends `/lovelace/0` on to `/home/overview`, losing `?kiosk`, so the card and guide now say to copy the
+  address Home Assistant shows; its sign-in reloads itself once a few seconds after a first visit. Not checked:
+  the Kiosk Mode add-on (HACS needs a GitHub sign-in) and a real wall or tablet.

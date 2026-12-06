@@ -1887,7 +1887,7 @@ const ES: Dict = {
   'Home Assistant’s address is like http://homeassistant.local:8123, with nothing after it':
     'La dirección de Home Assistant es como http://homeassistant.local:8123, sin nada después',
   'A dashboard needs a name of up to 40 letters': 'Un panel necesita un nombre de hasta 40 letras',
-  'A dashboard’s path starts with / (like /lovelace/0)': 'La ruta de un panel empieza con / (como /lovelace/0)'
+  'A dashboard’s path starts with / (like /home/overview)': 'La ruta de un panel empieza con / (como /home/overview)'
 };
 
 export default ES;

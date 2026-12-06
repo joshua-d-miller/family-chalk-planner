@@ -605,7 +605,7 @@ function HomeAssistantCard() {
           <Field
             label="Its path"
             value={d.path}
-            placeholder="/lovelace/0"
+            placeholder="/home/overview"
             onChange={e => setDash(i, { path: e.target.value })}
           />
           {list.length > 1 && (

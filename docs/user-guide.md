@@ -119,9 +119,10 @@ theirs.
 ### 🏠 Home Assistant
 A page to pin and swipe to that shows your Home Assistant dashboards, the whole page. An admin adds it in
 **⚙️ Settings → 🏠 Home Assistant**: Home Assistant's address (like `http://homeassistant.local:8123`, nothing
-after it) and up to 8 dashboards, each a name and its path (the end of the dashboard's address in Home Assistant,
-like `/lovelace/0` or `/dashboard-cameras`). With more than one, tabs at the top switch between them, and each
-screen remembers the last one. Only that address can be shown inside the board's pages.
+after it) and up to 8 dashboards, each a name and its path: open the dashboard in Home Assistant and copy the end of
+the address the browser shows, like `/home/overview` or `/dashboard-cameras/0` (an older path that Home Assistant
+sends on elsewhere, like `/lovelace/0` on a new Home Assistant, loses its `?kiosk` on the way). With more than one,
+tabs switch between them (at the top, or on the cork), and each screen remembers the last one. Only that address can be shown inside the board's pages.
 
 Home Assistant needs, once:
 - **To allow being shown in the board.** In Home Assistant's `configuration.yaml`, then restart Home Assistant:
@@ -133,7 +134,8 @@ Home Assistant needs, once:
   from HACS. The board adds `?kiosk` to each dashboard (or use `?hide_header` / `?hide_sidebar` in a path).
   Without the add-on the dashboard shows with Home Assistant's header and menu; the tabs still work.
 - **The same kind of address as the board:** a board on `https://` can only show Home Assistant on `https://`.
-- **Each screen signs in to Home Assistant once,** inside the page.
+- **Each screen signs in to Home Assistant once,** inside the page, with **Keep me logged in** ticked. The first
+  time, Home Assistant's sign-in reloads itself once after a few seconds: wait for it before typing.
 
 A swipe on the dashboard is Home Assistant's; use **📅 Calendar** (or swipe on the title) to go back. A page swiped
 to goes back to the calendar after the screen's quiet minutes (at least 10 minutes on this page), counted from the first
