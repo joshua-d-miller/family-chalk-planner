@@ -24,6 +24,9 @@ one also appear on the GitHub Releases page. Versions follow [semantic versionin
   to. With more than one, tabs switch between them. An admin adds the address and the dashboards in ⚙️ Settings
   → 🏠 Home Assistant, and only that address can be shown in the board. Home Assistant needs one line in its
   settings first (the user guide, 🏠 Home Assistant). Nothing changes until it's added.
+- **🍂 Seasonal doodles:** about a dozen new chalk doodles for each season (a snowman, mittens and New Year's
+  fireworks; an umbrella, a kite and a ladybug; ice cream, a sandcastle and a sailboat; a pumpkin, a school bus and
+  a pie), first in ⭐ Pictures' Winter, Spring, Summer and Fall packs, with the pictures already there.
 - **Adding a language is easier:** one file and one line (CONTRIBUTING.md → Adding a language), and a check lists
   the words still to translate. A language that's partly done can come in: the rest stays English. Nothing changes
   on your board.

@@ -3,10 +3,10 @@
 ===============================================================================
  Family Chalk Planner | Clipart | doodles.py
 ===============================================================================
- Version:   1.3.0
+ Version:   1.5.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-28
- Updated:   2026-11-28
+ Updated:   2026-12-06
 
  Purpose:
      Draws the board's chalk doodles (flowers, a bee, hearts, stars, a sun,
@@ -26,6 +26,9 @@
  -------   ----------   -------   --------------------------------------------
  1.3.0     2026-11-28   joshua    New file.
                         claude
+
+ 1.5.0     2026-12-06   joshua    The seasons' doodles (clipart/seasons.py) are
+                        claude    written out with these.
 ===============================================================================
 """
 
@@ -486,11 +489,17 @@ TAGS = {
 
 def main():
     icons = {}
-    for name, draw in PICTURES.items():
+    import seasons  # (the seasons' doodles: clipart/seasons.py, drawn with these helpers)
+
+    for name, draw in {**PICTURES, **seasons.PICTURES}.items():
         body, w, h = draw()
         icons[name] = {"body": body, "width": w, "height": h}
     with open(OUT, "w") as fh:
-        json.dump({"prefix": "dd", "icons": icons, "tags": TAGS, "width": 100, "height": 100}, fh, separators=(",", ":"))
+        json.dump(
+            {"prefix": "dd", "icons": icons, "tags": {**TAGS, **seasons.TAGS}, "width": 100, "height": 100},
+            fh,
+            separators=(",", ":"),
+        )
     print(f"{len(icons)} pictures -> {OUT}")
 
 
