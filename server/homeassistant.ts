@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Server | homeassistant.ts
 ===============================================================================
- Version:   1.4.0
+ Version:   1.5.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-14
- Updated:   2026-11-28
+ Updated:   2026-12-06
 
  Purpose:
      Talking to Home Assistant, when the board runs as its app: who its
@@ -32,6 +32,9 @@
 
  1.4.0     2026-11-28   joshua    A service call (turning a screen off and
                         claude    on).
+
+ 1.5.0     2026-12-06   joshua    Watching motion sensors, so a screen wakes
+                        claude    when someone walks in.
 ===============================================================================
 */
 
@@ -250,11 +253,91 @@ export function makeHomeAssistant({
       body: { entity_id: entity, item: uid, status: done ? 'completed' : 'needs_action' }
     });
 
+  // ---------------------------------- //
+  // | Motion sensors, as they turn on | //
+  // ---------------------------------- //
+  // One kept websocket for the motion sensors the screens wake on           //
+  // (server/motion.ts): a trigger on each going to "on". When Home          //
+  // Assistant restarts or the connection drops, it connects again after     //
+  // reconnectMs and subscribes again. The function it returns stops it.     //
+  function watchOn(entities: string[], on: (entity: string) => void, reconnectMs = 30000): () => void {
+    let stopped = false;
+    let sock: WebSocket | null = null;
+    let timer: NodeJS.Timeout | null = null;
+    const again = () => {
+      sock = null;
+      if (stopped || timer) return;
+      timer = setTimeout(() => {
+        timer = null;
+        open();
+      }, reconnectMs);
+      timer.unref?.();
+    };
+    const open = () => {
+      if (stopped || !entities.length) return;
+      let s: WebSocket;
+      try {
+        s = new WebSocket(ws);
+      } catch {
+        return again();
+      }
+      sock = s;
+      s.onerror = () => s.close();
+      s.onclose = () => {
+        if (sock === s) again();
+      };
+      s.onmessage = ev => {
+        let m: { type: string; event?: { variables?: { trigger?: { entity_id?: unknown } } } };
+        try {
+          m = JSON.parse(String(ev.data));
+        } catch {
+          return;
+        }
+        if (m.type === 'auth_required') s.send(JSON.stringify({ type: 'auth', access_token: token }));
+        else if (m.type === 'auth_invalid') s.close();
+        else if (m.type === 'auth_ok')
+          s.send(
+            JSON.stringify({
+              id: 1,
+              type: 'subscribe_trigger',
+              trigger: { platform: 'state', entity_id: entities, to: 'on' }
+            })
+          );
+        else if (m.type === 'event') {
+          const e = m.event?.variables?.trigger?.entity_id;
+          if (typeof e === 'string' && entities.includes(e)) on(e);
+        }
+      };
+    };
+    open();
+    return () => {
+      stopped = true;
+      if (timer) clearTimeout(timer);
+      const s = sock;
+      sock = null;
+      try {
+        s?.close();
+      } catch {
+        /* already closed */
+      }
+    };
+  }
+  // the motion sensors (and any other on/off sensor) a screen can wake on
+  async function binarySensors(): Promise<{ id: string; name: string }[]> {
+    const states = await rest<{ entity_id: string; attributes?: { friendly_name?: string } }[]>('/states');
+    return states
+      .filter(s => s.entity_id.startsWith('binary_sensor.'))
+      .map(s => ({ id: s.entity_id, name: s.attributes?.friendly_name || s.entity_id }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }
+
   // a service call: { domain: 'homeassistant', name: 'turn_off', data: { entity_id } }
   const service = (domain: string, name: string, data: Record<string, unknown>) =>
     rest(`/services/${domain}/${name}`, { method: 'POST', body: data });
   return {
     service,
+    watchOn,
+    binarySensors,
     listPeople,
     person,
     calendars,

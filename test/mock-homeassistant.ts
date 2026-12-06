@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Tests | mock-homeassistant.ts
 ===============================================================================
- Version:   1.4.0
+ Version:   1.5.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-14
- Updated:   2026-11-28
+ Updated:   2026-12-06
 
  Purpose:
      A pretend Home Assistant, as the board sees it through the
@@ -29,6 +29,9 @@
 
  1.4.0     2026-11-28   joshua    Turning an entity off and on (a screen
                         claude    overnight).
+
+ 1.5.0     2026-12-06   joshua    Motion sensors, and a kept subscription to
+                        claude    them.
 ===============================================================================
 */
 
@@ -173,7 +176,9 @@ export function start(port: number) {
           state: String(t.items.filter(i => i.status === 'needs_action').length),
           attributes: { friendly_name: t.name }
         })),
-        { entity_id: 'light.kitchen', state: 'on', attributes: { friendly_name: 'Kitchen' } }
+        { entity_id: 'light.kitchen', state: 'on', attributes: { friendly_name: 'Kitchen' } },
+        { entity_id: 'binary_sensor.hall_motion', state: 'off', attributes: { friendly_name: 'Hall motion' } },
+        { entity_id: 'binary_sensor.kitchen_motion', state: 'off', attributes: { friendly_name: 'Kitchen motion' } }
       ]);
     }
     const cal = /^\/api\/calendars\/(calendar\.[a-z_]+)$/.exec(url.pathname);
@@ -214,6 +219,8 @@ export function start(port: number) {
     }
     json(404, { message: 'Not found' });
   });
+  // kept subscriptions (subscribe_trigger: server/motion.ts): each socket, its id and the entities it watches
+  const watching = new Set<{ sock: Duplex; send: (o: unknown) => void; id: number; entities: string[] }>();
   server.on('upgrade', (req, sock) => {
     if (req.url !== '/api/websocket') return sock.destroy();
     let ok = false;
@@ -229,6 +236,13 @@ export function start(port: number) {
         send({ id: m.id, type: 'result', success: false, error: { code: 'x', message } });
       const c = st.calendars[m.entity_id];
       if (m.type === 'config/auth/list') return reply(st.people);
+      if (m.type === 'subscribe_trigger') {
+        const w = { sock, send, id: m.id, entities: [m.trigger?.entity_id || []].flat() };
+        watching.add(w);
+        sock.on('close', () => watching.delete(w));
+        st.calls.push(`watch ${w.entities.join(',')}`);
+        return reply(null);
+      }
       if (m.type === 'todo/item/list') return reply({ items: st.todos[m.entity_id]?.items || [] });
       if (m.type === 'calendar/event/create') {
         if (!c || !(c.features & 1)) return fail('Calendar does not support event creation');
@@ -258,13 +272,34 @@ export function start(port: number) {
       fail('Unknown command');
     });
   });
-  return new Promise<{ server: http.Server; state: () => ReturnType<typeof freshState>; reset: () => void }>(done =>
+  return new Promise<{
+    server: http.Server;
+    state: () => ReturnType<typeof freshState>;
+    reset: () => void;
+    motion: (entity: string) => void;
+    dropSockets: () => void;
+  }>(done =>
     server.listen(port, '127.0.0.1', () =>
       done({
         server,
         state: () => st,
         reset: () => {
           st = freshState();
+        },
+        // a motion sensor turning on, to whoever subscribed to it
+        motion: (entity: string) => {
+          for (const w of watching)
+            if (w.entities.includes(entity))
+              w.send({
+                id: w.id,
+                type: 'event',
+                event: { variables: { trigger: { entity_id: entity, to_state: { state: 'on' } } } }
+              });
+        },
+        // Home Assistant restarting: every kept socket closes
+        dropSockets: () => {
+          for (const w of watching) w.sock.destroy();
+          watching.clear();
         }
       })
     )

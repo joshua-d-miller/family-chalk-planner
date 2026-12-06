@@ -96,6 +96,9 @@
                                   the settings (only the tests raise it).
                                   🏠 The Home Assistant page's settings.
 
+                                  Where each screen's motion comes from
+                                  (server/motion.ts).
+
                                   The month drawing itself in: on for a new
                                   board, off for one that updates (decided
                                   once).
@@ -138,6 +141,7 @@ import * as reminders from './reminders.ts';
 import * as timers from './timers.ts';
 import * as chalkNotes from './chalknotes.ts';
 import * as screenPower from './screenpower.ts';
+import * as motion from './motion.ts';
 import * as pantry from './pantry.ts';
 import * as media from './media.ts';
 import { makeHomeAssistant } from './homeassistant.ts';
@@ -489,13 +493,23 @@ reminders.setup({ app, db, clock, broadcast });
 timers.setup({ app, db, broadcast });
 chalkNotes.setup({ app, db, broadcast, who: req => who.whoOf(req) }); // chalk notes from a phone
 // a screen's overnight "turn the screen off", through Home Assistant or FreeKiosk
-screenPower.setup({
+const power = screenPower.setup({
   app,
   kv,
   ha,
   deviceOf: req => who.deviceOf(req),
   seal: boardSettings.seal,
   reveal: boardSettings.reveal
+});
+// where each screen's motion comes from: Fully Kiosk, a Home Assistant sensor or its camera
+motion.setup({
+  app,
+  kv,
+  ha,
+  deviceOf: req => who.deviceOf(req),
+  broadcast,
+  wakeNow: power.wakeNow,
+  ...(ENV.HA_RECONNECT_MS ? { reconnectMs: +ENV.HA_RECONNECT_MS } : {})
 });
 pantry.setup({ app, db, today: clock.today, broadcast });
 
