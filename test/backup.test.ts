@@ -5,7 +5,7 @@
  Version:   1.5.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-12-05
- Updated:   2026-12-05
+ Updated:   2026-12-06
 
  Purpose:
      Backups: tar files written and read back, and the admin console's
@@ -18,6 +18,9 @@
  -------   ----------   -------   --------------------------------------------
  1.5.0    2026-12-05   joshua    New file.
                         claude
+
+ 1.5.0    2026-12-06   joshua    Two restores back to back, in the same
+                        claude    second.
 ===============================================================================
 */
 
@@ -284,6 +287,41 @@ test('a backup restored: the board restarts as it was, and the restore can be un
   const { log } = await (await api('/api/security')).json();
   assert.ok(JSON.stringify(log).includes('backup.restore'), 'in Activity');
   assert.equal((await post('/api/backup/restore', { copy: '../chalkboard.db' })).status, 400);
+});
+
+test('two restores back to back, in the same second: each keeps its own copy, and both can be undone', async () => {
+  const backupDir = path.join(board.data, 'backup');
+  const kept = () =>
+    fs
+      .readdirSync(backupDir)
+      .filter(n => n.startsWith('chalkboard-before-restore-') && n.endsWith('.db'))
+      .sort();
+  const listed = async () =>
+    ((await (await api('/api/backup/copies')).json()).copies as { name: string }[]).map(c => c.name);
+  const was = kept();
+  const first = await restoreTar(saved);
+  assert.equal(first.status, 200, await first.clone().text());
+  await restarted();
+  const one = kept().find(n => !was.includes(n))!;
+  assert.ok(one, 'the first restore kept a copy');
+  // the second lands in the same second as a copy already there: the names for the next seconds are taken
+  const day = /^chalkboard-before-restore-(\d{4}-\d{2}-\d{2})-/.exec(one)![1];
+  const planted = Array.from({ length: 10 }, (_, i) => {
+    const t = new Date(Date.now() + i * 1000).toISOString().slice(11, 19).replace(/:/g, '');
+    return path.join(backupDir, `chalkboard-before-restore-${day}-${t}.db`);
+  }).filter(f => !fs.existsSync(f));
+  for (const f of planted) fs.copyFileSync(path.join(backupDir, one), f);
+  const second = await restoreTar(saved);
+  assert.equal(second.status, 200, (await second.clone().text()) + board.output().slice(-800));
+  await restarted();
+  const two = kept().find(n => !was.includes(n) && n !== one && !planted.includes(path.join(backupDir, n)))!;
+  assert.match(two, /-\d{6}-2\.db$/, 'its own name');
+  for (const f of planted) assert.ok(fs.readFileSync(f).equals(fs.readFileSync(path.join(backupDir, one))), 'kept');
+  assert.ok((await listed()).includes(two) && (await listed()).includes(one), 'both listed');
+  const undo = await post('/api/backup/restore', { copy: two });
+  assert.equal(undo.status, 200, await undo.clone().text());
+  await restarted();
+  for (const f of planted) fs.rmSync(f);
 });
 
 test('a restore set aside is swapped in when the board starts, key first', () => {

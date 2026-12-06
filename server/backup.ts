@@ -5,7 +5,7 @@
  Version:   1.5.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-06
- Updated:   2026-12-05
+ Updated:   2026-12-06
 
  Purpose:
      Nightly snapshot of the database (a consistent copy, taken while the
@@ -43,6 +43,10 @@
                         claude    one .tar with the database, the key and the
                                   pictures; a restore is checked, kept undoable
                                   and swapped in as the board starts again.
+
+ 1.5.0    2026-12-06   joshua    A second restore in the same second keeps
+                        claude    its own copy (-2, -3), never stopping on
+                                  or overwriting the first.
 ===============================================================================
 */
 
@@ -167,7 +171,7 @@ export function setup({
 // it is now is kept as a copy (so it can be undone), the pictures are added //
 // to media/, and the database and key are set aside in data/restore/ for    //
 // applyRestore() to swap in when the board starts again.                    //
-const COPY = /^chalkboard-(?:before-restore-)?(\d{4}-\d{2}-\d{2})(?:-\d{6})?\.db$/;
+const COPY = /^chalkboard-(?:before-restore-)?(\d{4}-\d{2}-\d{2})(?:-\d{6}(?:-\d{1,3})?)?\.db$/;
 const NAME = /^(?!\.\.?$)[\w.-]{1,100}$/;
 const MAX_UPLOAD = 2 * 1024 ** 3;
 const NOT_BACKUP = 'That isn’t a board backup';
@@ -370,7 +374,12 @@ function routes({
       // 2. the board as it is now, kept so this can be undone
       const stamp = new Date().toISOString().slice(11, 19).replace(/:/g, '');
       fs.mkdirSync(backupDir, { recursive: true });
-      const before = path.join(backupDir, `chalkboard-before-restore-${today()}-${stamp}.db`);
+      // a second restore in the same second gets -2, -3: a kept copy is never overwritten
+      const named = (n: number) =>
+        path.join(backupDir, `chalkboard-before-restore-${today()}-${stamp}${n > 1 ? '-' + n : ''}.db`);
+      let n = 1;
+      while (fs.existsSync(named(n))) n++;
+      const before = named(n);
       vacuumInto(before);
       fs.chmodSync(before, 0o600);
       if (keyFile && fs.existsSync(keyFile)) fs.copyFileSync(keyFile, before + '.key');
