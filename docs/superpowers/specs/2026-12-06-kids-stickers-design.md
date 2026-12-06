@@ -117,8 +117,8 @@ deleted.
 **Words:** English and Spanish; the user guide's ⭐ Pictures part and a kid's-tablet part; CHANGELOG.
 
 ## Builder's calls (Claude's, for Josh to check)
-- The plan's order: step 10's HTTPS guide is written before this step, so "Works best over HTTPS" has
-  somewhere to point (proposed to Josh; he asked for HTTPS where possible).
+- "Works best over HTTPS" points to the HTTPS guide already in `docs/install.md` (5. HTTPS and a nice name);
+  step 10 still adds the network-name guide, so the plan's order stays.
 - Only signed-in grown-ups approve; the family screen keeps its own straight away (Josh) but doesn't approve.
 - The kid is stored by the board's person id (what a kid's tablet matches on: two kids with one name, or a
   renamed kid, still see only their own) and by first name as text, so the file reads on its own.
