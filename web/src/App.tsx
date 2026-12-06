@@ -5,7 +5,7 @@
  Version:   1.5.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-07
- Updated:   2026-12-05
+ Updated:   2026-12-06
 
  Purpose:
      Which page this is, and whether this screen may see it (else: sign
@@ -73,6 +73,8 @@
  1.5.0    2026-12-05   joshua    The 🍎 School lunch page.
                         claude
                                   /home-assistant: the 🏠 Home Assistant page.
+
+                                  /stickers: 🖍️ My stickers.
 ===============================================================================
 */
 
@@ -112,7 +114,8 @@ const LATER = {
   reminders: later(() => import('./pages/Reminders.tsx').then(m => m.Reminders)),
   timers: later(() => import('./pages/Timers.tsx').then(m => m.Timers)),
   albums: later(() => import('./pages/Albums.tsx').then(m => m.Albums)),
-  'home-assistant': later(() => import('./pages/HomeAssistant.tsx').then(m => m.HomeAssistant))
+  'home-assistant': later(() => import('./pages/HomeAssistant.tsx').then(m => m.HomeAssistant)),
+  stickers: later(() => import('./pages/MyStickers.tsx').then(m => m.MyStickers))
 };
 // a page swiped to from the calendar: swipes go on through the pinned pages, or back (lib/swipePages.ts)
 function PageSwipes({ here }: { here: string }) {

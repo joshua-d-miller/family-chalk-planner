@@ -5,7 +5,7 @@
  Version:   1.5.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-06
- Updated:   2026-12-05
+ Updated:   2026-12-06
 
  Purpose:
      The pages themselves: the board page (wall, tablet and phone chores),
@@ -81,6 +81,8 @@
                                   into its page as it's sent.
                                   /lunch: the 🍎 School lunch page.
                                   /home-assistant: the 🏠 Home Assistant page.
+
+                                  /stickers: a kid's 🖍️ My stickers.
 ===============================================================================
 */
 
@@ -162,6 +164,7 @@ type Kind =
   | 'pantry'
   | 'jars'
   | 'albums'
+  | 'stickers'
   | 'settings';
 const app = (name: string, path: string) => ({
   name,
@@ -184,6 +187,7 @@ export const APP_PAGES = [
   'pantry',
   'jars',
   'albums',
+  'stickers',
   'settings'
 ];
 const manifests = (title: string): Record<Kind, Record<string, string>> => ({
@@ -196,6 +200,7 @@ const manifests = (title: string): Record<Kind, Record<string, string>> => ({
   pantry: app('Pantry', 'pantry'),
   jars: app('Reward jars', 'jars'),
   albums: app('Albums', 'albums'),
+  stickers: app('My stickers', 'stickers'),
   myday: app('My day', 'myday'),
   note: app('Chalk note', 'note'),
   settings: app('Settings', 'settings'),

@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | Pages | Chores.tsx
 ===============================================================================
- Version:   1.4.0
+ Version:   1.5.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-07
- Updated:   2026-11-28
+ Updated:   2026-12-06
 
  Purpose:
      Chores: today's, this week's and this month's, a column per person
@@ -55,6 +55,10 @@
  1.4.0     2026-11-28   joshua    Morning and bedtime routines above the
                         claude    lists; a chore's picture; on a kid's tablet,
                                   the timers running now.
+
+ 1.5.0     2026-12-06   joshua    On a kid's tablet, while Kids' stickers are
+                        claude    on: 📷 Make a sticker (it waits for a
+                                  grown-up) and 🖍️ My stickers.
 ===============================================================================
 */
 
@@ -74,6 +78,10 @@ import { ChoresEditor } from './ChoresEditor.tsx';
 import { Routines } from './Routines.tsx';
 import { RunningTimers } from '../ui/TimerRing.tsx';
 import { clipSrc } from '../board/clip.ts';
+import { useKids } from '../board/draw/KidsPack.tsx';
+import { StickerMaker } from '../board/draw/StickerMaker.tsx';
+import { navigate } from '../lib/nav.ts';
+import { kidOf } from '../lib/who.ts';
 import './chores.css';
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
@@ -207,6 +215,11 @@ export function Chores({ who }: { who: Who | null }) {
             .join(' & ')
         : g.who.map(id => names[id]).join(' & ');
 
+  // a kid's tablet, while Kids' stickers are on: 📷 a sticker from a drawing (waits for a grown-up), and theirs
+  const kids = useKids();
+  const [making, setMaking] = useState(false);
+  const kid = (kidOf(who) && d?.mine && names[d.mine]) || null;
+  const stickers = !!kid && !!kids.data?.on;
   const title = d?.mine && names[d.mine] ? `${names[d.mine]}’s chores` : 'Chores';
   return (
     <Page
@@ -221,6 +234,16 @@ export function Chores({ who }: { who: Who | null }) {
               ✎ Change the list
             </Btn>
           )}
+          {stickers && (
+            <>
+              <Btn id="chSticker" onClick={() => setMaking(true)}>
+                📷 Make a sticker
+              </Btn>
+              <Btn id="chMine" onClick={() => navigate('stickers')}>
+                🖍️ My stickers
+              </Btn>
+            </>
+          )}
           {back && shell.kind === 'none' && (
             <Btn id="chBack" onClick={goBack}>
               📅 Calendar
@@ -233,6 +256,9 @@ export function Chores({ who }: { who: Who | null }) {
         <div className="chcd">
           <CountdownCard c={next} sleeps={sleeps} chain />
         </div>
+      )}
+      {making && kid && (
+        <StickerMaker kid={kid} bg={0} onClose={() => setMaking(false)} onDone={() => setMaking(false)} />
       )}
       {d?.mine && <RunningTimers />}
       {d && <Routines d={d} can={can} tick={tick} big={!!d.mine} />}

@@ -260,3 +260,115 @@ test('a sticker set Just for them, or deleted, leaves an empty spot on the board
   expect(w.errors).toEqual([]);
   await board.admin.post('/api/art/clear', { ym });
 });
+
+// ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
+// A kid's tablet: 📷 Make a sticker, and 🖍️ My stickers
+const kidsHere = (board: { admin: { post: (p: string, b: unknown) => Promise<Response> } }) =>
+  board.admin.post('/api/chores/people', {
+    people: [
+      { id: 'mom', name: 'Mom' },
+      { id: 'k1', name: 'Theo', kid: true },
+      { id: 'k2', name: 'Ada', kid: true }
+    ]
+  });
+
+test('a kid makes a sticker: it waits for a grown-up, and shows in My stickers', async ({ as, board }) => {
+  await kidsHere(board);
+  const kid = await as('kid:k1', { context: { viewport: { width: 1280, height: 800 } } });
+  await kid.getByRole('button', { name: '📷 Make a sticker' }).click();
+  const sm = kid.locator('#stickerSheet');
+  await sm
+    .locator('#smFile')
+    .setInputFiles({ name: 'drawing.png', mimeType: 'image/png', buffer: await drawingPhoto(kid) });
+  await sm.locator('#smNext').click();
+  await expect(sm.locator('#smSvg path').first()).toBeVisible({ timeout: 10000 });
+  await expect(sm.locator('#smWhose')).toHaveCount(0); // it's theirs
+  await sm.locator('#smName').fill('Theo’s tiger');
+  await sm.getByRole('button', { name: 'Send it to a grown-up' }).click();
+  await expect(sm).toBeHidden();
+  await kid.getByRole('button', { name: '🖍️ My stickers' }).click();
+  const tile = kid.locator('#myStickers .mytile', { hasText: 'Theo’s tiger' });
+  await expect(tile).toBeVisible();
+  await expect(tile).toContainText('Waiting for a grown-up');
+  await expect.poll(() => tile.locator('img').evaluate(i => (i as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  const all = (await (await board.admin.api('/api/kids/drawings')).json()).drawings;
+  const d = all.find((x: { name: string }) => x.name === 'Theo’s tiger');
+  expect([d.status, d.kid_id]).toEqual(['waiting', 'k1']);
+  expect(kid.errors).toEqual([]);
+});
+
+test('a kid sees only their own stickers', async ({ as, board }) => {
+  await kidsHere(board);
+  await board.admin.post('/api/kids/drawings', {
+    name: 'Ada’s cat',
+    kid_id: 'k2',
+    width: 100,
+    height: 60,
+    fill: 'M10 10 L90 10 L90 50 Z',
+    lines: ''
+  });
+  await board.admin.post('/api/kids/drawings', {
+    name: 'Theo’s dog',
+    kid_id: 'k1',
+    width: 100,
+    height: 60,
+    fill: 'M10 10 L90 10 L90 50 Z',
+    lines: ''
+  });
+  const kid = await as('kid:k1', { path: '/stickers' });
+  await expect(kid.locator('#myStickers .mytile', { hasText: 'Theo’s dog' })).toBeVisible();
+  await expect(kid.locator('#myStickers .mytile', { hasText: 'Theo’s dog' })).not.toContainText('Waiting');
+  await expect(kid.locator('#myStickers')).not.toContainText('Ada’s cat');
+  expect(kid.errors).toEqual([]);
+});
+
+test('a kid deletes one of theirs only after saying yes twice', async ({ as, board }) => {
+  await kidsHere(board);
+  await board.admin.post('/api/kids/drawings', {
+    name: 'Theo’s boat',
+    kid_id: 'k1',
+    width: 100,
+    height: 60,
+    fill: 'M10 10 L90 10 L90 50 Z',
+    lines: ''
+  });
+  const kid = await as('kid:k1', { path: '/stickers' });
+  const tile = kid.locator('#myStickers .mytile', { hasText: 'Theo’s boat' });
+  const ask = kid.locator('#myAsk');
+  // Delete, then Keep it: still there
+  await tile.getByRole('button', { name: 'Delete' }).click();
+  await expect(ask).toContainText('Delete your Theo’s boat?');
+  await expect(ask.locator('button')).toHaveText(['Keep it', 'Delete']);
+  await ask.getByRole('button', { name: 'Keep it' }).click();
+  await expect(ask).toHaveCount(0);
+  // Delete, then No at the second question (the buttons swapped round)
+  await tile.getByRole('button', { name: 'Delete' }).click();
+  await ask.getByRole('button', { name: 'Delete', exact: true }).click();
+  await expect(ask).toContainText('Are you really sure? It’ll be gone for good');
+  await expect(ask.locator('button')).toHaveText(['Delete it for good', 'No, keep it']);
+  await ask.getByRole('button', { name: 'No, keep it' }).click();
+  await expect(tile).toBeVisible();
+  // yes, twice: gone
+  await tile.getByRole('button', { name: 'Delete' }).click();
+  await ask.getByRole('button', { name: 'Delete', exact: true }).click();
+  await ask.getByRole('button', { name: 'Delete it for good' }).click();
+  await expect(tile).toHaveCount(0);
+  const all = (await (await board.admin.api('/api/kids/drawings')).json()).drawings;
+  expect(all.some((x: { name: string }) => x.name === 'Theo’s boat')).toBe(false);
+  expect(kid.errors).toEqual([]);
+});
+
+test('with Kids’ stickers off, a kid’s tablet shows neither button', async ({ as, board }) => {
+  await kidsHere(board);
+  const kid = await as('kid:k1', { context: { viewport: { width: 1280, height: 800 } } });
+  await expect(kid.getByRole('button', { name: '📷 Make a sticker' })).toBeVisible();
+  // the board's answer with the switch off (turning it off for real restarts the board: test/kids.test.ts)
+  await kid.route('**/api/kids/drawings', async r =>
+    r.fulfill({ json: { ...(await (await r.fetch()).json()), on: false } })
+  );
+  await kid.reload();
+  await expect(kid.locator('#chTabs, .empty').first()).toBeVisible();
+  await expect(kid.getByRole('button', { name: '📷 Make a sticker' })).toHaveCount(0);
+  await expect(kid.getByRole('button', { name: '🖍️ My stickers' })).toHaveCount(0);
+  expect(kid.errors).toEqual([]);
+});

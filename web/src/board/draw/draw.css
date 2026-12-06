@@ -842,3 +842,60 @@
   gap: 4px;
   font-size: 14px;
 }
+
+/* 🖍️ My stickers, on a kid's tablet: big tiles, and the delete asked twice */
+.mygrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 14px;
+  padding: 8px 0;
+}
+.mytile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+}
+.mytile img {
+  width: 100%;
+  height: 140px;
+  object-fit: contain;
+}
+.mytile b {
+  font-size: 1.15em;
+  text-align: center;
+}
+.mytile .mywait {
+  color: #f3cf3a;
+}
+.myback {
+  /* the page behind, dimmed and out of reach while it asks */
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(0, 0, 0, 0.55);
+}
+.myask {
+  position: fixed;
+  left: 50%;
+  top: 40%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  max-width: 90vw;
+  padding: 20px 24px;
+  border-radius: 16px;
+  background: #2b2f2c;
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.6);
+}
+.myask p {
+  flex-basis: 100%;
+  margin: 0 0 6px;
+  text-align: center;
+  font-size: 1.2em;
+}

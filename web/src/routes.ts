@@ -4,7 +4,7 @@
 ===============================================================================
  Version:   1.5.0
  Author:    Joshua D. Miller, Colby Way, Claude
- Updated:   2026-12-05
+ Updated:   2026-12-06
 
  Purpose:
      Every page, for the router and the ☰ menu. `href` is relative to the
@@ -42,6 +42,9 @@
  1.5.0    2026-12-05   joshua    🍎 School lunch.
                         claude
                                   🏠 Home Assistant.
+
+                                  🖍️ My stickers (/stickers), a kid's tablet's
+                                  own; not in the ☰ menu.
 ===============================================================================
 */
 
@@ -88,6 +91,8 @@ export const PAGES: PageDef[] = [
   { id: 'jars', title: 'Reward jars', icon: '🫙', href: 'jars', need: RANK.view, group: 'pages' },
   // (only with more than one album: lib/albums.ts)
   { id: 'albums', title: 'Albums', icon: '📷', href: 'albums', need: RANK.view, group: 'pages' },
+  // a kid's tablet only, from its chores (not in the ☰ menu)
+  { id: 'stickers', title: 'My stickers', icon: '🖍️', href: 'stickers', need: RANK.view, group: 'board' },
   { id: 'settings', title: 'Settings', icon: '⚙️', href: 'settings', need: RANK.family, group: 'account' },
   { id: 'admin', title: 'Admin console', icon: '🛡️', href: 'admin', need: RANK.admin, group: 'account' }
 ];

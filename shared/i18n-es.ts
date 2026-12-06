@@ -46,6 +46,8 @@
                                   months in Draw; 🏠 the Home Assistant page;
                                   a stamp saved into a picture pack.
 
+                                  A kid's 📷 Make a sticker and 🖍️ My stickers.
+
                                   Kids' stickers.
 ===============================================================================
 */
@@ -1925,7 +1927,17 @@ const ES: Dict = {
   'Waiting for a grown-up': 'Esperando a un adulto',
   'No stickers yet. Tap 📷 From a drawing to make one from a drawing on paper.':
     'Aún no hay pegatinas. Toca 📷 De un dibujo para hacer una de un dibujo en papel.',
-  'Just for them (not on the board)': 'Solo para él o ella (no en el tablero)'
+  'Just for them (not on the board)': 'Solo para él o ella (no en el tablero)',
+  '📷 Make a sticker': '📷 Hacer una pegatina',
+  '🖍️ My stickers': '🖍️ Mis pegatinas',
+  'My stickers': 'Mis pegatinas',
+  'Delete your': '¿Borrar tu',
+  'Are you really sure? It’ll be gone for good': '¿De verdad? Se borrará para siempre',
+  'Delete it for good': 'Borrarla para siempre',
+  'No, keep it': 'No, guardarla',
+  'My stickers are on a kid’s own tablet.': 'Mis pegatinas están en la tableta de cada niño.',
+  'No stickers yet. Tap 📷 Make a sticker on your chores to make one from a drawing.':
+    'Aún no hay pegatinas. Toca 📷 Hacer una pegatina en tus tareas para hacer una de un dibujo.'
 };
 
 export default ES;
