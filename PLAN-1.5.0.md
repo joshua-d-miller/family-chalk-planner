@@ -264,7 +264,8 @@ rules then, and post the demo link.
   demo** (every screen and page: the wall, a family screen, a kid's tablet, the admin console); **nothing saved**
   (changes work while the page is open and are gone after; this replaces "remembers changes until Start over"
   above); **outside services shown with sample ones** (a sample calendar, not a note); **the board's own server
-  code runs in the demo** (not a hand-written stand-in); **GitHub Pages** from this repo. The spike: a service
+  code runs in the demo** (not a hand-written stand-in); **on Josh's site beside the docs, the way they get there now** (the release's `demo.zip`, which the
+  site's own build downloads: PLAN-1.3.0.md). The spike: a service
   worker ran the board's own `migrate`, kv, month, art, meals, jars, chores, styles, Notes, holidays, reminders,
   timers, pantry, chalk notes, favorites and the **calendar** code, on SQLite for the browser (in memory), behind
   the built page under `/demo/` (as GitHub Pages would serve it). What it took: a small stand-in for the part of
