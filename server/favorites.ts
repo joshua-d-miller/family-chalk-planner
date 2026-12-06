@@ -132,6 +132,9 @@
  1.5.0    2026-12-05   joshua    A screen's language: any in LANGUAGES.
                         claude    The school lunch menus a screen shows.
 
+                                  When nobody's around (idleoff), for each
+                                  screen.
+
                                   Each screen's switch for the month drawing
                                   itself in (/api/monthin), with the board's
                                   own default.
@@ -746,6 +749,21 @@ export function setup({
   screenSetting('backafter', v => [0, 1, 2, 5, 10].includes(v as number), 'Pick 0, 1, 2, 5 or 10 minutes');
   // the month drawing itself in on its first tap or wake in a new month (null: the board's own default)
   screenSetting('monthin', v => typeof v === 'boolean', 'Pick on or off', monthIn);
+  // when nobody's around: off after these quiet minutes, any time, except overnight ('day') or only then (null: never)
+  screenSetting(
+    'idleoff',
+    v => {
+      const o = v as Record<string, unknown>;
+      return (
+        !!o &&
+        typeof o === 'object' &&
+        Object.keys(o).length === 2 &&
+        [5, 15, 30, 60].includes(o.after as number) &&
+        ['any', 'day', 'night'].includes(o.when as string)
+      );
+    },
+    'Pick the minutes and when'
+  );
   // the school lunch menus it shows (server/lunch/lunch.ts); null: the board's own choice
   screenSetting(
     'lunchshow',

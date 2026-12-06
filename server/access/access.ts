@@ -143,6 +143,9 @@
                                   the one other site a page may show
                                   (frame-src); only admins change it.
 
+                                  A family screen sets its own when nobody's
+                                  around.
+
                                   /monthin: a screen's switch for the month
                                   drawing itself in.
 
@@ -777,6 +780,7 @@ export function setup(
     '/offhours', // what it does overnight: the slideshow, dimmed, black or nothing
     '/backafter', // how soon a page swiped to goes back to the calendar
     '/monthin', // the month drawing itself in
+    '/idleoff', // when nobody's around (server/favorites.ts)
     '/lunchshow', // the school lunch menus it shows
     '/weekview', // its 🗓️ Week: Split View, and what's under the week
     '/boardfit', // fill the screen, and the wooden frame
