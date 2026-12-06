@@ -38,7 +38,8 @@ export type Moment = {
   on: boolean; // this screen's switch, or the board's default
   awake: boolean; // not dark, dimmed or on the slideshow
   busy: boolean; // someone editing or drawing
-  still: boolean; // reduce motion, a slow wall, a week view, or no storage to remember it in
+  still: boolean; // reduce motion, a slow wall, or no storage to remember it in
+  week?: boolean; // a week view: it waits for the month to be shown
   nudged: boolean; // a tap on this screen, or its wake, since the month began
 };
 
@@ -49,7 +50,8 @@ export type Moment = {
 // tap opens nothing); remember: this month, quietly, without playing;     //
 // wait: nothing yet                                                       //
 export function decide(m: Moment): 'play' | 'ask' | 'remember' | 'wait' {
-  if (m.ym !== m.today || m.last === m.today) return 'wait';
+  // (not yet known, another month or a week shown, or already drawn in: the month isn't used up)
+  if (!m.today || m.ym !== m.today || m.week || m.last === m.today) return 'wait';
   if (m.last === null || !m.on || m.still) return 'remember';
   if (!m.awake || m.busy) return 'wait';
   return m.nudged ? 'play' : 'ask';

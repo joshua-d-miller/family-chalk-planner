@@ -381,8 +381,9 @@ test('with Kids’ stickers off, a kid’s tablet shows neither button', async (
   await kid.route('**/api/kids/drawings', async r =>
     r.fulfill({ json: { ...(await (await r.fetch()).json()), on: false } })
   );
-  await kid.reload();
-  await expect(kid.locator('#chTabs, .empty').first()).toBeVisible();
+  // (the board's answer has come, so the buttons had their chance to show)
+  await Promise.all([kid.waitForResponse(r => r.url().includes('/api/kids/drawings')), kid.reload()]);
+  await expect(kid.getByText('Theo’s chores')).toBeVisible();
   await expect(kid.getByRole('button', { name: '📷 Make a sticker' })).toHaveCount(0);
   await expect(kid.getByRole('button', { name: '🖍️ My stickers' })).toHaveCount(0);
   expect(kid.errors).toEqual([]);

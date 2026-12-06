@@ -74,3 +74,13 @@ test('the month turning on a screen that’s on: never at midnight, only at a ta
   assert.equal(decide(m({ last: '2026-11', today: '2026-11', ym: '2026-11' })), 'wait');
   assert.equal(decide(m({ last: '2026-11', today: '2026-12', ym: '2026-12' })), 'ask');
 });
+
+test('before the board says which month it is, nothing (never a blank month remembered)', () => {
+  assert.equal(decide(m({ ym: '', today: '', last: null })), 'wait');
+  assert.equal(decide(m({ ym: '', today: '', nudged: true })), 'wait');
+});
+
+test('a week view waits: the month draws in when the calendar is next shown', () => {
+  assert.equal(decide(m({ week: true, nudged: true })), 'wait');
+  assert.equal(decide(m({ week: true, last: null })), 'wait');
+});

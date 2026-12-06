@@ -708,10 +708,8 @@ export function Board({
     today: today?.ym || '',
     awake: !slides.on && !slides.cover,
     busy: !!editing || drawing,
-    still:
-      !!week ||
-      boardFit.low ||
-      (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)
+    week: !!week,
+    still: boardFit.low || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)
   });
   const monthInDone = useCallback(() => {
     monthIn.done();
