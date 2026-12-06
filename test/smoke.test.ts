@@ -98,6 +98,8 @@
 
  1.5.0    2026-12-05   joshua    Languages: the list decides what's picked
                         claude    and what the console can load.
+                                  🏠 The Home Assistant page: who changes it,
+                                  and what the pages may show.
 ===============================================================================
 */
 
@@ -767,4 +769,28 @@ test('languages: the list decides what a screen may pick and what the console ca
   for (const p of ['/i18n-xx.js', '/i18n-en.js', '/i18n-..%2Fconfig.js', '/i18n-..%2F..%2Fpackage.js'])
     assert.equal((await api(p)).status, 404, p);
   assert.equal((await post('/api/lang', { lang: null })).status, 200);
+});
+
+test('🏠 the Home Assistant page: admins set it, every screen reads it, and only its address may be shown', async () => {
+  const csp = async () => (await api('/home-assistant')).headers.get('content-security-policy') || '';
+  assert.equal((await api('/home-assistant')).status, 200);
+  assert.doesNotMatch(await csp(), /frame-src/, 'nothing framed until an address is set');
+  const page = { url: 'http://ha.local:8123', dashboards: [{ name: 'House', path: '/lovelace/0' }] };
+  assert.equal((await post('/api/hapage', { ...page, url: 'http://ha.local:8123/x' })).status, 400);
+  assert.equal((await post('/api/hapage', page)).status, 200);
+  assert.deepEqual(await (await api('/api/hapage')).json(), page);
+  assert.match(await csp(), /frame-src 'self' http:\/\/ha\.local:8123;/);
+  // a family screen reads it, but can't change it (in any letters)
+  const start = await fetch(base + '/api/pair/start', { method: 'POST', headers: { 'X-Chalk': '1' } });
+  const pairCookie = (start.headers.get('set-cookie') || '').split(';')[0];
+  const { code } = await start.json();
+  assert.equal((await post('/api/devices/approve', { code, name: 'Hall', role: 'family' })).status, 200);
+  const st = await fetch(base + '/api/pair/status', { headers: { cookie: pairCookie } });
+  const hall = client(base, st.headers.getSetCookie()[0].split(';')[0]);
+  assert.equal((await hall.api('/api/hapage')).status, 200);
+  for (const at of ['/api/hapage', '/api/HaPage'])
+    assert.equal((await hall.post(at, { url: 'http://evil.example', dashboards: page.dashboards })).status, 403, at);
+  // off again: nothing framed
+  assert.equal((await post('/api/hapage', { url: '', dashboards: [] })).status, 200);
+  assert.doesNotMatch(await csp(), /ha\.local|frame-src/);
 });

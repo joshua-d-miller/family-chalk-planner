@@ -80,6 +80,7 @@
                                   The console's language options are written
                                   into its page as it's sent.
                                   /lunch: the 🍎 School lunch page.
+                                  /home-assistant: the 🏠 Home Assistant page.
 ===============================================================================
 */
 
@@ -155,6 +156,7 @@ type Kind =
   | 'note'
   | 'meals'
   | 'lunch'
+  | 'home-assistant'
   | 'reminders'
   | 'timers'
   | 'pantry'
@@ -176,6 +178,7 @@ export const APP_PAGES = [
   'note',
   'meals',
   'lunch',
+  'home-assistant',
   'reminders',
   'timers',
   'pantry',
@@ -187,6 +190,7 @@ const manifests = (title: string): Record<Kind, Record<string, string>> => ({
   week: app('Week', 'week'),
   meals: app('Meal plan', 'meals'),
   lunch: app('School lunch', 'lunch'),
+  'home-assistant': app('Home Assistant', 'home-assistant'),
   reminders: app('Reminders', 'reminders'),
   timers: app('Timers', 'timers'),
   pantry: app('Pantry', 'pantry'),

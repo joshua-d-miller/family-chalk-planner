@@ -94,6 +94,7 @@
                                   before the database opens; an upload may
                                   take an hour. The request limit comes from
                                   the settings (only the tests raise it).
+                                  🏠 The Home Assistant page's settings.
 ===============================================================================
 */
 
@@ -124,6 +125,7 @@ import * as art from './art.ts';
 import * as theme from './theme.ts';
 import * as meals from './meals.ts';
 import * as lunch from './lunch/lunch.ts';
+import * as hapage from './hapage.ts';
 import * as jars from './jars.ts';
 import * as chores from './chores.ts';
 import * as reminders from './reminders.ts';
@@ -443,6 +445,8 @@ lunch.setup({
   dir: path.join(cfg.backupDir, 'media', 'lunch'),
   ...cfg.lunch
 });
+// 🏠 the Home Assistant page's settings
+hapage.setup({ app, kv, broadcast });
 const jarsOf = jars.setup({ app, db, broadcast });
 chores.setup({
   app,

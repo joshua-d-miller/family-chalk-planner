@@ -139,6 +139,9 @@
                                   Addresses are checked in lower case, as
                                   routes match them (/api/Users is
                                   /api/users).
+                                  🏠 The Home Assistant page: its address is
+                                  the one other site a page may show
+                                  (frame-src); only admins change it.
 ===============================================================================
 */
 
@@ -147,6 +150,7 @@ import path from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
 import type { Express, Request, Response } from 'express';
 import type { Kv } from '../kv.ts';
+import { haOrigin } from '../hapage.ts';
 import { describe, oneLine, openedByIp, parseCookies, privateAddress } from './http.ts';
 import type { ReqLike } from './http.ts';
 import { fmtCode, normCode, randCode, randomKey, safeEq, sha } from './secrets.ts';
@@ -616,7 +620,12 @@ export function setup(
   const CSP_APP =
     "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; media-src 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; base-uri 'self'";
   const APP_PATHS =
-    /^\/(|edit|week|chores|myday|note|settings|meals|lunch|reminders|timers|pantry|jars|albums|next\/[a-z-]+)$/; // (every page: test/smoke.test.ts)
+    /^\/(|edit|week|chores|myday|note|settings|meals|lunch|home-assistant|reminders|timers|pantry|jars|albums|next\/[a-z-]+)$/; // (every page: test/smoke.test.ts)
+  // 🏠 the Home Assistant page: the one other site shown inside the pages, the address the admin gave
+  const appCsp = () => {
+    const ha = haOrigin(kv);
+    return ha ? CSP_APP.replace("object-src 'none';", `object-src 'none'; frame-src 'self' ${ha};`) : CSP_APP;
+  };
   const CSP_OTHER = "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'";
   app.use((req, res, next) => {
     res.set({
@@ -635,7 +644,7 @@ export function setup(
         : /^\/classic(\/(edit|chores))?$/.test(p)
           ? CSP_BOARD
           : APP_PATHS.test(p)
-            ? CSP_APP
+            ? appCsp()
             : CSP_OTHER
     );
     if (/^\/api\/(whoami|account|users|devices|security|pair|passkey|ha\/)/.test(p))
@@ -789,15 +798,16 @@ export function setup(
     if (PUBLIC.some(r => r.test(at)) || SELF.some(r => r.test(at))) return next();
     // which language (a screen not paired yet shows its pairing code in the board's language)
     if (!write && at === '/lang') return next();
-    const need = ADMIN.some(r => r.test(at))
-      ? RANK.admin
-      : !write
-        ? RANK.view
-        : FAMILY_POSTS.has(at)
-          ? RANK.family
-          : at === '/screen-error' || at === '/screen-status' || at === '/screen/power'
-            ? RANK.view // (a screen's own: what it reports, and its screen off and on: server/screenpower.ts)
-            : RANK.editor;
+    const need =
+      ADMIN.some(r => r.test(at)) || (write && at === '/hapage') // (🏠 every screen reads it; admins change it)
+        ? RANK.admin
+        : !write
+          ? RANK.view
+          : FAMILY_POSTS.has(at)
+            ? RANK.family
+            : at === '/screen-error' || at === '/screen-status' || at === '/screen/power'
+              ? RANK.view // (a screen's own: what it reports, and its screen off and on: server/screenpower.ts)
+              : RANK.editor;
     const have = rankOf(req);
     if (have >= need) return next();
     if (write && at === '/chores/check' && kidOf(req)) return next(); // a kid's tablet: only their own (checked in the route)
