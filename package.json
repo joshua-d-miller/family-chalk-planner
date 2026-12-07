@@ -13,10 +13,10 @@
     "test:homeassistant": "playwright test -c playwright.homeassistant.config.ts",
     "build": "vite build",
     "dev:web": "vite",
-    "typecheck": "node node_modules/typescript-7/bin/tsc -p tsconfig.json && node node_modules/typescript-7/bin/tsc -p test/tsconfig.json && node node_modules/typescript-7/bin/tsc -p web/tsconfig.json",
+    "typecheck": "node node_modules/typescript-7/bin/tsc -p tsconfig.json && node node_modules/typescript-7/bin/tsc -p test/tsconfig.json && node node_modules/typescript-7/bin/tsc -p web/tsconfig.json && node node_modules/typescript-7/bin/tsc -p demo/tsconfig.json",
     "lint": "eslint .",
-    "format": "prettier --write --no-error-on-unmatched-pattern \"server/**/*.ts\" \"shared/**/*.ts\" \"test/**/*.ts\" \"web/**/*.{ts,tsx,css}\" \"*.config.ts\"",
-    "format:check": "prettier --check --no-error-on-unmatched-pattern \"server/**/*.ts\" \"shared/**/*.ts\" \"test/**/*.ts\" \"web/**/*.{ts,tsx,css}\" \"*.config.ts\""
+    "format": "prettier --write --no-error-on-unmatched-pattern \"server/**/*.ts\" \"shared/**/*.ts\" \"test/**/*.ts\" \"web/**/*.{ts,tsx,css}\" \"demo/**/*.ts\" \"*.config.ts\"",
+    "format:check": "prettier --check --no-error-on-unmatched-pattern \"server/**/*.ts\" \"shared/**/*.ts\" \"test/**/*.ts\" \"web/**/*.{ts,tsx,css}\" \"demo/**/*.ts\" \"*.config.ts\""
   },
   "engines": {
     "node": ">=22.18"
@@ -110,13 +110,18 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
     "@eslint/js": "10.0.1",
+    "@noble/ciphers": "^2.4.0",
+    "@noble/hashes": "^2.5.0",
     "@playwright/test": "1.65.1",
+    "@sqlite.org/sqlite-wasm": "^3.54.1-build1",
     "@types/express": "5.0.6",
     "@types/node": "22.20.5",
     "@types/qrcode": "^1.5.6",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.0",
+    "buffer": "^6.0.3",
+    "esbuild": "^0.28.2",
     "eslint": "10.15.0",
     "globals": "17.14.0",
     "prettier": "3.10.1",

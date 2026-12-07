@@ -2,9 +2,9 @@
 ===============================================================================
  Family Chalk Planner | Build | eslint.config.js
 ===============================================================================
- Version:   0.13.0
+ Version:   1.5.0
  Author:    Joshua D. Miller, Colby Way, Claude
- Updated:   2026-11-07
+ Updated:   2026-12-07
 
  Purpose:
      The lint rules for the server, the tests and the screens (React).
@@ -24,6 +24,9 @@
                                   The new screens (React + TypeScript): meal
                                   plan, reminders, timers, pantry, jars and
                                   chores.
+
+ 1.5.0     2026-12-07   joshua    Lint the demo too (demo/), not its
+                        claude    build (demo-dist/).
 ===============================================================================
 */
 
@@ -32,7 +35,7 @@ import tseslint from 'typescript-eslint';
 import globals from 'globals';
 
 export default tseslint.config(
-  { ignores: ['node_modules/', 'public/', 'data/', 'test-results/', 'playwright-report/', 'test-results-ha/', 'playwright-report-ha/', 'web/dist/'] },
+  { ignores: ['node_modules/', 'public/', 'data/', 'test-results/', 'playwright-report/', 'test-results-ha/', 'playwright-report-ha/', 'web/dist/', 'demo-dist/'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
