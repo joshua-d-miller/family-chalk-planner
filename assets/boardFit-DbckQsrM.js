@@ -1,0 +1,2 @@
+import{d as e}from"./Sheet-Cooy-SBH.js";import{n as t,r as n}from"./live-HwBB38GX.js";function r(){let e=n(`api/boardfit`,[`boardfit`]).data;return{fill:!!e?.fill,noFrame:!!e?.noFrame,low:!!e?.low}}async function i(n){await e(`api/boardfit`,n),t(`boardfit`)}export{r as n,i as t};
+//# sourceMappingURL=boardFit-DbckQsrM.js.map
