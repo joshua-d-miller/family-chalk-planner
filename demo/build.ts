@@ -138,16 +138,19 @@ const COMMON: esbuild.BuildOptions = {
 };
 
 // The bundle for the Node tests: SQLite loaded by Node itself (its Node build), into a folder inside the
-// board's (so it finds node_modules). Answers the file's path.
+// board's (so it finds node_modules). Answers the file's path. (Test files run at once each build it: each into
+// its own file, then put in place whole, so none reads another's half-written one.)
 export async function bundleForNode(): Promise<string> {
   const out = path.join(ROOT, 'node_modules/.cache/fcp-demo/board.mjs');
+  const mine = out.replace(/\.mjs$/, `-${process.pid}.mjs`);
   await esbuild.build({
     ...COMMON,
     entryPoints: [at('entry-node.ts')],
     format: 'esm',
-    outfile: out,
+    outfile: mine,
     external: ['@sqlite.org/sqlite-wasm'],
     plugins: [demoPlugin(shippedFiles)]
   });
+  fs.renameSync(mine, out);
   return out;
 }
