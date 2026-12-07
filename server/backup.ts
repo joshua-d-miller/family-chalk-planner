@@ -5,7 +5,7 @@
  Version:   1.5.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-06
- Updated:   2026-12-06
+ Updated:   2026-12-07
 
  Purpose:
      Nightly snapshot of the database (a consistent copy, taken while the
@@ -44,6 +44,8 @@
                                   pictures; a restore is checked, kept undoable
                                   and swapped in as the board starts again.
 
+                                  Tidied what GitHub code scanning flagged.
+
                                   The kids' drawings: a nightly copy, in a
                                   whole-board backup, and their own download
                                   and restore (a whole-board restore leaves
@@ -66,6 +68,7 @@ import { inside, readIfThere, writeWhole } from './files.ts';
 import { readTar, writeTar } from './tar.ts';
 import { SCHEMA_VERSION } from './migrations.ts';
 import { KIDS_FILE, KIDS_VERSION } from './kids.ts';
+import { oneLine } from './access/http.ts';
 
 const KEEP_SNAPSHOTS = 14;
 
@@ -473,7 +476,7 @@ function routes({
       fs.writeFileSync(path.join(staged, 'about.json'), JSON.stringify({ from, before: path.basename(before) }));
       fs.renameSync(staged, restore);
       audit(req, 'backup.restore', { target: from, detail: hasKey ? 'with its key' : undefined });
-      console.log(`Chalk Planner: restoring ${from}; the board as it was is in ${path.basename(before)}`);
+      console.log(oneLine(`Chalk Planner: restoring ${from}; the board as it was is in ${path.basename(before)}`));
       res.json({ restarting: true });
       restarting = true;
       setTimeout(() => process.exit(3), 400); // the service manager starts it again (deploy/docker-entrypoint.sh, systemd)
@@ -582,7 +585,7 @@ function routes({
       fs.chmodSync(staged, 0o600);
       fs.renameSync(staged, kidsFile); // in one step: a request sees the old file or the new one
       audit(req, 'backup.restore', { target: from, detail: 'the kids’ drawings' });
-      console.log(`Chalk Planner: the kids’ drawings restored from ${from}`);
+      console.log(oneLine(`Chalk Planner: the kids’ drawings restored from ${from}`));
       res.json({ ok: true, before: before && path.basename(before) });
     } catch (e) {
       const status = (e as { status?: number }).status;

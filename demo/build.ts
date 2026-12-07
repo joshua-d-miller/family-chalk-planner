@@ -29,6 +29,8 @@
  -------   ----------   -------   --------------------------------------------
  1.5.0     2026-12-07   joshua    New file.
                         claude
+
+                                  Tidied what GitHub code scanning flagged.
 ===============================================================================
 */
 
@@ -212,7 +214,7 @@ export function demoPage(html: string, depth: number): string {
       `<base href="${base}">\n<link rel="stylesheet" href="bar.css">\n<script src="bar.js"></script>`
     )
     .replace(/(<meta name="board-version" content=")[^"]*"/, `$1${VERSION}"`)
-    .replace(/<script\b([^>]*)>/g, (tag, attrs: string) => {
+    .replace(/<script\b([^>]*)>/gi, (tag, attrs: string) => {
       if (/\bsrc="bar\.js"/.test(attrs)) return tag;
       if (/\btype="module"/.test(attrs)) return `<script${attrs.replace(/\btype="module"/, 'type="demo/module"')}>`;
       if (/\btype=/.test(attrs)) return tag; // (data, not a script)

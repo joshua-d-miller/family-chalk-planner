@@ -63,6 +63,9 @@ one also appear on the GitHub Releases page. Versions follow [semantic versionin
 - **Security fix:** the admin console's settings, people and security could be reached by a signed-in screen
   that wrote the address in other capital letters (like `/api/Users`) or with a `/` on the end. Capital letters
   still work in addresses (`/Admin`, `/Edit`), and now get the same checks.
+- **Fixed:** tidied what GitHub's code scanning flagged: the board's log lines can't be split by a name or a
+  message from outside, a dark doodle's and a sticker's colour can only be a colour, and the demo's random numbers
+  are even.
 - **Fixed:** a kid's sticker just placed could stay drawing itself in, instead of becoming its picture, when the
   board changed again in those first seconds (most often in Firefox).
 - **Fixed:** a picture couldn't be placed while the board was asking whether to hide the events under some art:

@@ -5,7 +5,7 @@
  Version:   1.5.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-06
- Updated:   2026-12-06
+ Updated:   2026-12-07
 
  Purpose:
      Pictures to place on the board:
@@ -62,6 +62,8 @@
 
  1.5.0     2026-12-06   joshua    A doodle's white chalk in a color that reads
                         claude    on a light board ("dd-snowman--5a5a55").
+
+                                  Tidied what GitHub code scanning flagged.
 ===============================================================================
 */
 
@@ -272,7 +274,7 @@ export function setup({ app, cacheDir, kv }: { app: Express; cacheDir: string; k
       return res
         .set('Cache-Control', FOREVER)
         .type('image/svg+xml')
-        .send(svg.replaceAll('#EDEAE0', '#' + dark[2]));
+        .send(svg.replaceAll('#EDEAE0', '#' + parseInt(dark[2], 16).toString(16).padStart(6, '0')));
     }
     const file = styles.fileOf(name);
     if (file)

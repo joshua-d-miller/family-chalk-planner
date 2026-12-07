@@ -5,7 +5,7 @@
  Version:   1.5.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-06
- Updated:   2026-12-06
+ Updated:   2026-12-07
 
  Purpose:
      The pages themselves: the board page (wall, tablet and phone chores),
@@ -82,6 +82,8 @@
                                   /lunch: the 🍎 School lunch page.
                                   /home-assistant: the 🏠 Home Assistant page.
 
+                                  Tidied what GitHub code scanning flagged.
+
                                   /stickers: a kid's 🖍️ My stickers.
 ===============================================================================
 */
@@ -96,7 +98,7 @@ import { ICONS } from './icons.ts';
 import { inside } from './files.ts';
 import { CSP_BOARD } from './access/access.ts';
 import { BOARD_FONTS, CLASSIC_FONT } from '../shared/fonts.ts';
-import { LANGUAGES, isLanguage } from '../shared/languages.ts';
+import { LANGUAGES } from '../shared/languages.ts';
 
 const require = createRequire(import.meta.url);
 
@@ -475,8 +477,8 @@ export function setup({
     };
     app.get('/i18n.js', (_req, res, next) => sendJs('i18n.ts', res, next));
     app.get('/i18n-:code.js', (req, res, next) => {
-      const code = req.params.code;
-      if (!isLanguage(code) || code === 'en') return next();
+      const code = LANGUAGES.find(([c]) => c === req.params.code)?.[0]; // (the list's own string, for the path)
+      if (!code || code === 'en') return next();
       sendJs(`i18n-${code}.ts`, res, next);
     });
     // the languages to pick from in ⚙️ Board (and, copied from there, for each screen in 📺 Screens): written

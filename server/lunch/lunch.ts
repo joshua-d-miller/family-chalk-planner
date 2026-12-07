@@ -5,7 +5,7 @@
  Version:   1.5.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-12-05
- Updated:   2026-12-05
+ Updated:   2026-12-07
 
  Purpose:
      School lunch: the menus (one for each school, each for some of the
@@ -33,6 +33,8 @@
  -------   ----------   -------   --------------------------------------------
  1.5.0    2026-12-05   joshua    New file.
                         claude
+
+                                  Tidied what GitHub code scanning flagged.
 ===============================================================================
 */
 
@@ -49,6 +51,7 @@ import { picturesInPdf } from './pdf.ts';
 import { readMenu } from './ocr.ts';
 import type { MenuDay } from './layout.ts';
 import { nutrisliceLink, nutrisliceWeek, daysFromNutrislice } from './nutrislice.ts';
+import { oneLine } from '../access/http.ts';
 
 type Month = { ym: string; state: 'reading' | 'ok' | 'problem'; problem?: string; picture?: string };
 type Menu = {
@@ -289,7 +292,7 @@ export function setup({
     });
     res.status(202).json({ reading: true });
     readPdf(m.id, file, String(link)).catch(e => {
-      console.warn('Chalkboard: a lunch menu couldn’t be read:', (e as Error).message);
+      console.warn('Chalkboard: a lunch menu couldn’t be read:', oneLine((e as Error).message));
       // (only while it's still the menu's own link: a newer paste's result stays)
       if (load().menus.some(x => x.id === m.id && x.kind === 'pdf' && x.link === String(link)))
         done(m.id, { ym: '', state: 'problem', problem: PROBLEM.noAnswer });
@@ -378,7 +381,9 @@ export function setup({
         q.dropWeek.run(m.id, mon, addDays(mon, 6));
         putDays(m.id, daysFromNutrislice(json));
       } catch (e) {
-        console.warn(`Chalkboard: the ${m.name} lunch menu (Nutrislice) couldn’t be read:`, (e as Error).message);
+        console.warn(
+          oneLine(`Chalkboard: the ${m.name} lunch menu (Nutrislice) couldn’t be read: ${(e as Error).message}`)
+        );
         weeks.set(`${m.id}:${mon}`, Date.now() - 23 * 3600e3); // tried again in an hour (its last days kept meanwhile)
         problem = true;
       }

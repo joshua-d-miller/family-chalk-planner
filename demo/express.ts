@@ -19,6 +19,8 @@
  -------   ----------   -------   --------------------------------------------
  1.5.0     2026-12-07   joshua    New file.
                         claude
+
+                                  Tidied what GitHub code scanning flagged.
 ===============================================================================
 */
 
@@ -274,7 +276,7 @@ function express() {
             if (done) return console.error(err);
             const e = err as { status?: number; message?: string };
             res.statusCode = e.status && e.status >= 400 ? e.status : 500;
-            return void res.json({ error: e.message || String(err) });
+            return void res.json({ error: e.message || 'Something went wrong' });
           }
           while (i < layers.length) {
             const l = layers[i];

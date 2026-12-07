@@ -27,6 +27,8 @@
  -------   ----------   -------   --------------------------------------------
  1.5.0     2026-12-07   joshua    New file.
                         claude
+
+                                  Tidied what GitHub code scanning flagged.
 ===============================================================================
 */
 
@@ -86,6 +88,7 @@ async function whichScreen(clientId: string): Promise<ScreenName> {
 const isScreen = (s: unknown): s is ScreenName => SCREENS.includes(s as ScreenName);
 
 self.addEventListener('message', e => {
+  if (e.origin && e.origin !== self.location.origin) return; // (only the demo's own pages)
   const id = (e.source as Client | null)?.id || '';
   const m = (e.data || {}) as { type?: string; fresh?: boolean; screen?: unknown };
   const screen = isScreen(m.screen) ? m.screen : 'family';

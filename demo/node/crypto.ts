@@ -18,6 +18,8 @@
  -------   ----------   -------   --------------------------------------------
  1.5.0     2026-12-07   joshua    New file.
                         claude
+
+                                  Tidied what GitHub code scanning flagged.
 ===============================================================================
 */
 
@@ -43,7 +45,12 @@ export const randomBytes = (n: number) => Buffer.from(globalThis.crypto.getRando
 export const randomUUID = () => globalThis.crypto.randomUUID();
 export const randomInt = (a: number, b?: number) => {
   const [lo, hi] = b === undefined ? [0, a] : [a, b];
-  return lo + (globalThis.crypto.getRandomValues(new Uint32Array(1))[0] % (hi - lo));
+  const n = hi - lo;
+  const limit = 2 ** 32 - (2 ** 32 % n); // (draws past the last whole multiple of n are drawn again, so none is likelier)
+  const one = new Uint32Array(1);
+  do globalThis.crypto.getRandomValues(one);
+  while (one[0] >= limit);
+  return lo + (one[0] % n);
 };
 
 export function createHash(alg: string) {

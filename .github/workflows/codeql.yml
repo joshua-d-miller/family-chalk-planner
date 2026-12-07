@@ -42,6 +42,7 @@ jobs:
               - node_modules
               - dist
               - clipart
+              - test
       - uses: github/codeql-action/analyze@v4
         with:
           category: /language:${{ matrix.language }}

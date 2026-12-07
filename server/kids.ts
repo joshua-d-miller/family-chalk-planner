@@ -5,7 +5,7 @@
  Version:   1.5.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-12-06
- Updated:   2026-12-06
+ Updated:   2026-12-07
 
  Purpose:
      Kids' stickers: a kid's drawing on paper, traced on the tablet into
@@ -27,6 +27,8 @@
  -------   ----------   -------   --------------------------------------------
  1.5.0     2026-12-06   joshua    New file.
                         claude
+
+                                  Tidied what GitHub code scanning flagged.
 ===============================================================================
 */
 
@@ -264,7 +266,7 @@ export function setup({
     const [w, h] = [Number(r.width), Number(r.height)];
     if (!(Number.isInteger(w) && Number.isInteger(h) && w >= 1 && w <= 1000 && h >= 1 && h <= 1000))
       return res.sendStatus(404);
-    const ink = m[2] ? '#' + m[2] : '#EDEAE0';
+    const ink = m[2] ? '#' + parseInt(m[2], 16).toString(16).padStart(6, '0') : '#EDEAE0'; // (a number and back: only hex comes out)
     let n = 0;
     const paths = (s: string) =>
       s
