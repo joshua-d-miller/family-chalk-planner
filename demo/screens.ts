@@ -24,6 +24,7 @@
 */
 
 import type { DemoBoard } from './board.ts';
+import { setCookiesOf } from './express.ts';
 import { admins, call, cookieOf } from './family.ts';
 
 export type ScreenName = 'wall' | 'family' | 'kid' | 'admin';
@@ -61,7 +62,7 @@ export async function screens(board: DemoBoard): Promise<Screens> {
     jar: name => [...jars.get(name)!.values()].join('; '),
     keep(name, res) {
       const jar = jars.get(name)!;
-      for (const c of res.headers.getSetCookie()) {
+      for (const c of setCookiesOf(res)) {
         const kv = c.split(';')[0];
         const k = kv.split('=')[0];
         if (/=$/.test(kv) || /max-age=0|expires=thu, 01 jan 1970/i.test(c)) jar.delete(k);

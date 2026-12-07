@@ -26,6 +26,7 @@
 import { totpAt } from '../server/access/secrets.ts';
 import { addDays } from '../server/dates.ts';
 import type { DemoBoard } from './board.ts';
+import { setCookiesOf } from './express.ts';
 import { LUNCH_LINK } from './samples/lunch.ts';
 
 // the admin's cookie, for screens() (demo/screens.ts)
@@ -46,8 +47,7 @@ export async function call(board: DemoBoard, path: string, body?: unknown, cooki
   return r;
 }
 export const cookieOf = (r: Response) =>
-  r.headers
-    .getSetCookie()
+  setCookiesOf(r)
     .map(c => c.split(';')[0])
     .filter(c => !/=$/.test(c))
     .join('; ');
@@ -89,7 +89,7 @@ const EVENTS: [number, string, string?, number?][] = [
   [26, 'Family trip', undefined, 0],
   [33, 'Soccer practice', '17:30', 90]
 ];
-const DOODLES: Record<string, string[]> = {
+export const DOODLES: Record<string, string[]> = {
   winter: ['winter-snowman', 'winter-snowflakes', 'winter-cocoa', 'winter-mittens'],
   spring: ['daisy', 'tulip', 'bee', 'flower'],
   summer: ['sun', 'sparkles', 'star', 'heart'],

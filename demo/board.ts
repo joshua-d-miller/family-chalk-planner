@@ -153,6 +153,10 @@ export async function startBoard(opts: StartOptions) {
     get who() {
       return parts.who;
     },
+    today: () => parts.today(),
+    // the picture styles unpacked (a real board does it once and keeps them; the demo, each time it starts):
+    // the month's pictures are there before a screen asks for them
+    unpacked: () => parts.unpacked,
     live,
     broadcast: live.broadcast,
     setupCode: () => String(fs.readFileSync(DATA_DIR + '/setup-code.txt', 'utf8')).trim(),
@@ -170,6 +174,7 @@ type Parts = {
   db: ReturnType<typeof openDatabase>;
   who: ReturnType<typeof access.setup>;
   today: () => string;
+  unpacked: Promise<unknown>; // the picture styles, unpacked (server/clipstyles.ts)
 };
 type Req = Parameters<Parameters<Live['serve']>[1]['stillAllowed']>[0];
 
@@ -369,5 +374,5 @@ function assemble(opts: StartOptions, live: Live, stillAllowed: (req: Req) => bo
   });
   updates.setup({ app, db, dataDir: DATA_DIR, version: VERSION, updater: 'demo', audit: who.audit });
   live.serve(app, { version: () => VERSION, stillAllowed });
-  return { app: app as Express & DemoApp, db, who, today: clock.today };
+  return { app: app as Express & DemoApp, db, who, today: clock.today, unpacked: pictures.styles.unpacking };
 }

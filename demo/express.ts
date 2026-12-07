@@ -71,6 +71,11 @@ export type NextFunction = Next;
 
 // files for res.sendFile (the demo's in-memory files: demo/node/fs.ts sets it)
 let readFile: (file: string) => Uint8Array | null = () => null;
+// A response's cookies: a browser drops Set-Cookie from a Response a page or worker makes, so the demo keeps
+// them on the response itself as well (the demo's screens keep them, demo/screens.ts)
+const COOKIES = Symbol('cookies');
+export const setCookiesOf = (r: globalThis.Response): string[] =>
+  (r as globalThis.Response & { [COOKIES]?: string[] })[COOKIES] || [];
 export const setFileReader = (fn: typeof readFile) => (readFile = fn);
 
 const TYPES: Record<string, string> = {
@@ -138,6 +143,7 @@ function express() {
         request.method === 'GET' || request.method === 'HEAD' ? null : Buffer.from(await request.arrayBuffer());
       return new Promise(resolve => {
         const out = new Headers();
+        const cookies: string[] = [];
         let done = false;
         let stream: ReadableStreamDefaultController<Uint8Array> | null = null;
         const closers: (() => void)[] = [];
@@ -145,10 +151,13 @@ function express() {
           if (done) return;
           done = true;
           resolve(
-            new Response(request.method === 'HEAD' || [204, 304].includes(res.statusCode) ? null : body, {
-              status: res.statusCode,
-              headers: out
-            })
+            Object.assign(
+              new Response(request.method === 'HEAD' || [204, 304].includes(res.statusCode) ? null : body, {
+                status: res.statusCode,
+                headers: out
+              }),
+              { [COOKIES]: cookies }
+            )
           );
         };
         const req: DemoReq = {
@@ -178,8 +187,10 @@ function express() {
             return res;
           },
           set(k, v) {
-            if (typeof k === 'string') out.set(k, v!);
-            else for (const [n, x] of Object.entries(k)) out.set(n, x);
+            if (typeof k === 'string') {
+              if (k.toLowerCase() === 'set-cookie') cookies.splice(0, cookies.length, v!);
+              out.set(k, v!);
+            } else for (const [n, x] of Object.entries(k)) res.set(n, x);
             return res;
           },
           get: k => out.get(k),
@@ -188,6 +199,7 @@ function express() {
             return res;
           },
           append(k, v) {
+            if (k.toLowerCase() === 'set-cookie') cookies.push(v);
             out.append(k, v);
             return res;
           },

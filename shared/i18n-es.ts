@@ -5,7 +5,7 @@
  Version:   1.5.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-21
- Updated:   2026-12-06
+ Updated:   2026-12-07
 
  Purpose:
      The board in Spanish: each piece of English on the screens and in the
@@ -45,6 +45,8 @@
                                   backups in the admin console; 🗂️ Past
                                   months in Draw; 🏠 the Home Assistant page;
                                   a stamp saved into a picture pack.
+
+                                  The demo's bar and its notes in the console.
 
                                   🚶 When nobody's around, and wake on motion.
 
@@ -2004,7 +2006,27 @@ const ES: Dict = {
   'Motion sensor for {0}': 'Sensor de movimiento de {0}',
   '📷 its camera couldn’t start (it needs HTTPS, and the camera allowed)':
     '📷 su cámara no pudo arrancar (necesita HTTPS y permiso para la cámara)',
-  '📷 camera in use': '📷 cámara en uso'
+  '📷 camera in use': '📷 cámara en uso',
+  // the demo's bar (demo/bar/bar.ts)
+  Demo: 'Demostración',
+  'Demo:': 'Demostración:',
+  'Demo · nothing is kept': 'Demostración · no se guarda nada',
+  'Install your own': 'Instala el tuyo',
+  Wall: 'Pared',
+  'Family screen': 'Pantalla familiar',
+  'Lily’s tablet': 'La tableta de Lily',
+  'Switching starts the demo over': 'Al cambiar, la demostración empieza de nuevo',
+  'This browser can’t run the demo. It works in a current Chrome, Edge, Firefox or Safari, on a computer, phone or tablet.':
+    'Este navegador no puede abrir la demostración. Funciona en un Chrome, Edge, Firefox o Safari actual, en una computadora, un teléfono o una tableta.',
+  'In the demo the four screens are already paired. On your own board, a new screen shows a code to type here.':
+    'En la demostración las cuatro pantallas ya están vinculadas. En tu propio tablero, una pantalla nueva muestra un código para escribir aquí.',
+  'The demo’s calendar is a sample one. Connecting iCloud or another calendar works on your own board.':
+    'El calendario de la demostración es de ejemplo. Conectar iCloud u otro calendario funciona en tu propio tablero.',
+  'Connecting Google works on your own board.': 'Conectar Google funciona en tu propio tablero.',
+  'Updates work on your own board.': 'Las actualizaciones funcionan en tu propio tablero.',
+  'Backups are kept on your own board’s disk. The demo keeps nothing.':
+    'Las copias de seguridad se guardan en el disco de tu propio tablero. La demostración no guarda nada.',
+  'Passkeys work on your own board.': 'Las claves de acceso funcionan en tu propio tablero.'
 };
 
 export default ES;

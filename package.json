@@ -12,6 +12,8 @@
     "test:e2e": "playwright test",
     "test:homeassistant": "playwright test -c playwright.homeassistant.config.ts",
     "build": "vite build",
+    "build:demo": "node demo/build.ts",
+    "test:demo": "playwright test -c playwright.demo.config.ts",
     "dev:web": "vite",
     "typecheck": "node node_modules/typescript-7/bin/tsc -p tsconfig.json && node node_modules/typescript-7/bin/tsc -p test/tsconfig.json && node node_modules/typescript-7/bin/tsc -p web/tsconfig.json && node node_modules/typescript-7/bin/tsc -p demo/tsconfig.json",
     "lint": "eslint .",

@@ -45,6 +45,17 @@ Buffer.prototype.write = function (this: Buffer, str: string, ...a: unknown[]) {
   return (write as (...x: unknown[]) => number).call(this, fromUrl(str), ...a.map(x => (x === e ? 'base64' : x)));
 };
 
+// A Node timer's unref() and ref() (the board calls them so a timer never keeps it running): a browser's timers
+// are numbers, which never keep anything running
+for (const k of ['unref', 'ref'] as const)
+  if (!(k in Number.prototype))
+    Object.defineProperty(Number.prototype, k, {
+      value(this: number) {
+        return this;
+      },
+      configurable: true
+    });
+
 const env: Record<string, string | undefined> = {};
 const proc = {
   env,

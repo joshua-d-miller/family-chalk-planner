@@ -25,7 +25,7 @@ import test from 'node:test';
 import assert from 'node:assert';
 import nodeCrypto from 'node:crypto';
 import { DatabaseSync as NodeDb } from 'node:sqlite';
-import express from '../demo/express.ts';
+import express, { setCookiesOf } from '../demo/express.ts';
 import { DatabaseSync, ready, closeAll } from '../demo/sqlite.ts';
 import demoCrypto from '../demo/node/crypto.ts';
 import fs from '../demo/node/fs.ts';
@@ -116,6 +116,11 @@ test('express: Set-Cookie survives, and the cookie given to handle reaches req.g
   const r = await app.handle(new Request('https://demo.test/demo/api/c'), '/demo/', 'k=v');
   assert.deepEqual(r.headers.getSetCookie(), ['a=1; Path=/']);
   assert.deepEqual(await r.json(), { c: 'k=v' });
+  // a browser drops Set-Cookie from a Response a page or worker makes: the demo keeps them on the response too
+  app.get('/api/two', (_req, res) => res.append('Set-Cookie', 'b=2').append('set-cookie', 'c=3').json({}));
+  const two = await app.handle(new Request('https://demo.test/demo/api/two'), '/demo/');
+  assert.deepEqual(setCookiesOf(two), ['b=2', 'c=3']);
+  assert.deepEqual(setCookiesOf(new Response('')), []);
 });
 
 // ------------ //
