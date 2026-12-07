@@ -20,6 +20,8 @@
  -------   ----------   -------   --------------------------------------------
  1.5.0     2026-12-07   joshua    New file.
                         claude
+
+                                  The sample's 3:30pm reminder is OK'd when it pops up.
 ===============================================================================
 */
 
@@ -48,6 +50,16 @@ const bar = (page: Page) => page.locator('#fcp-demo-bar');
 // the demo, new (as a visitor arriving), then the screen asked for, with the switcher
 async function open(ctx: BrowserContext, screen: Screen = 'family') {
   const page = watch(await ctx.newPage());
+  // the sample family's 3:30pm reminder pops up in the afternoon: OK it, as a visitor would
+  await page.addLocatorHandler(
+    page.getByRole('dialog', { name: /Reminder|Recordatorio/ }),
+    d =>
+      d
+        .getByRole('button', { name: 'OK' })
+        .click({ timeout: 5000 })
+        .catch(() => {}), // (gone with a page change)
+    { noWaitAfter: true }
+  );
   await page.goto('./');
   await expect(bar(page)).toBeVisible({ timeout: 30_000 });
   await expect(page).toHaveURL(/\/edit$/); // (a family screen's board goes on to edit, in place)

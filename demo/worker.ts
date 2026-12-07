@@ -96,7 +96,8 @@ self.addEventListener('message', e => {
   if (m.type === 'claim') e.waitUntil(self.clients.claim()); // (a page loaded past the worker: a hard reload)
   if (m.type === 'screen') {
     screenOf.set(id, screen);
-    asked.get(id)?.(screen);
+    const answer = asked.get(id);
+    if (typeof answer === 'function') answer(screen);
     asked.delete(id);
   }
   if (m.type === 'hello') {
