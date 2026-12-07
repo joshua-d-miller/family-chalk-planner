@@ -63,6 +63,8 @@ one also appear on the GitHub Releases page. Versions follow [semantic versionin
 - **Security fix:** the admin console's settings, people and security could be reached by a signed-in screen
   that wrote the address in other capital letters (like `/api/Users`) or with a `/` on the end. Capital letters
   still work in addresses (`/Admin`, `/Edit`), and now get the same checks.
+- **Fixed:** a kid's sticker just placed could stay drawing itself in, instead of becoming its picture, when the
+  board changed again in those first seconds (most often in Firefox).
 - **Fixed:** a picture couldn't be placed while the board was asking whether to hide the events under some art:
   "Tap the board where it should go" didn't show. It shows now, and the question comes back once it's placed.
 - Security: the lint tools' copies of minimatch and cross-spawn are updated past two security bugs (a slow

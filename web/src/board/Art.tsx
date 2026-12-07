@@ -5,7 +5,7 @@
  Version:   1.5.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-07
- Updated:   2026-12-06
+ Updated:   2026-12-07
 
  Purpose:
      The art on a month: chalk and Posca lines, fills, words, clipart and
@@ -67,6 +67,10 @@
  1.5.0     2026-12-06   joshua    On a light board a doodle's white chalk is
                         claude    drawn in the color the board's own white
                                   chalk turns to there.
+
+                                  A sticker just placed stops drawing in after
+                                  3 seconds, even when the art changes
+                                  meanwhile.
 
                                   A screen that's open hides a sticker taken
                                   off the board at once, and shows it again
@@ -198,6 +202,13 @@ function DrawIn({ it, src }: { it: ArtItem; src: string }) {
 function useJustPlaced(items: ArtItem[], at: string, on: boolean) {
   const known = useRef<{ at: string; ids: Set<number>; since: number } | null>(null);
   const [fresh, setFresh] = useState<number[]>([]);
+  // (its own timers: the art changing again meanwhile, as when the placed sticker comes back saved, mustn't
+  // cancel them, or the sticker stays drawing in for good)
+  const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
+  useEffect(() => {
+    const all = timers.current;
+    return () => all.forEach(clearTimeout);
+  }, []);
   useEffect(() => {
     const ids = items.filter(it => it.k === 'g' && it.id >= 0 && KIDS.test(it.src || '')).map(it => it.id);
     const k = known.current;
@@ -214,8 +225,11 @@ function useJustPlaced(items: ArtItem[], at: string, on: boolean) {
     added.forEach(id => k.ids.add(id));
     if (!added.length || !on) return;
     setFresh(f => [...f, ...added]);
-    const t = setTimeout(() => setFresh(f => f.filter(id => !added.includes(id))), DRAW_IN_MS + 600);
-    return () => clearTimeout(t);
+    const t = setTimeout(() => {
+      timers.current.delete(t);
+      setFresh(f => f.filter(id => !added.includes(id)));
+    }, DRAW_IN_MS + 600);
+    timers.current.add(t);
   }, [items, at, on]);
   return fresh;
 }

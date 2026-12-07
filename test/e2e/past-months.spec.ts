@@ -5,7 +5,7 @@
  Version:   1.5.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-12-05
- Updated:   2026-12-05
+ Updated:   2026-12-07
 
  Purpose:
      🗂️ From past months in ✏️ Draw: last year's same month first, its
@@ -20,9 +20,13 @@
  -------   ----------   -------   --------------------------------------------
  1.5.0    2026-12-05   joshua    New file.
                         claude
+
+                                  The preview is measured once it has its size
+                                  (WebKit sizes it a moment later).
 ===============================================================================
 */
 
+import type { Locator } from '@playwright/test';
 import { expect, test, thisMonth } from './fixtures.ts';
 
 test.describe.configure({ mode: 'serial' });
@@ -38,6 +42,19 @@ const OLD = [
   line(900, 430),
   line(900, 460)
 ];
+
+// the preview, once it has its size: it fits itself to the popup a moment after opening (later in WebKit)
+async function previewBox(sheet: Locator) {
+  await expect
+    .poll(() =>
+      sheet.evaluate(el => {
+        const room = el.querySelector('.pastbody')!.clientWidth;
+        return Math.abs(el.querySelector('.pastprev')!.getBoundingClientRect().width - Math.min(0.6 * 1252, room));
+      })
+    )
+    .toBeLessThan(1);
+  return (await sheet.locator('.pastprev').boundingBox())!;
+}
 
 test.beforeAll(async ({ board }) => {
   await board.admin.post('/api/art/clear', { ym });
@@ -67,7 +84,7 @@ test('last year’s month first; a picture picked in it is placed on this month,
   await expect(place).toBeDisabled();
 
   // a tap on one of the pair's lines picks the pair, and ticks it in the list
-  const prev = (await sheet.locator('.pastprev').boundingBox())!;
+  const prev = await previewBox(sheet);
   const k = prev.width / 1252;
   await t.mouse.click(prev.x + 230 * k, prev.y + 200 * k);
   await expect(pieces.nth(0)).toHaveClass(/on/);
@@ -110,7 +127,7 @@ test('a drag picks what’s in the box; with no calendar for the month, its art 
   await expect(sheet.locator('.pastpiece')).toHaveCount(3);
   await expect(sheet.locator('.pastprev .artSvg')).toBeVisible();
   await expect(sheet.locator('.pastprev .cal')).toHaveCount(0);
-  const prev = (await sheet.locator('.pastprev').boundingBox())!;
+  const prev = await previewBox(sheet);
   const k = prev.width / 1252;
   await t.mouse.move(prev.x + 850 * k, prev.y + 380 * k);
   await t.mouse.down();
@@ -138,7 +155,7 @@ test('a month with a border: the preview draws it, with the art on the days as t
     // the pair, picked in the list, is outlined where it's drawn: inside the border, not on it
     await sheet.locator('.pastpiece').first().click();
     const mark = (await sheet.locator('.pastmarks rect').first().boundingBox())!;
-    const prev = (await sheet.locator('.pastprev').boundingBox())!;
+    const prev = await previewBox(sheet);
     const k = prev.width / 1252;
     expect((mark.x - prev.x) / k).toBeGreaterThan(200 - 6); // moved in (and down) with the days, from x 200
     expect(t.errors).toEqual([]);
