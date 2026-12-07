@@ -55,22 +55,30 @@ async function signIn(app: App, code: string) {
 }
 
 test('the board starts and answers', async () => {
-  const { startBoard, sampleApps } = await demoBundle();
-  const board = await startBoard({ today: () => '2026-12-07', timeZone: 'America/New_York', samples: sampleApps() });
+  const { startBoard, samples } = await demoBundle();
+  const board = await startBoard({
+    today: () => '2026-12-07',
+    timeZone: 'America/New_York',
+    samples: samples(() => '2026-12-07')
+  });
   assert.equal((await ask(board.app, '/api/today')).today, '2026-12-07');
   const who = await ask(board.app, '/api/whoami');
   assert.equal(who.rank, 0);
   assert.equal(who.setup, true);
   assert.match(board.setupCode(), /\S{6,}/);
-  // the sample calendar's events (test/mock-caldav.ts), through the board's real CalDAV code
-  // (the month needs a signed-in screen, as on a real board)
+  // the month, from the sample calendar through the board's real CalDAV code (it needs a signed-in screen, as on
+  // a real board; the sample family's events are in demo-family.test.ts)
   const m = await ask(board.app, '/api/month?ym=2026-12', await signIn(board.app, board.setupCode()));
-  assert.ok(JSON.stringify(m).includes('Piano'), 'the sample calendar’s events are in the month');
+  assert.ok(Array.isArray(m.events), JSON.stringify(m));
 });
 
 test('a reset starts the board over', async () => {
-  const { startBoard, sampleApps } = await demoBundle();
-  const board = await startBoard({ today: () => '2026-12-07', timeZone: 'America/New_York', samples: sampleApps() });
+  const { startBoard, samples } = await demoBundle();
+  const board = await startBoard({
+    today: () => '2026-12-07',
+    timeZone: 'America/New_York',
+    samples: samples(() => '2026-12-07')
+  });
   const code = board.setupCode();
   await board.reset();
   assert.notEqual(board.setupCode(), code);

@@ -30,7 +30,9 @@ import type { Express } from 'express';
 import type { DemoApp } from './express.ts';
 import { closeAll } from './sqlite.ts';
 import fs, { reset as resetFiles } from './node/fs.ts';
-import { setSamples } from './address.ts';
+import { setSamples, sampleFetch } from './address.ts';
+import { LUNCH_HOST } from './samples/lunch.ts';
+import { PHOTO_KEY, ALBUM } from './samples/photos.ts';
 import { openDatabase, prepareDatabase } from '../server/db.ts';
 import { migrate } from '../server/migrations.ts';
 import { readConfig } from '../server/config.ts';
@@ -91,9 +93,13 @@ export function demoEnv(timeZone: string): Record<string, string> {
     CALDAV_PASSWORD: 'demo',
     CALDAV_CALENDAR: 'Family',
     WEATHER_URL: 'https://weather.demo',
-    LAT: '40.7',
-    LON: '-74.0',
-    OPENVERSE_URL: 'https://openverse.demo/v1'
+    LATITUDE: '40.7',
+    LONGITUDE: '-74.0',
+    OPENVERSE_URL: 'https://openverse.demo/v1',
+    ICS_FEEDS: JSON.stringify([{ name: 'School', url: 'https://school.demo/school.ics', color: '#9CC9E6' }]),
+    IMMICH_URL: 'https://photos.demo',
+    IMMICH_API_KEY: PHOTO_KEY,
+    IMMICH_ALBUM: ALBUM
   };
 }
 
@@ -119,7 +125,8 @@ function keepingTimers<T>(start: () => T): T {
 }
 
 // none of what a visit made: its timers, databases, files (the board's own files stay)
-function wipe() {
+function wipe(samples: StartOptions['samples']) {
+  for (const s of Object.values(samples)) (s as { reset?: () => void }).reset?.();
   for (const t of started) clearTimeout(t);
   started = [];
   closeAll();
@@ -128,7 +135,9 @@ function wipe() {
 }
 
 export async function startBoard(opts: StartOptions) {
-  wipe(); // (a demo always starts new)
+  wipe(opts.samples); // (a demo always starts new)
+  // the board's fetches reach the samples only (safeFetch's, in demo/address.ts, too)
+  globalThis.fetch = sampleFetch;
   // one live stream for the whole visit: a screen's stream stays open when the demo starts over
   const live = createLive();
   let parts: Parts = keepingTimers(() => assemble(opts, live, req => parts.who.stillAllowed(req)));
@@ -149,7 +158,7 @@ export async function startBoard(opts: StartOptions) {
     setupCode: () => String(fs.readFileSync(DATA_DIR + '/setup-code.txt', 'utf8')).trim(),
     // the demo starting over: a new database, none of the files the visit made
     async reset() {
-      wipe();
+      wipe(opts.samples);
       parts = keepingTimers(() => assemble(opts, live, req => parts.who.stillAllowed(req)));
     }
   };
@@ -266,7 +275,15 @@ function assemble(opts: StartOptions, live: Live, stillAllowed: (req: Req) => bo
   });
   theme.setup({ app, kv, broadcast });
   meals.setup({ app, db, broadcast });
-  lunch.setup({ app, db, kv, broadcast, today: clock.today, dir: cfg.backupDir + '/media/lunch', ...cfg.lunch });
+  lunch.setup({
+    app,
+    db,
+    kv,
+    broadcast,
+    today: clock.today,
+    dir: cfg.backupDir + '/media/lunch',
+    nutrisliceHost: LUNCH_HOST
+  });
   hapage.setup({ app, kv, broadcast });
   const jarsOf = jars.setup({ app, db, broadcast });
   chores.setup({

@@ -25,7 +25,10 @@ import { addFiles } from './node/fs.ts';
 import { startBoard as start, type StartOptions } from './board.ts';
 import files from 'demo:files';
 
-export { sampleApps } from './samples/index.ts';
+export { samples } from './samples/index.ts';
+export { seedFamily } from './family.ts';
+export { screens } from './screens.ts';
+export { safeFetch } from './address.ts';
 
 // the board's repeating checks (a new day, tonight's backup…) don't keep a test's process running
 const every = globalThis.setInterval;

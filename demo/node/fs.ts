@@ -45,10 +45,14 @@ const text = (b: Buffer, o?: unknown) => {
   return enc ? b.toString(enc as BufferEncoding) : b;
 };
 const toBuf = (d: unknown) => (typeof d === 'string' ? Buffer.from(d) : Buffer.from(d as Uint8Array));
+const DATA = 'data:;base64,'; // (a shipped file that's a picture: demo/photos.ts)
 
 // the board's shipped files (clipart/packs.json, the picture library…), by their path in the board's folder
 export function addFiles(list: Record<string, string | Uint8Array>) {
-  for (const [p, d] of Object.entries(list)) writeFileSync(p, d, { mkdir: true });
+  for (const [p, d] of Object.entries(list))
+    writeFileSync(p, typeof d === 'string' && d.startsWith(DATA) ? Buffer.from(d.slice(DATA.length), 'base64') : d, {
+      mkdir: true
+    });
 }
 export const reset = (keep: (p: string) => boolean = () => false) => {
   for (const p of [...files.keys()]) if (!keep(p)) files.delete(p);

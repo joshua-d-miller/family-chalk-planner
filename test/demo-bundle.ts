@@ -31,7 +31,10 @@ type DemoApp = {
 export type DemoBoard = { app: DemoApp; setupCode(): string; reset(): Promise<void> };
 type Bundle = {
   startBoard(o: { today?: () => string; timeZone: string; samples: Record<string, DemoApp> }): Promise<DemoBoard>;
-  sampleApps(): Record<string, DemoApp>;
+  samples(today: () => string): Record<string, DemoApp>;
+  seedFamily(board: DemoBoard, today: string): Promise<void>;
+  screens(board: DemoBoard): Promise<{ jar(name: 'wall' | 'family' | 'kid' | 'admin'): string }>;
+  safeFetch(address: string): Promise<Response>;
 };
 let built: Promise<Bundle> | null = null;
 export function demoBundle(): Promise<Bundle> {

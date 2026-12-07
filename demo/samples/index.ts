@@ -23,8 +23,23 @@
 */
 
 import type { DemoApp } from '../express.ts';
-import { app as calendar } from '../../test/mock-caldav.ts';
+import { calendar } from './calendar.ts';
+import { school } from './school.ts';
+import { weather } from './weather.ts';
+import { lunch } from './lunch.ts';
+import { photos } from './photos.ts';
+import { openverse } from './openverse.ts';
+import { emoji } from './emoji.ts';
 
-export function sampleApps(): Record<string, DemoApp> {
-  return { 'calendar.demo': calendar as unknown as DemoApp };
+// by the host the board asks (demo/board.ts demoEnv() points the board at them); today: the visitor's
+export function samples(today: () => string): Record<string, DemoApp> {
+  return {
+    'calendar.demo': calendar(),
+    'school.demo': school(today),
+    'weather.demo': weather(),
+    'lunch.demo': lunch(),
+    'photos.demo': photos(),
+    'openverse.demo': openverse(),
+    'fonts.gstatic.com': emoji()
+  } as Record<string, DemoApp>;
 }

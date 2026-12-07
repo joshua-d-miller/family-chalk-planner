@@ -43,6 +43,20 @@ export const checkedLookup = () => () => {
   throw new Error('Not in the demo');
 };
 
+// The board's other fetches (the weather, pictures, photo albums…), the same way: the samples answer, nothing
+// else is reached (demo/board.ts puts this in fetch's place)
+export async function sampleFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  const req = new Request(input, init);
+  const host = new URL(req.url).host;
+  const app = samples[host];
+  if (!app) throw new TypeError('Not in the demo: ' + host);
+  const r = await app.handle(req, '/');
+  const to = r.headers.get('location');
+  if (r.status >= 300 && r.status < 400 && to && req.redirect !== 'manual')
+    return sampleFetch(new URL(to, req.url), { headers: req.headers });
+  return r;
+}
+
 type Init = { method?: string; headers?: Record<string, string>; body?: string | Uint8Array; signal?: AbortSignal };
 export async function safeFetch(address: string, init: Init = {}): Promise<Response> {
   const url = checkedAddress(address);

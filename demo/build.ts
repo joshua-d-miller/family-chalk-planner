@@ -31,6 +31,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import * as esbuild from 'esbuild';
 import { STYLES } from '../server/clipstyles.ts';
+import { photoFiles } from './photos.ts';
 
 const ROOT = path.join(import.meta.dirname, '..');
 const DEMO = path.join(ROOT, 'demo');
@@ -55,7 +56,7 @@ function sample(set: IconSet, want: Set<string>): IconSet {
 }
 
 // The files the board's server reads, by where they are in the board's folder (/app)
-export function shippedFiles(): Record<string, string> {
+export async function shippedFiles(): Promise<Record<string, string>> {
   const read = (f: string) => fs.readFileSync(path.join(ROOT, f), 'utf8');
   const files: Record<string, string> = {};
   for (const f of ['packs.json', 'doodles.json', 'garland.json', 'words.json'])
@@ -79,7 +80,7 @@ export function shippedFiles(): Record<string, string> {
       sample(JSON.parse(fs.readFileSync(path.join(dir, 'icons.json'), 'utf8')), want)
     );
   }
-  return files;
+  return { ...files, ...(await photoFiles()) };
 }
 
 // Node's parts → the demo's (anything not listed that the bundle reaches fails the build)
@@ -102,7 +103,7 @@ const SWAPS: Record<string, string> = {
   'tesseract.js': at('node/stub.ts')
 };
 
-function demoPlugin(files: () => Record<string, string>): esbuild.Plugin {
+function demoPlugin(files: () => Promise<Record<string, string>>): esbuild.Plugin {
   return {
     name: 'demo',
     setup(b) {
@@ -118,8 +119,8 @@ function demoPlugin(files: () => Record<string, string>): esbuild.Plugin {
           return { path: at('ocr.ts') };
         return undefined;
       });
-      b.onLoad({ filter: /.*/, namespace: 'demo' }, () => ({
-        contents: 'export default ' + JSON.stringify(files()),
+      b.onLoad({ filter: /.*/, namespace: 'demo' }, async () => ({
+        contents: 'export default ' + JSON.stringify(await files()),
         loader: 'js'
       }));
     }

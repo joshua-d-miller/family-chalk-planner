@@ -52,8 +52,12 @@ function boardRoutes() {
 }
 
 test('every board route is in the demo', async () => {
-  const { startBoard, sampleApps } = await demoBundle();
-  const board = await startBoard({ today: () => '2026-12-07', timeZone: 'America/New_York', samples: sampleApps() });
+  const { startBoard, samples } = await demoBundle();
+  const board = await startBoard({
+    today: () => '2026-12-07',
+    timeZone: 'America/New_York',
+    samples: samples(() => '2026-12-07')
+  });
   const demo = new Set(board.app.routes());
   const skipped = new Set(SKIPPED.map(s => s.route));
   const missing = [...boardRoutes()].filter(r => !demo.has(r) && !skipped.has(r));
