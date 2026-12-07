@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | Board | geom.ts
 ===============================================================================
- Version:   1.2.1
+ Version:   1.5.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-07
- Updated:   2026-11-22
+ Updated:   2026-12-05
 
  Purpose:
      Where things are on the board, in board pixels (the slate is 1252 x
@@ -45,6 +45,9 @@
 
  1.2.1    2026-11-22   joshua    Art moves across with the days on a
                         claude    wider calendar (stretchX).
+
+ 1.5.0    2026-12-05   joshua    A moved or placed line's points are kept
+                        claude    to a tenth.
 ===============================================================================
 */
 
@@ -185,7 +188,8 @@ export function xform(it: ArtItem, dx: number, dy: number, k = 1, cx = 0, cy = 0
       o.h = Math.max(16, Math.min(700, Math.round((o.h || 80) * k)));
     }
   } else {
-    o.p = (o.p || []).map((v, i) => (i % 2 ? (v - cy) * k + cy + dy : (v - cx) * k + cx + dx));
+    // (to a tenth: a placed month of lines stays well inside what the board takes in one go)
+    o.p = (o.p || []).map((v, i) => Math.round((i % 2 ? (v - cy) * k + cy + dy : (v - cx) * k + cx + dx) * 10) / 10);
     o.w = Math.max(1, Math.min(60, Math.round((o.w || 4) * k * 10) / 10));
   }
   return o;

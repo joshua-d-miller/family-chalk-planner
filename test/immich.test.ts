@@ -2,9 +2,9 @@
 ===============================================================================
  Family Chalk Planner | Tests | immich.test.ts
 ===============================================================================
- Version:   1.3.0
+ Version:   1.5.0
  Author:    Joshua D. Miller, Colby Way, Claude
- Updated:   2026-11-28
+ Updated:   2026-12-07
 
  Purpose:
      Photos from Immich (from Colby Way's board): picked by an admin in
@@ -26,6 +26,9 @@
 
  1.3.0    2026-11-28   joshua    More albums.
                         claude
+
+ 1.5.0     2026-12-07   joshua    Its own ports (two test files shared
+                        claude    some, and could talk to each other's board).
 ===============================================================================
 */
 
@@ -36,8 +39,8 @@ import path from 'node:path';
 import { client, makeAdmin, startServer } from './helpers.ts';
 import * as mockImmich from './mock-immich.ts';
 
-const PORT = 3986,
-  IM = 5986;
+const PORT = 3983,
+  IM = 5983;
 const base = `http://127.0.0.1:${PORT}`;
 const imUrl = `http://127.0.0.1:${IM}`;
 let board: Awaited<ReturnType<typeof startServer>>;

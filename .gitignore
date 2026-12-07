@@ -15,3 +15,5 @@ playwright-report/
 playwright-report-ha/
 web/dist/
 __pycache__/
+demo-dist/
+demo.zip

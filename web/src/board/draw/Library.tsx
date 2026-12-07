@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | Drawing | Library.tsx
 ===============================================================================
- Version:   0.17.0
+ Version:   1.5.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-07
- Updated:   2026-11-14
+ Updated:   2026-12-06
 
  Purpose:
      Pictures: a search that always looks through every picture the board
@@ -50,10 +50,23 @@
                                   separate emoji to pick first; resize after
                                   placing. Openclipart's pictures, and "Look
                                   on the web" (public domain, Openverse).
+
+ 1.5.0     2026-12-06   joshua    A pack shows the family's stamps saved into
+                        claude    it first, under Yours; Your designs only those
+                                  in no pack.
+
+                                  🖍️ Kids' drawings: stickers from drawings on
+                                  paper, what's waiting for a grown-up, and 📷
+                                  From a drawing.
+
+                                  A family screen sees no ✕ on stamps and
+                                  GIFs (it can't remove them).
 ===============================================================================
 */
 
-import { useEffect, useMemo, useState } from 'react';
+import { KidsPack, useKids } from './KidsPack.tsx';
+import { StickerMaker } from './StickerMaker.tsx';
+import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { get, post, upload, url } from '../../lib/api.ts';
 import { useLive } from '../../lib/live.ts';
 import { Segs } from '../../ui/bits.tsx';
@@ -70,6 +83,9 @@ import { unionBox } from '../geom.ts';
 // ---------- //
 // What goes on the board: one picture, or a saved design of several pieces //
 export type Stamp = { name: string; items: ArtItem[] };
+// a family screen places the library's stamps and GIFs but can't remove them (server/access/access.ts)
+const FamilyScreen = createContext(false);
+type Saved = Stamp & { id: number; pack: string | null }; // pack null: Your designs
 const GIF_MODES: [string, string][] = [
   ['gentle', 'Now and then'],
   ['loop', 'All the time'],
@@ -80,7 +96,7 @@ type Anim = { cp: string; tags: string; cat: string };
 type PackCard = { id: string; name: string; now: boolean; cover: string[]; count: number };
 type Found = { subject: string; label: string; id: string; looks: string[] };
 // where the window is: the packs, Favorites, one pack, the moving pictures
-type View = { k: 'home' } | { k: 'fav' } | { k: 'gif' } | { k: 'pack'; id: string; name: string };
+type View = { k: 'home' } | { k: 'fav' } | { k: 'gif' } | { k: 'kids' } | { k: 'pack'; id: string; name: string };
 const CREDIT =
   'Pictures: Fluent Emoji (Microsoft), Noto (Google), Twemoji, OpenMoji, Streamline, EmojiOne, Firefox, IconPark, ' +
   'Meteocons, Iconito, Openclipart, chalk drawings from game-icons.net (CC BY 3.0), and drawn for the board. All credited in NOTICE.';
@@ -92,13 +108,20 @@ const CREDIT =
 export function Library({
   onPick,
   onClose,
-  bg
+  bg,
+  family = false,
+  grownUp = false
 }: {
   onPick: (s: Stamp, k: number) => void;
   onClose: () => void;
   bg: number;
+  family?: boolean;
+  grownUp?: boolean; // signed in (editor or admin): decides the kids' stickers
 }) {
   const [view, setView] = useState<View>({ k: 'home' });
+  const [making, setMaking] = useState(false);
+  const kids = useKids();
+  const waiting = grownUp ? (kids.data?.drawings || []).filter(d => d.status === 'waiting').length : 0;
   const [q, setQ] = useState('');
   const [color, setColor] = useState('#EDEAE0'); // the chalk drawings' color
   const favs = useLive<{ items: string[] }>('api/clip/favorites', ['clipfav']);
@@ -165,19 +188,35 @@ export function Library({
         </label>
       </div>
       <div className="lscroll">
-        {searching ? (
-          <SearchView q={q} {...tiles} setColor={setColor} pick={pick} />
-        ) : view.k === 'home' ? (
-          <Home open={setView} favCount={fav.size} />
-        ) : view.k === 'fav' ? (
-          <FavView items={favs.data?.items || []} {...tiles} setColor={setColor} pick={pick} bg={bg} />
-        ) : view.k === 'gif' ? (
-          <GifPane pick={pick} />
-        ) : (
-          <PackView id={view.id} name={view.name} {...tiles} setColor={setColor} />
-        )}
+        <FamilyScreen.Provider value={family}>
+          {searching ? (
+            <SearchView q={q} {...tiles} setColor={setColor} pick={pick} />
+          ) : view.k === 'home' ? (
+            <Home open={setView} favCount={fav.size} kids={kids.data?.on ? waiting : -1} />
+          ) : view.k === 'kids' ? (
+            <KidsPack grownUp={grownUp} pick={pick} onMake={() => setMaking(true)} />
+          ) : view.k === 'fav' ? (
+            <FavView items={favs.data?.items || []} {...tiles} setColor={setColor} pick={pick} bg={bg} />
+          ) : view.k === 'gif' ? (
+            <GifPane pick={pick} />
+          ) : (
+            <PackView id={view.id} name={view.name} {...tiles} setColor={setColor} pick={pick} bg={bg} />
+          )}
+        </FamilyScreen.Provider>
       </div>
       <div className="sublbl credit">{CREDIT}</div>
+      {making && (
+        <StickerMaker
+          kid={null}
+          bg={bg}
+          onClose={() => setMaking(false)}
+          onDone={() => {
+            setMaking(false);
+            kids.reload();
+            setView({ k: 'kids' });
+          }}
+        />
+      )}
     </Sheet>
   );
 }
@@ -188,7 +227,8 @@ export function Library({
 // -------------------------------- //
 // Favorites first, then the packs (this month's first, marked), then the   //
 // moving pictures.                                                         //
-function Home({ open, favCount }: { open: (v: View) => void; favCount: number }) {
+// kids: the kids' stickers' card, with how many wait for a grown-up (-1: turned off)
+function Home({ open, favCount, kids }: { open: (v: View) => void; favCount: number; kids: number }) {
   const [packs, setPacks] = useState<PackCard[] | null>(null);
   const [err, setErr] = useState('');
   useEffect(() => {
@@ -231,6 +271,19 @@ function Home({ open, favCount }: { open: (v: View) => void; favCount: number })
           </span>
         </button>
       ))}
+      {kids >= 0 && (
+        <button type="button" className="pack" id="pack-kids" onClick={() => open({ k: 'kids' })}>
+          <span className="cover star" aria-hidden="true">
+            🖍️
+          </span>
+          <span className="pk">
+            <b>Kids’ drawings</b>
+            <small>
+              {kids ? <em className="kbadge">{kids} waiting for you</em> : 'stickers from drawings on paper'}
+            </small>
+          </span>
+        </button>
+      )}
       <button type="button" className="pack" id="pack-gif" onClick={() => open({ k: 'gif' })}>
         <span className="cover star" aria-hidden="true">
           ✨
@@ -317,7 +370,14 @@ function Tiles({
 // ------------ //
 // | One pack | //
 // ------------ //
-function PackView({ id, name, ...t }: TileProps & { id: string; name: string }) {
+// The family's own saved into it first ("Yours"), then the board's.       //
+function PackView({
+  id,
+  name,
+  pick,
+  bg,
+  ...t
+}: TileProps & { id: string; name: string; pick: (s: Stamp) => void; bg: number }) {
   const [list, setList] = useState<string[] | null>(null);
   const [err, setErr] = useState('');
   useEffect(() => {
@@ -329,6 +389,7 @@ function PackView({ id, name, ...t }: TileProps & { id: string; name: string }) 
   return (
     <>
       <h4 className="packname">{name}</h4>
+      <MinePane pick={pick} bg={bg} pack={id} />
       {err && <div className="empty">{err}</div>}
       {list && <Tiles list={list} {...t} />}
     </>
@@ -350,7 +411,7 @@ function FavView({ items, pick, bg, ...t }: TileProps & { items: string[]; pick:
         <div className="empty">Nothing pinned yet. Tap ★ on any picture to keep it here.</div>
       )}
       <h4 className="packname">Your designs</h4>
-      <MinePane pick={pick} bg={bg} />
+      <MinePane pick={pick} bg={bg} pack={null} />
     </>
   );
 }
@@ -508,6 +569,7 @@ function stillOf(src: string): Promise<{ still: Blob | null; w: number; h: numbe
 }
 
 function GifPane({ pick }: { pick: (s: Stamp) => void }) {
+  const family = useContext(FamilyScreen);
   const [mode, setMode] = useState('gentle');
   const [mine, setMine] = useState<Gif[]>([]);
   const [anim, setAnim] = useState<Anim[] | null>(null);
@@ -565,18 +627,23 @@ function GifPane({ pick }: { pick: (s: Stamp) => void }) {
         {mine.map(g => (
           <div key={g.id} className="ctile" role="button" tabIndex={0} onClick={() => place(g.src, g.still, g.w, g.h)}>
             <img alt="" loading="lazy" src={url(g.still)} />
-            <button
-              type="button"
-              className="x"
-              aria-label="Remove from the library"
-              onClick={e => {
-                e.stopPropagation();
-                if (!confirm('Remove this GIF from your library? (Copies already on the board stay.)')) return;
-                post('api/gifs/delete', { id: g.id }).then(() => setMine(m => m.filter(x => x.id !== g.id)));
-              }}
-            >
-              ×
-            </button>
+            {!family && (
+              <button
+                type="button"
+                className="x"
+                aria-label="Remove from the library"
+                onClick={e => {
+                  e.stopPropagation();
+                  if (!confirm('Remove this GIF from your library? (Copies already on the board stay.)')) return;
+                  post('api/gifs/delete', { id: g.id }).then(
+                    () => setMine(m => m.filter(x => x.id !== g.id)),
+                    e => alert((e as Error).message)
+                  );
+                }}
+              >
+                ×
+              </button>
+            )}
           </div>
         ))}
       </div>
@@ -639,14 +706,20 @@ function GifPane({ pick }: { pick: (s: Stamp) => void }) {
 // ---------------- //
 // | Saved stamps | //
 // ---------------- //
-function MinePane({ pick, bg }: { pick: (s: Stamp) => void; bg: number }) {
-  const [list, setList] = useState<(Stamp & { id: number })[] | null>(null);
+// The family's saved designs: those in Your designs (pack null), or those  //
+// saved into one pack (nothing at all when it has none).                  //
+function MinePane({ pick, bg, pack }: { pick: (s: Stamp) => void; bg: number; pack: string | null }) {
+  const family = useContext(FamilyScreen);
+  const [all, setList] = useState<Saved[] | null>(null);
   const [err, setErr] = useState('');
   useEffect(() => {
-    get<(Stamp & { id: number })[]>('api/stamps').then(setList, () => setErr('Couldn’t load the stamps'));
+    get<Saved[]>('api/stamps').then(setList, () => setErr('Couldn’t load the stamps'));
   }, []);
+  const list = all && all.filter(st => st.pack === pack);
+  if (pack && !list?.length) return null;
   return (
-    <div className="stamps">
+    <div className="stamps" data-pack={pack || undefined}>
+      {pack && <div className="sublbl">Yours</div>}
       {err && <div className="empty">{err}</div>}
       {list && !list.length && (
         <div className="empty">No stamps yet. Select part of a drawing and tap ★ Save as stamp.</div>
@@ -655,18 +728,23 @@ function MinePane({ pick, bg }: { pick: (s: Stamp) => void; bg: number }) {
         <div key={st.id} className="stamp" role="button" tabIndex={0} onClick={() => pick(st)}>
           <Thumb items={st.items} bg={bg} />
           <div className="nm">{st.name}</div>
-          <button
-            type="button"
-            className="x"
-            aria-label={'Delete stamp ' + st.name}
-            onClick={e => {
-              e.stopPropagation();
-              if (!confirm(`Delete the “${st.name}” stamp from the library?`)) return;
-              post('api/stamps/delete', { id: st.id }).then(() => setList(l => (l || []).filter(x => x.id !== st.id)));
-            }}
-          >
-            ×
-          </button>
+          {!family && (
+            <button
+              type="button"
+              className="x"
+              aria-label={'Delete stamp ' + st.name}
+              onClick={e => {
+                e.stopPropagation();
+                if (!confirm(`Delete the “${st.name}” stamp from the library?`)) return;
+                post('api/stamps/delete', { id: st.id }).then(
+                  () => setList(l => (l || []).filter(x => x.id !== st.id)),
+                  e => setErr((e as Error).message)
+                );
+              }}
+            >
+              ×
+            </button>
+          )}
         </div>
       ))}
     </div>

@@ -2,9 +2,9 @@
 ===============================================================================
  Family Chalk Planner | Screens | routes.ts
 ===============================================================================
- Version:   1.4.0
+ Version:   1.5.0
  Author:    Joshua D. Miller, Colby Way, Claude
- Updated:   2026-11-28
+ Updated:   2026-12-06
 
  Purpose:
      Every page, for the router and the ☰ menu. `href` is relative to the
@@ -38,6 +38,13 @@
                         claude
 
                                   ✏️ Chalk note.
+
+ 1.5.0    2026-12-05   joshua    🍎 School lunch.
+                        claude
+                                  🏠 Home Assistant.
+
+                                  🖍️ My stickers (/stickers), a kid's tablet's
+                                  own; not in the ☰ menu.
 ===============================================================================
 */
 
@@ -67,12 +74,25 @@ export const PAGES: PageDef[] = [
   { id: 'myday', title: 'My day', icon: '🌟', href: 'myday', need: RANK.view, group: 'pages' },
   { id: 'note', title: 'Chalk note', icon: '✏️', href: 'note', need: RANK.family, group: 'pages' },
   { id: 'meals', title: 'Meal plan', icon: '🍽️', href: 'meals', need: RANK.view, group: 'pages' },
+  // (only once a school lunch menu is added: lib/albums.ts)
+  { id: 'lunch', title: 'School lunch', icon: '🍎', href: 'lunch', need: RANK.view, group: 'pages' },
+  // (only once an admin adds Home Assistant: lib/albums.ts)
+  {
+    id: 'home-assistant',
+    title: 'Home Assistant',
+    icon: '🏠',
+    href: 'home-assistant',
+    need: RANK.view,
+    group: 'pages'
+  },
   { id: 'reminders', title: 'Reminders', icon: '🔔', href: 'reminders', need: RANK.view, group: 'pages' },
   { id: 'timers', title: 'Timers', icon: '⏲️', href: 'timers', need: RANK.view, group: 'pages' },
   { id: 'pantry', title: 'Pantry', icon: '🥫', href: 'pantry', need: RANK.view, group: 'pages' },
   { id: 'jars', title: 'Reward jars', icon: '🫙', href: 'jars', need: RANK.view, group: 'pages' },
   // (only with more than one album: lib/albums.ts)
   { id: 'albums', title: 'Albums', icon: '📷', href: 'albums', need: RANK.view, group: 'pages' },
+  // a kid's tablet only, from its chores (not in the ☰ menu)
+  { id: 'stickers', title: 'My stickers', icon: '🖍️', href: 'stickers', need: RANK.view, group: 'board' },
   { id: 'settings', title: 'Settings', icon: '⚙️', href: 'settings', need: RANK.family, group: 'account' },
   { id: 'admin', title: 'Admin console', icon: '🛡️', href: 'admin', need: RANK.admin, group: 'account' }
 ];

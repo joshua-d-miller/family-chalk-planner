@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Server | main.ts (the start)
 ===============================================================================
- Version:   1.4.0
+ Version:   1.5.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-06
- Updated:   2026-11-28
+ Updated:   2026-12-06
 
  Purpose:
      Family Chalk Planner: a chalkboard-style family wall calendar. This
@@ -88,6 +88,22 @@
 
                                   A screen's overnight screen off through Home
                                   Assistant or FreeKiosk.
+
+ 1.5.0    2026-12-05   joshua    School lunch (server/lunch/lunch.ts);
+                        claude    a restore from the admin console goes in
+                                  before the database opens; an upload may
+                                  take an hour. The request limit comes from
+                                  the settings (only the tests raise it).
+                                  🏠 The Home Assistant page's settings.
+
+                                  Where each screen's motion comes from
+                                  (server/motion.ts).
+
+                                  The month drawing itself in: on for a new
+                                  board, off for one that updates (decided
+                                  once).
+
+                                  Kids' stickers (kids.ts).
 ===============================================================================
 */
 
@@ -117,12 +133,15 @@ import * as month from './month.ts';
 import * as art from './art.ts';
 import * as theme from './theme.ts';
 import * as meals from './meals.ts';
+import * as lunch from './lunch/lunch.ts';
+import * as hapage from './hapage.ts';
 import * as jars from './jars.ts';
 import * as chores from './chores.ts';
 import * as reminders from './reminders.ts';
 import * as timers from './timers.ts';
 import * as chalkNotes from './chalknotes.ts';
 import * as screenPower from './screenpower.ts';
+import * as motion from './motion.ts';
 import * as pantry from './pantry.ts';
 import * as media from './media.ts';
 import { makeHomeAssistant } from './homeassistant.ts';
@@ -133,6 +152,7 @@ import * as pages from './pages.ts';
 import { registerSettingsRoutes } from './settings-routes.ts';
 import * as updates from './updates.ts';
 import * as favorites from './favorites.ts';
+import * as kids from './kids.ts';
 import { makeOutages } from './outages.ts';
 import { registerCheck } from './check.ts';
 const hostOf = (u: string) => {
@@ -161,6 +181,8 @@ const VERSION = 'v' + pkg.version;
 // What the console saved is put into ENV here, so every module below reads  //
 // its settings the same way. Not for the command-line tools, which work on  //
 // the stored values themselves.                                             //
+// a restore from the admin console, set aside before the restart, goes in first (server/backup.ts)
+const restored = backup.applyRestore(DATA_DIR);
 const db = openDatabase(DATA_DIR);
 // puts what the console saved into ENV (not for the command-line tools below, which work on the stored values)
 const boardSettings = settings.setup({
@@ -244,7 +266,7 @@ let limitKeyOf: (req: express.Request) => string | null = () => null; // set onc
 app.use(
   rateLimit({
     windowMs: 60e3,
-    limit: 3000,
+    limit: cfg.requestLimit,
     standardHeaders: 'draft-8',
     legacyHeaders: false,
     keyGenerator: req => limitKeyOf(req) || ipKeyGenerator(req.ip || ''),
@@ -291,12 +313,20 @@ if (process.argv.includes('--reset-admin')) {
 // Nightly snapshot of the database (a consistent copy while running), for   //
 // restic or OneDrive                                                        //
 const { keyInfo } = backup.setup({
+  app,
   db,
   dataDir: DATA_DIR,
   backupDir: cfg.backupDir,
+  mediaDir: path.join(cfg.backupDir, 'media'),
   secretFromEnv: !!ENV.SECRET_KEY,
-  today: clock.today
+  today: clock.today,
+  audit: who.audit
 });
+if (restored)
+  who.audit(null, 'backup.restore', {
+    target: restored.from,
+    detail: `restored; the board before it is ${restored.before}`
+  });
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
 // ---------------- //
@@ -414,8 +444,32 @@ const pictures = clipart.setup({ app, kv, cacheDir: path.join(DATA_DIR, 'clipart
 packs.setup({ app, kv, broadcast, today: clock.today, pictureOk: pictures.pictureOk });
 const months = month.setup({ app, db, kv, broadcast, chalk: clipart.CHALK, pictureOk: pictures.pictureOk });
 art.setup({ app, db, month: months, broadcast });
+// kids' stickers, in their own file (data/kids-drawings.db)
+const kidName = db.prepare('SELECT name FROM people WHERE id = ? AND kid = 1');
+kids.setup({
+  app,
+  dataDir: DATA_DIR,
+  broadcast,
+  kidOf: req => who.kidOf(req),
+  grownUp: req => who.rankOf(req) >= 3,
+  kidName: id => (kidName.get(id) as { name: string } | undefined)?.name || null,
+  on: () => boardSettings.get('KIDS_STICKERS') !== 'off',
+  today: clock.today
+});
 theme.setup({ app, kv, broadcast });
 meals.setup({ app, db, broadcast });
+// school lunch: its pictures kept with the uploads, so they ride along with the backups
+lunch.setup({
+  app,
+  db,
+  kv,
+  broadcast,
+  today: clock.today,
+  dir: path.join(cfg.backupDir, 'media', 'lunch'),
+  ...cfg.lunch
+});
+// 🏠 the Home Assistant page's settings
+hapage.setup({ app, kv, broadcast });
 const jarsOf = jars.setup({ app, db, broadcast });
 chores.setup({
   app,
@@ -439,13 +493,23 @@ reminders.setup({ app, db, clock, broadcast });
 timers.setup({ app, db, broadcast });
 chalkNotes.setup({ app, db, broadcast, who: req => who.whoOf(req) }); // chalk notes from a phone
 // a screen's overnight "turn the screen off", through Home Assistant or FreeKiosk
-screenPower.setup({
+const power = screenPower.setup({
   app,
   kv,
   ha,
   deviceOf: req => who.deviceOf(req),
   seal: boardSettings.seal,
   reveal: boardSettings.reveal
+});
+// where each screen's motion comes from: Fully Kiosk, a Home Assistant sensor or its camera
+motion.setup({
+  app,
+  kv,
+  ha,
+  deviceOf: req => who.deviceOf(req),
+  broadcast,
+  wakeNow: power.wakeNow,
+  ...(ENV.HA_RECONNECT_MS ? { reconnectMs: +ENV.HA_RECONNECT_MS } : {})
 });
 pantry.setup({ app, db, today: clock.today, broadcast });
 
@@ -454,11 +518,16 @@ pantry.setup({ app, db, today: clock.today, broadcast });
 // | Favorites on the strip | //
 // -------------------------- //
 // Kept per person when someone is signed in, otherwise per screen.          //
+// the month drawing itself in (web/src/lib/monthDrawsIn.ts): on for a new board, off for one that updates to
+// 1.5.0 (one that already has people signed up), decided once
+if (kv.get('monthinboard') === undefined || kv.get('monthinboard') === null)
+  kv.set('monthinboard', db.prepare('SELECT 1 FROM users LIMIT 1').get() ? 'off' : 'on');
 favorites.setup({
   app,
   kv,
   broadcast,
   boardLanguage: cfg.language,
+  monthIn: () => kv.get('monthinboard') !== 'off',
   whose: req => {
     const u = who.userOf(req);
     if (u) return 'p:' + u.id;
@@ -557,8 +626,10 @@ site.serve(); // last: the pages, then any file in public/
 // ------------------- //
 // | Start listening | //
 // ------------------- //
-app.listen(cfg.port, cfg.bind, () =>
+const server = app.listen(cfg.port, cfg.bind, () =>
   console.log(`Family Chalk Planner on ${cfg.bind}:${cfg.port} (data in ${DATA_DIR})`)
 );
+// a backup restored from the console can be up to 2 GB: an hour to send it, not Node's 5 minutes
+server.requestTimeout = 3600e3;
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //

@@ -2,9 +2,9 @@
 ===============================================================================
  Family Chalk Planner | Tests | gphotos.test.ts
 ===============================================================================
- Version:   1.2.8
+ Version:   1.5.0
  Author:    Joshua D. Miller, Claude
- Updated:   2026-11-24
+ Updated:   2026-12-07
 
  Purpose:
      Google Photos shared album as the photo source (mock Google on
@@ -19,6 +19,9 @@
 
  1.2.8    2026-11-24   joshua    Its board's setup code comes from the
                         claude    board's log (watchLog()).
+
+ 1.5.0     2026-12-07   joshua    Its own ports (two test files shared
+                        claude    some, and could talk to each other's board).
 ===============================================================================
 */
 
@@ -29,7 +32,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const PORT = 3994,
+const PORT = 3993,
   DAV = 5995,
   GP = 5996,
   PIN = '2468';

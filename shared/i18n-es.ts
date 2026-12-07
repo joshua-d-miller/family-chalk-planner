@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Shared | i18n-es.ts
 ===============================================================================
- Version:   1.4.0
+ Version:   1.5.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-21
- Updated:   2026-11-28
+ Updated:   2026-12-07
 
  Purpose:
      The board in Spanish: each piece of English on the screens and in the
@@ -39,12 +39,31 @@
  1.4.0     2026-11-28   joshua    The words for kids & family: routines, My
                         claude    day, timers until a time, big days, chalk
                                   notes, the garland.
+
+ 1.5.0    2026-12-05   joshua    The dictionary is the file's default export,
+                        claude    as every language's is. School lunch;
+                                  backups in the admin console; 🗂️ Past
+                                  months in Draw; 🏠 the Home Assistant page;
+                                  a stamp saved into a picture pack.
+
+                                  The demo's bar and its notes in the console.
+
+                                  🚶 When nobody's around, and wake on motion.
+
+                                  ✍️ The month draws itself in.
+
+                                  The admin console's 🖍️ Kids' stickers and
+                                  kids' drawings backup.
+
+                                  A kid's 📷 Make a sticker and 🖍️ My stickers.
+
+                                  Kids' stickers.
 ===============================================================================
 */
 
 import type { Dict } from './i18n.ts';
 
-export const ES: Dict = {
+const ES: Dict = {
   'There’s no page here.': 'Aquí no hay ninguna página.',
   'Back to the calendar': 'Volver al calendario',
   'This screen is paired to show the board only. Sign in to edit.':
@@ -1787,5 +1806,227 @@ export const ES: Dict = {
     'Hasta {0} botones rápidos junto al ☰ (en el calendario): hasta 4 en una fila (más pequeños cuantos más hay), luego dos filas de 3. Toca para añadir o quitar uno; un séptimo ocupa el lugar del primero.',
   'Pick up to 6 quick buttons': 'Elige hasta 6 botones rápidos',
   'Nothing in this style: try another word, or the other style':
-    'Nada en este estilo: prueba otra palabra, o el otro estilo'
+    'Nada en este estilo: prueba otra palabra, o el otro estilo',
+  // school lunch (1.5.0)
+  'School lunch': 'Almuerzo escolar',
+  'No lunch menus yet — add one in ⚙️ Settings → 🍎 School lunch.':
+    'Todavía no hay menús de almuerzo: añade uno en ⚙️ Ajustes → 🍎 Almuerzo escolar.',
+  'No lunch menus yet.': 'Todavía no hay menús de almuerzo.',
+  'Reading the menu…': 'Leyendo el menú…',
+  'No lunch this month yet': 'Todavía no hay almuerzo este mes',
+  '{0} lunch menu': 'Menú de almuerzo de {0}',
+  'Add {0}’s lunch menu': 'Añade el menú de almuerzo de {0}',
+  'Each school’s lunch on its days. A PDF menu: share it in Google Drive with “Anyone with the link” and paste its link here each month. A Nutrislice menu: its address, read by itself every week.':
+    'El almuerzo de cada escuela en sus días. Un menú en PDF: compártelo en Google Drive con “Cualquier persona con el enlace” y pega aquí su enlace cada mes. Un menú de Nutrislice: su dirección, que se lee sola cada semana.',
+  'Kind of menu': 'Tipo de menú',
+  'Google Drive PDF': 'PDF de Google Drive',
+  'This month’s PDF (a Google Drive link)': 'El PDF de este mes (un enlace de Google Drive)',
+  'The menu’s address': 'La dirección del menú',
+  'Whose school': 'De quién es la escuela',
+  'Its color': 'Su color',
+  'Read again': 'Leer de nuevo',
+  '+ Add a menu': '+ Añadir un menú',
+  'The menus shown': 'Los menús que se muestran',
+  'Whose choice': 'De quién es la elección',
+  'Same as every screen': 'Igual que todas las pantallas',
+  'As usual': 'Como siempre',
+  'School lunch:': 'Almuerzo escolar:',
+  'Pick up to 8 menus': 'Elige hasta 8 menús',
+  'At most 8 menus': 'Como máximo 8 menús',
+  'A menu needs a name of up to 40 letters': 'Un menú necesita un nombre de hasta 40 letras',
+  'Pick one of the colors': 'Elige uno de los colores',
+  'Pick people from the list': 'Elige personas de la lista',
+  'That isn’t a Google Drive or Nutrislice menu link': 'Ese no es un enlace de menú de Google Drive ni de Nutrislice',
+  'That menu isn’t on the board': 'Ese menú no está en el tablero',
+  'That link isn’t shared with “Anyone with the link”':
+    'Ese enlace no está compartido con “Cualquier persona con el enlace”',
+  'That file isn’t a PDF': 'Ese archivo no es un PDF',
+  'That PDF is bigger than 25 MB': 'Ese PDF pesa más de 25 MB',
+  'That PDF has no picture of a menu in it': 'Ese PDF no tiene la imagen de un menú',
+  'No days could be read in that menu': 'No se pudo leer ningún día en ese menú',
+  'Google Drive didn’t answer': 'Google Drive no respondió',
+  'Nutrislice didn’t answer': 'Nutrislice no respondió',
+  'No picture of that menu': 'No hay imagen de ese menú',
+  'The board restarted while reading it: read it again': 'El tablero se reinició mientras lo leía: léelo de nuevo',
+  'Someone signed in adds the schools’ menus here.':
+    'Alguien con la sesión iniciada añade aquí los menús de las escuelas.',
+  '💾 Backup': '💾 Copia de seguridad',
+  'One file with everything on the board: settings, people and sign-ins, screens, chores, notes and pictures. It holds the key to the passwords saved here, so keep it somewhere safe.':
+    'Un archivo con todo lo del tablero: ajustes, personas e inicios de sesión, pantallas, tareas, notas e imágenes. Guarda la llave de las contraseñas guardadas aquí, así que tenlo en un lugar seguro.',
+  'Download a backup': 'Descargar una copia de seguridad',
+  'One each night (the last 14 days), and one from just before each restore, so a restore can be undone.':
+    'Una cada noche (los últimos 14 días) y una de justo antes de cada restauración, para poder deshacerla.',
+  'Restore a backup file': 'Restaurar un archivo de copia de seguridad',
+  Download: 'Descargar',
+  Restore: 'Restaurar',
+  'None yet: the first is made tonight.': 'Ninguna todavía: la primera se hace esta noche.',
+  Nightly: 'De la noche',
+  'The board just before a restore': 'El tablero justo antes de una restauración',
+  'Restoring… the board restarts.': 'Restaurando… el tablero se reinicia.',
+  'That isn’t a board backup': 'Eso no es una copia de seguridad del tablero',
+  'That backup is from a newer version of the board: update this one first':
+    'Esa copia es de una versión más nueva del tablero: actualiza este primero',
+  'No such copy': 'No existe esa copia',
+  'A restore is already under way': 'Ya hay una restauración en curso',
+  'That file is over 2 GB': 'Ese archivo pesa más de 2 GB',
+  'The restore failed': 'La restauración falló',
+  'From past months': 'De meses anteriores',
+  'Past months': 'Meses anteriores',
+  'Newer month': 'Mes más reciente',
+  'Older month': 'Mes más antiguo',
+  Pieces: 'Piezas',
+  Month: 'Mes',
+  '🖼️ Picture': '🖼️ Imagen',
+  '✏️ {#0} lines': '✏️ {0} líneas',
+  '{#0} picked': '{0} elegidas',
+  '1 picked': '1 elegida',
+  'Place them': 'Colocarlas',
+  'No earlier months have art yet.': 'Ningún mes anterior tiene dibujos todavía.',
+  'Couldn’t load the months': 'No se pudieron cargar los meses',
+  'Couldn’t load that month': 'No se pudo cargar ese mes',
+  // 🏠 the Home Assistant page
+  Dashboards: 'Paneles',
+  Dashboard: 'Panel',
+  'Its path': 'Su ruta',
+  '+ Add a dashboard': '+ Añadir un panel',
+  'Add a dashboard': 'Añade un panel',
+  'At most 8 dashboards': 'Como máximo 8 paneles',
+  'Home Assistant’s address': 'La dirección de Home Assistant',
+  'An admin adds Home Assistant in ⚙️ Settings.': 'Un administrador añade Home Assistant en ⚙️ Ajustes.',
+  'A 🏠 Home Assistant page to pin and swipe to, showing your dashboards. Home Assistant needs a line in its settings first: see the':
+    'Una página 🏠 Home Assistant para fijar y llegar deslizando, con tus paneles. Antes, Home Assistant necesita una línea en su configuración: mira la',
+  'user guide': 'guía de uso',
+  'This board is on https, so it can only show a Home Assistant that’s on https too.':
+    'Este tablero usa https, así que solo puede mostrar un Home Assistant que también use https.',
+  'Home Assistant’s address is like http://homeassistant.local:8123, with nothing after it':
+    'La dirección de Home Assistant es como http://homeassistant.local:8123, sin nada después',
+  'A dashboard needs a name of up to 40 letters': 'Un panel necesita un nombre de hasta 40 letras',
+  'A dashboard’s path starts with / (like /home/overview)': 'La ruta de un panel empieza con / (como /home/overview)',
+  // a stamp saved into a picture pack (1.5.0)
+  'Where it goes': 'Dónde va',
+  // kids' stickers (1.5.0)
+  'Kids’ drawings': 'Dibujos de los niños',
+  'stickers from drawings on paper': 'pegatinas de dibujos en papel',
+  '{0} waiting for you': '{0} esperándote',
+  'From a drawing': 'De un dibujo',
+  'A sticker from a drawing': 'Una pegatina de un dibujo',
+  'Lay the drawing flat, in good light, and fit the whole sheet in.':
+    'Pon el dibujo plano, con buena luz, y que se vea toda la hoja.',
+  'Take the picture': 'Hacer la foto',
+  'Or choose a photo': 'O elige una foto',
+  'Take a picture of the drawing': 'Haz una foto del dibujo',
+  'Works best over HTTPS: the camera opens right here.': 'Funciona mejor con HTTPS: la cámara se abre aquí mismo.',
+  'How to set it up': 'Cómo configurarlo',
+  'That photo couldn’t be opened': 'No se pudo abrir esa foto',
+  'Drag the four dots onto the paper’s corners.': 'Arrastra los cuatro puntos a las esquinas del papel.',
+  Next: 'Siguiente',
+  'No drawing found: try the lighter / darker slider, or the corners again':
+    'No se encontró ningún dibujo: prueba el control de más claro / más oscuro, o las esquinas otra vez',
+  Lighter: 'Más claro',
+  Darker: 'Más oscuro',
+  'Its name': 'Su nombre',
+  'Nobody in particular': 'De nadie en concreto',
+  '‹ The corners': '‹ Las esquinas',
+  'Send it to a grown-up': 'Enviárselo a un adulto',
+  'Keep it': 'Guardarla',
+  Rename: 'Cambiar el nombre',
+  'Just for them': 'Solo para él o ella',
+  'Put it on the board': 'Ponerla en el tablero',
+  'The stickers can’t be read right now.': 'Ahora mismo no se pueden leer las pegatinas.',
+  'Waiting for a grown-up': 'Esperando a un adulto',
+  'No stickers yet. Tap 📷 From a drawing to make one from a drawing on paper.':
+    'Aún no hay pegatinas. Toca 📷 De un dibujo para hacer una de un dibujo en papel.',
+  'Just for them (not on the board)': 'Solo para él o ella (no en el tablero)',
+  '📷 Make a sticker': '📷 Hacer una pegatina',
+  '🖍️ My stickers': '🖍️ Mis pegatinas',
+  'My stickers': 'Mis pegatinas',
+  'Delete your': '¿Borrar tu',
+  'Are you really sure? It’ll be gone for good': '¿De verdad? Se borrará para siempre',
+  'Delete it for good': 'Borrarla para siempre',
+  'No, keep it': 'No, guardarla',
+  'My stickers are on a kid’s own tablet.': 'Mis pegatinas están en la tableta de cada niño.',
+  'No stickers yet. Tap 📷 Make a sticker on your chores to make one from a drawing.':
+    'Aún no hay pegatinas. Toca 📷 Hacer una pegatina en tus tareas para hacer una de un dibujo.',
+  '🖍️ Kids’ stickers': '🖍️ Pegatinas de los niños',
+  'Kids’ stickers': 'Pegatinas de los niños',
+  '(default: on)': '(por defecto: activadas)',
+  'Off: no 📷 buttons, no My stickers; stickers on the board stay':
+    'Desactivadas: sin botones 📷 ni Mis pegatinas; las del tablero se quedan',
+  'Kids photograph their drawings on paper and they become chalk stickers for the board (⭐ Pictures → 📷 From a drawing, or 📷 Make a sticker on a kid’s tablet). They’re kept in their own file and never leave the house.':
+    'Los niños fotografían sus dibujos en papel y se convierten en pegatinas de tiza para el tablero (⭐ Imágenes → 📷 De un dibujo, o 📷 Hacer una pegatina en la tableta de un niño). Se guardan en su propio archivo y nunca salen de casa.',
+  'The kids’ drawings': 'Los dibujos de los niños',
+  'The stickers are in a file of their own (': 'Las pegatinas están en un archivo propio (',
+  '). A backup above includes them, but restoring the board never takes away stickers made since: restore them here, on their own, from a drawings file or a board backup. It doesn’t restart the board, and the drawings as they were are kept, so it can be undone.':
+    '). Una copia de seguridad de arriba las incluye, pero restaurar el tablero nunca quita las pegatinas hechas después: restáuralas aquí, por separado, desde un archivo de dibujos o una copia del tablero. No reinicia el tablero, y los dibujos como estaban se guardan, así que se puede deshacer.',
+  'Download the drawings': 'Descargar los dibujos',
+  'Restore the drawings from a file': 'Restaurar los dibujos desde un archivo',
+  'the kids’ drawings': 'los dibujos de los niños',
+  '✍️ The month draws itself in': '✍️ El mes se dibuja solo',
+  '✍️ The month draws itself in:': '✍️ El mes se dibuja solo:',
+  '✍️ The month draws itself in on {0}': '✍️ El mes se dibuja solo en {0}',
+  'This board’s usual (on)': 'Lo habitual del tablero (activado)',
+  'This board’s usual (off)': 'Lo habitual del tablero (desactivado)',
+  'The board’s usual': 'Lo habitual del tablero',
+  'On (on its first tap in a new month)': 'Activado (con el primer toque de un mes nuevo)',
+  'Show the month': 'Mostrar el mes',
+  Skip: 'Saltar',
+  // wake on motion: when nobody's around (lib/idleOff.ts, lib/motion.ts, the console)
+  '15 min': '15 min',
+  '30 min': '30 min',
+  '60 min': '60 min',
+  '🚶 When nobody’s around, turn off after': '🚶 Cuando no hay nadie, apagar después de',
+  'Except overnight': 'Menos por la noche',
+  'Only overnight': 'Solo por la noche',
+  'Set the overnight hours first': 'Primero pon el horario nocturno',
+  'Wakes on motion: Fully Kiosk’s motion detection': 'Se enciende con movimiento: la detección de Fully Kiosk',
+  'Wakes on motion: a Home Assistant motion sensor': 'Se enciende con movimiento: un sensor de Home Assistant',
+  'Wakes on motion: this screen’s camera': 'Se enciende con movimiento: la cámara de esta pantalla',
+  'Wakes on motion: set in the admin console': 'Se enciende con movimiento: se elige en la consola de administración',
+  'Wake the screen': 'Encender la pantalla',
+  '🚶 When nobody’s around:': '🚶 Cuando no hay nadie:',
+  'Stay on': 'Seguir encendida',
+  'Off after 5 quiet minutes': 'Apagar tras 5 minutos sin nadie',
+  'Off after 15 quiet minutes': 'Apagar tras 15 minutos sin nadie',
+  'Off after 30 quiet minutes': 'Apagar tras 30 minutos sin nadie',
+  'Off after 60 quiet minutes': 'Apagar tras 60 minutos sin nadie',
+  'Except in the overnight hours': 'Menos en el horario nocturno',
+  'Only in the overnight hours': 'Solo en el horario nocturno',
+  '🚶 Wakes on motion from:': '🚶 Se enciende con movimiento de:',
+  'Nothing (a tap wakes it)': 'Nada (un toque la enciende)',
+  'Fully Kiosk’s motion detection': 'La detección de movimiento de Fully Kiosk',
+  'A Home Assistant motion sensor': 'Un sensor de movimiento de Home Assistant',
+  'This screen’s camera': 'La cámara de esta pantalla',
+  '📷 camera in use (compared on the screen; no picture leaves it)':
+    '📷 cámara en uso (se compara en la pantalla; ninguna imagen sale de ella)',
+  'Goes black, not off: nothing could turn it back on': 'Se pone negra, no se apaga: nada podría volver a encenderla',
+  'off: nobody’s around': 'apagada: no hay nadie',
+  'When nobody’s around on {0}': 'Cuando no hay nadie en {0}',
+  'When, on {0}': 'Cuándo, en {0}',
+  'Wakes on motion from, on {0}': 'Se enciende con movimiento de, en {0}',
+  'Motion sensor for {0}': 'Sensor de movimiento de {0}',
+  '📷 its camera couldn’t start (it needs HTTPS, and the camera allowed)':
+    '📷 su cámara no pudo arrancar (necesita HTTPS y permiso para la cámara)',
+  '📷 camera in use': '📷 cámara en uso',
+  // the demo's bar (demo/bar/bar.ts)
+  Demo: 'Demostración',
+  'Demo:': 'Demostración:',
+  'Demo · nothing is kept': 'Demostración · no se guarda nada',
+  'Install your own': 'Instala el tuyo',
+  Wall: 'Pared',
+  'Family screen': 'Pantalla familiar',
+  'Lily’s tablet': 'La tableta de Lily',
+  'Switching starts the demo over': 'Al cambiar, la demostración empieza de nuevo',
+  'This browser can’t run the demo. It works in a current Chrome, Edge, Firefox or Safari, on a computer, phone or tablet.':
+    'Este navegador no puede abrir la demostración. Funciona en un Chrome, Edge, Firefox o Safari actual, en una computadora, un teléfono o una tableta.',
+  'In the demo the four screens are already paired. On your own board, a new screen shows a code to type here.':
+    'En la demostración las cuatro pantallas ya están vinculadas. En tu propio tablero, una pantalla nueva muestra un código para escribir aquí.',
+  'The demo’s calendar is a sample one. Connecting iCloud or another calendar works on your own board.':
+    'El calendario de la demostración es de ejemplo. Conectar iCloud u otro calendario funciona en tu propio tablero.',
+  'Connecting Google works on your own board.': 'Conectar Google funciona en tu propio tablero.',
+  'Updates work on your own board.': 'Las actualizaciones funcionan en tu propio tablero.',
+  'Backups are kept on your own board’s disk. The demo keeps nothing.':
+    'Las copias de seguridad se guardan en el disco de tu propio tablero. La demostración no guarda nada.',
+  'Passkeys work on your own board.': 'Las claves de acceso funcionan en tu propio tablero.'
 };
+
+export default ES;

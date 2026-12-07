@@ -2,9 +2,9 @@
 ===============================================================================
  Family Chalk Planner | Tests | smoke.test.ts
 ===============================================================================
- Version:   1.4.0
+ Version:   1.5.0
  Author:    Joshua D. Miller, Colby Way, Claude
- Updated:   2026-11-28
+ Updated:   2026-12-06
 
  Purpose:
      End-to-end smoke test: real server + mock CalDAV + mock photo album,
@@ -95,6 +95,19 @@
 
  1.4.0     2026-11-28   joshua    Every page's security rules are checked;
                         claude    big days are off unless asked.
+
+ 1.5.0    2026-12-05   joshua    Languages: the list decides what's picked
+                        claude    and what the console can load.
+                                  🏠 The Home Assistant page: who changes it,
+                                  and what the pages may show.
+
+                                  The screens may use the board's own camera;
+                                  the admin console and the board as it was may
+                                  not.
+
+                                  A stamp saved into a pack; a made-up pack
+                                  refused; one no longer there reads as Your
+                                  designs.
 ===============================================================================
 */
 
@@ -104,6 +117,7 @@ import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 
 const PORT = 3992,
   DAV = 5992,
@@ -256,7 +270,7 @@ test('chalk drawings and holiday borders', async () => {
   assert.match(garland, /width="256" height="\d+"/);
   assert.ok(Number(/height="(\d+)"/.exec(garland)![1]) < 100, 'long and thin');
   // the chalk doodles
-  assert.equal(styles.find(s => s.prefix === 'dd')!.count, 29);
+  assert.equal(styles.find(s => s.prefix === 'dd')!.count, 78); // 29 doodles, and 49 for the seasons (1.5.0)
   assert.equal((await api('/api/clip/dd-bee.svg')).status, 200);
   const noto = await (await api('/api/clip/list?style=no')).json();
   assert.ok(noto.includes('no-jack-o-lantern'));
@@ -287,6 +301,23 @@ test('chalk drawings and holiday borders', async () => {
   assert.equal((await post('/api/border', { ym: '2026-10', border: { items: ['nope'] } })).status, 400);
   await post('/api/border', { ym: '2026-10', border: null, yearly: true });
   assert.equal((await (await api('/api/meta?ym=2028-10')).json()).border, undefined, 'yearly border removed');
+});
+
+test('the months with art, and how many pieces each has (🗂️ From past months)', async () => {
+  const line = (x: number, g?: string) => ({ c: '#EDEAE0', w: 4, p: [x, 300, x + 20, 320], ...(g ? { g } : {}) });
+  await post('/api/art/bulk', { ym: '2019-10', items: [line(100), line(200), line(300, 'pair'), line(340, 'pair')] });
+  await post('/api/art', { ym: '2019-09', stroke: { k: 't', s: 'Boo', x: 200, y: 200, c: '#EDEAE0' } });
+  await post('/api/art', { ym: '2019-10-07', stroke: line(100) });
+  await post('/api/art', { ym: '2019-08', stroke: { ...line(100), e: true } }); // only the eraser: nothing to bring back
+  const { months } = await (await api('/api/art/months')).json();
+  assert.deepEqual(
+    months.filter((m: { ym: string }) => m.ym.startsWith('2019')),
+    [
+      { ym: '2019-09', n: 1 },
+      { ym: '2019-10', n: 2 }
+    ],
+    'the loose lines are one piece, the pair another; a week’s art isn’t a month'
+  );
 });
 
 test('art remembers the layout it was placed on and moves once when the border changes', async () => {
@@ -366,6 +397,25 @@ test('clipart (Fluent Emoji) is served by the board and can be placed', async ()
   assert.equal(ids[1], null);
 });
 
+test('a stamp can be saved into a picture pack; one in a pack no longer there shows in Your designs', async () => {
+  const items = [{ c: '#EDEAE0', w: 4, p: [1, 1, 20, 20] }];
+  const mine = await (await post('/api/stamps', { name: 'Mine', items })).json();
+  const snow = await (await post('/api/stamps', { name: 'Snow', items, pack: 'winter' })).json();
+  for (const pack of ['nope', '', 7]) assert.equal((await post('/api/stamps', { name: 'X', items, pack })).status, 400);
+  const db = new DatabaseSync(path.join(data, 'chalkboard.db'));
+  const gone = Number(
+    db.prepare("INSERT INTO stamps (name, data, created, pack) VALUES ('Old', '[]', 0, 'gone')").run().lastInsertRowid
+  );
+  db.close();
+  const all = (await (await api('/api/stamps')).json()) as { id: number; name: string; pack: string | null }[];
+  const packOf = (id: number) => all.find(s => s.id === id)?.pack;
+  assert.equal(packOf(mine.id), null);
+  assert.equal(packOf(snow.id), 'winter');
+  assert.equal(packOf(gone), null);
+  assert.ok(!all.some(s => s.name === 'X'));
+  for (const id of [mine.id, snow.id, gone]) await post('/api/stamps/delete', { id });
+});
+
 test('fonts come from the board itself; board pages allow nothing from elsewhere', async () => {
   const css = await (await api('/fonts.css')).text();
   assert.match(css, /font-family: 'Kalam'/);
@@ -391,7 +441,12 @@ test('fonts come from the board itself; board pages allow nothing from elsewhere
     // the screens (React) run no inline scripts; only the board as it was needs them
     if (p.startsWith('/classic')) assert.match(csp, /script-src 'self' 'unsafe-inline'/, p);
     else assert.match(csp, /script-src 'self';/, p);
+    // the screens may use the board's own camera (📷 a sticker from a drawing); nothing else may
+    const pp = r.headers.get('permissions-policy') || '';
+    if (p.startsWith('/classic')) assert.match(pp, /camera=\(\)/, p);
+    else assert.match(pp, /camera=\(self\), microphone=\(\)/, p);
   }
+  assert.match((await api('/admin')).headers.get('permissions-policy') || '', /camera=\(\)/);
 });
 
 test('unused pictures are tidied up; ones in use are kept', async () => {
@@ -730,4 +785,46 @@ test('the calendar can’t be reached: the month still shows, with its holidays 
     m.events.some((e: { title: string }) => /Patrick/.test(e.title)),
     'holidays still show'
   );
+});
+
+test('languages: the list decides what a screen may pick and what the console can load', async () => {
+  assert.equal((await post('/api/lang', { lang: 'es' })).status, 200);
+  const bad = await post('/api/lang', { lang: 'xx' });
+  assert.equal(bad.status, 400);
+  assert.equal((await bad.json()).error, 'Pick a language');
+  const es = await api('/i18n-es.js');
+  assert.equal(es.status, 200);
+  assert.match(es.headers.get('content-type') || '', /javascript/);
+  assert.match(await es.text(), /export default/);
+  const admin = await (await api('/admin')).text();
+  assert.match(admin, /<option value="en">English<\/option><option value="es">Español<\/option>/);
+  assert.doesNotMatch(admin, /<!--LANGUAGES-->/);
+  for (const p of ['/i18n-xx.js', '/i18n-en.js', '/i18n-..%2Fconfig.js', '/i18n-..%2F..%2Fpackage.js'])
+    assert.equal((await api(p)).status, 404, p);
+  assert.equal((await post('/api/lang', { lang: null })).status, 200);
+});
+
+test('🏠 the Home Assistant page: admins set it, every screen reads it, and only its address may be shown', async () => {
+  const csp = async () => (await api('/home-assistant')).headers.get('content-security-policy') || '';
+  assert.equal((await api('/home-assistant')).status, 200);
+  assert.doesNotMatch(await csp(), /frame-src/, 'nothing framed until an address is set');
+  const page = { url: 'http://ha.local:8123', dashboards: [{ name: 'House', path: '/lovelace/0' }] };
+  assert.equal((await post('/api/hapage', { ...page, url: 'http://ha.local:8123/x' })).status, 400);
+  assert.equal((await post('/api/hapage', page)).status, 200);
+  assert.deepEqual(await (await api('/api/hapage')).json(), page);
+  assert.match(await csp(), /frame-src 'self' http:\/\/ha\.local:8123;/);
+  // a family screen reads it, but can't change it (in any letters)
+  const start = await fetch(base + '/api/pair/start', { method: 'POST', headers: { 'X-Chalk': '1' } });
+  const pairCookie = (start.headers.get('set-cookie') || '').split(';')[0];
+  const { code } = await start.json();
+  assert.equal((await post('/api/devices/approve', { code, name: 'Hall', role: 'family' })).status, 200);
+  const st = await fetch(base + '/api/pair/status', { headers: { cookie: pairCookie } });
+  const hall = client(base, st.headers.getSetCookie()[0].split(';')[0]);
+  assert.equal((await hall.api('/api/hapage')).status, 200);
+  // (in any letters, or with a / on the end: the routes answer those too)
+  for (const at of ['/api/hapage', '/api/HaPage', '/api/hapage/', '/api/HAPAGE/'])
+    assert.equal((await hall.post(at, { url: 'http://evil.example', dashboards: page.dashboards })).status, 403, at);
+  // off again: nothing framed
+  assert.equal((await post('/api/hapage', { url: '', dashboards: [] })).status, 200);
+  assert.doesNotMatch(await csp(), /ha\.local|frame-src/);
 });

@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | UI | Shell.tsx
 ===============================================================================
- Version:   1.4.0
+ Version:   1.5.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-07
- Updated:   2026-11-30
+ Updated:   2026-12-05
 
  Purpose:
      The bar that stays at the bottom while the pages change. A family
@@ -72,6 +72,9 @@
  1.4.0     2026-11-30   joshua    The screen's quick buttons.
                         colby
                         claude
+
+ 1.5.0    2026-12-05   joshua    🍎 School lunch only once a menu is added.
+                        claude
 ===============================================================================
 */
 
@@ -80,7 +83,7 @@ import type { ReactNode } from 'react';
 import { useFavorites } from '../lib/favorites.ts';
 import { useMenuPref } from '../lib/menuStyle.ts';
 import { useWallScreen } from '../lib/wallScreen.ts';
-import { hidden, useAlbums } from '../lib/albums.ts';
+import { useHiddenPages } from '../lib/albums.ts';
 import type { DockBtn } from '../lib/menuStyle.ts';
 import { applyUiLook, useUiLook } from '../lib/uiLook.ts';
 import { SettingsHost } from '../pages/Settings.tsx';
@@ -300,10 +303,10 @@ export function usePins() {
   const { who } = useShell();
   const fav = useFavorites();
   const rank = who?.rank || 0;
-  const albums = useAlbums();
+  const hidden = useHiddenPages();
   return fav.items
     .map(id => PAGES.find(p => p.id === id))
-    .filter((p): p is (typeof PAGES)[number] => !!p && p.group === 'pages' && rank >= p.need && !hidden(p.id, albums))
+    .filter((p): p is (typeof PAGES)[number] => !!p && p.group === 'pages' && rank >= p.need && !hidden(p.id))
     .slice(0, 3);
 }
 

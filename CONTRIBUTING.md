@@ -118,6 +118,9 @@ comments inside code stay as they are.
 - **Security first.** Every `/api` route is covered by the rank check in `server/access/access.ts`; new
   write routes are editor-only unless there's a reason. Never fetch a URL a user typed without the
   private-network guard used by "Add from link". Secrets never go in the repo or the log.
+- **The demo keeps up.** The browser demo (`demo/`) runs the board's own routes; `test/demo-routes.test.ts`
+  fails on a new route the demo doesn't answer. Make it work there, or add a line to `demo/skipped.ts` saying why
+  not. A route that fetches from outside needs a sample in `demo/samples/` (the demo never reaches the internet).
 - **Works offline.** Anything shown on the wall is served by the board itself (fonts, clipart, GIFs).
 - **Plain words.** Messages and docs are for families, not engineers.
 - **Licensing.** The project is AGPL-3.0-or-later. Third-party assets must have a compatible license
@@ -128,6 +131,27 @@ The new screens are a React app in `web/` (`npm run dev:web` with a board runnin
 builds `web/dist`). Releases carry them built: the release workflow publishes them as the git tag
 `screens-vX.Y.Z`, and `deploy/screens.sh` (run by install.sh and update.sh) fetches that tag, so a server
 never builds anything. Following main, they're built on the server instead (with the developer packages).
+
+## Adding a language
+The board is written in English, and each other language is one dictionary: English on the left, the
+language on the right. A language that's only partly done is welcome: anything not translated yet stays in
+English.
+
+1. Copy `shared/i18n-es.ts` (Spanish, the complete one) to `shared/i18n-<code>.ts`, where the code is the
+   language's two letters (`fr` for French, `de` for German). Keep `export default` at the end.
+2. Translate the text on the **right** of each line. Never change the left: that's the English the board looks
+   for. **Delete each line you haven't translated**, so the board shows it in English rather than Spanish.
+3. Keep each `{0}`, `{1}` (a name, a word or a number) where it makes sense in your language, and the emoji. On
+   the left, `{#0}` marks a number; on the right it's written `{0}`: `"{#0} days": "{0} jours"` is right, leaving
+   it out is not, and the check below says so.
+4. Add your language to `LANGUAGES` in `shared/languages.ts`, with its name in its own words:
+   `['fr', 'Français']`.
+5. Run `node --test test/i18n.test.ts`. It says how many lines are still to translate, counting any still in
+   Spanish (with an example), and fails only for a missing `{0}` or a dictionary that isn't in the list. To see it on a board,
+   `npm run build`, start the board, and pick your language in ⚙️ Settings → This screen.
+
+Then open a pull request. What a family writes (events, meals, names, writing on the board) is never
+translated, so there's nothing to do for that.
 
 ## Releasing (maintainers)
 Bump `version` in `package.json` (and `package-lock.json`), move the notes into a `## x.y.z` section of

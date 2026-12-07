@@ -1,0 +1,10 @@
+{
+  // The demo (demo/): the board's server code put together for the browser. Type-checked with the
+  // board's own server files it imports; bundled by demo/build.ts.
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["es2023", "dom", "webworker"],
+    "types": ["node"]
+  },
+  "include": ["./**/*.ts"]
+}

@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | Drawing | Tools.tsx
 ===============================================================================
- Version:   1.3.0
+ Version:   1.5.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-07
- Updated:   2026-11-28
+ Updated:   2026-12-06
 
  Purpose:
      The drawing tools on the strip, and the cards they open: writing,
@@ -37,17 +37,27 @@
 
  1.3.0    2026-11-28   joshua    Path: dashes, dots, dashes and dots, hearts.
                         claude    Writing from neat to very loose.
+
+ 1.5.0    2026-12-05   joshua    🗂️ Past months, beside Pictures (on the
+                        claude    month).
+
+                                  Pictures counts the kids' stickers waiting
+                                  for a signed-in grown-up.
+
+                                  ★ Save as stamp: Where it goes (Your designs
+                                  or a pack).
 ===============================================================================
 */
 
-import { useState } from 'react';
+import { Waiting } from './KidsPack.tsx';
+import { useEffect, useState } from 'react';
 import type { ArtItem } from '../Art.tsx';
 import { fontCss } from '../Art.tsx';
 import { FontPicker } from '../../ui/FontPicker.tsx';
-import { Btn, Segs } from '../../ui/bits.tsx';
+import { Btn, Pick, Segs } from '../../ui/bits.tsx';
 import { CHALK, Colors, customColors, POSCA } from '../../ui/Colors.tsx';
 import { Sheet, useChanged } from '../../ui/Sheet.tsx';
-import { post } from '../../lib/api.ts';
+import { get, post } from '../../lib/api.ts';
 import { Thumb } from './Library.tsx';
 import { isPosca, SIZES, TEXT_SIZES } from './Draw.tsx';
 import type { Medium, Pen, Tool } from './Draw.tsx';
@@ -89,7 +99,9 @@ export function Tools({
   canRedo,
   onClear,
   onStamps,
-  family = false
+  onPast,
+  family = false,
+  grownUp = false
 }: {
   pen: Pen;
   setPen: (p: Pen) => void;
@@ -99,6 +111,8 @@ export function Tools({
   canRedo: boolean;
   onClear: () => void;
   onStamps: () => void;
+  onPast?: () => void; // 🗂️ From past months (the month, not a week)
+  grownUp?: boolean; // a signed-in grown-up: the kids' stickers waiting for them, counted on Pictures
   family?: boolean; // a family screen decorates: stamps, writing, moving; no pens, no wiping the month
 }) {
   const tool = (t: Tool) => setPen({ ...pen, tool: t });
@@ -202,7 +216,16 @@ export function Tools({
       <button type="button" className="tool medium" id="stampsBtn" aria-label="Pictures" onClick={onStamps}>
         <Ic d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM3 16l5-5 4 4 3-3 6 6M15.5 9.5h.01" />
         Pictures
+        {grownUp && <Waiting />}
       </button>
+      {onPast && (
+        <button type="button" className="tool medium" id="pastBtn" aria-label="From past months" onClick={onPast}>
+          <span className="emo" aria-hidden="true">
+            🗂️
+          </span>
+          Past months
+        </button>
+      )}
       <button
         type="button"
         className={'tool' + (pen.tool === 'erase' ? ' on' : '')}
@@ -336,7 +359,8 @@ export function RecolorSheet({
 // | Saving a stamp | //
 // ------------------ //
 // ★ Save as stamp: what's selected goes in the family's stamp library, to   //
-// put up again any time                                                     //
+// put up again any time: in Your designs, or in a picture pack (this        //
+// month's first), where it shows first, as theirs                           //
 export function SaveStampSheet({
   items,
   bg,
@@ -349,7 +373,15 @@ export function SaveStampSheet({
   const [name, setName] = useState('');
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
-  const changed = useChanged(name); // (✕ with changes: "Discard your changes?")
+  const [pack, setPack] = useState(''); // '': Your designs
+  const [packs, setPacks] = useState<{ id: string; name: string }[]>([]);
+  useEffect(() => {
+    get<{ packs: { id: string; name: string }[] }>('api/clip/packs').then(
+      r => setPacks(r.packs),
+      () => {} // (only Your designs to pick, then)
+    );
+  }, []);
+  const changed = useChanged(name + pack); // (✕ with changes: "Discard your changes?")
   return (
     <Sheet title="Save as stamp" onClose={() => onClose()} dirty={changed} id="stampSheet">
       <Thumb items={items} bg={bg} />
@@ -357,6 +389,14 @@ export function SaveStampSheet({
         <span>Name</span>
         <input id="sName" maxLength={40} value={name} onChange={e => setName(e.target.value)} autoComplete="off" />
       </label>
+      <Pick id="sPack" label="Where it goes" value={pack} onChange={e => setPack(e.target.value)}>
+        <option value="">Your designs</option>
+        {packs.map(p => (
+          <option key={p.id} value={p.id}>
+            {p.name}
+          </option>
+        ))}
+      </Pick>
       <div className="err">{err}</div>
       <div className="actions">
         <Btn onClick={() => onClose()}>Cancel</Btn>
@@ -369,6 +409,7 @@ export function SaveStampSheet({
             try {
               await post('api/stamps', {
                 name: name.trim(),
+                pack: pack || null,
                 items: items.map(it => {
                   const o: Partial<ArtItem> = { ...it };
                   delete o.id;

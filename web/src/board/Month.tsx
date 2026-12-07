@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | Board | Month.tsx
 ===============================================================================
- Version:   1.4.3
+ Version:   1.5.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-07
- Updated:   2026-12-01
+ Updated:   2026-12-05
 
  Purpose:
      The month: its name, the weekdays, and a box per day with its events,
@@ -86,6 +86,9 @@
  1.4.3     2026-12-01   joshua    Split View: the spaces under the week sit
                         claude    inside the border too (its bulbs went over
                                   the Meal Plan).
+
+ 1.5.0    2026-12-05   joshua    An event can be a day's school lunch.
+                        claude
 ===============================================================================
 */
 
@@ -122,6 +125,7 @@ export interface BoardEvent {
   cdIcon?: string; // a countdown's own picture (⭐ unless one was picked)
   cal?: string; // which calendar, when there are several
   ref?: { href: string; etag: string | null; rid?: string | null };
+  lunch?: { name: string; box: string[] }; // a day's school lunch (lib/lunch.ts): its whole box, in the day list
 }
 export type WritableCal = { id: string; name: string; color: string | null; main: boolean };
 export interface MonthData {

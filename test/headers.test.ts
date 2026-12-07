@@ -2,9 +2,9 @@
 ===============================================================================
  Family Chalk Planner | Tests | headers.test.ts
 ===============================================================================
- Version:   0.13.0
+ Version:   1.5.0
  Author:    Joshua D. Miller, Claude
- Updated:   2026-11-07
+ Updated:   2026-12-07
 
  Purpose:
      Every code file opens with the project's header (what it's for, who
@@ -17,6 +17,9 @@
  -------   ----------   -------   --------------------------------------------
  0.13.0    2026-11-07   joshua    New file.
                         claude
+
+ 1.5.0     2026-12-07   joshua    The Proxmox helper script keeps
+                        claude    community-scripts' header.
 ===============================================================================
 */
 
@@ -27,7 +30,9 @@ import { readFileSync } from 'node:fs';
 
 const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { encoding: 'utf8' })
   .split('\n')
-  .filter(f => /\.(ts|tsx|js|sh|py)$/.test(f) && !f.startsWith('public/') && !f.startsWith('web/dist/'));
+  .filter(f => /\.(ts|tsx|js|sh|py)$/.test(f) && !f.startsWith('public/') && !f.startsWith('web/dist/'))
+  // (the Proxmox helper script keeps community-scripts' own header, as their repository needs it)
+  .filter(f => !f.startsWith('deploy/proxmox/'));
 
 test('every code file has the header', () => {
   const missing: string[] = [];

@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | Board | Board.tsx
 ===============================================================================
- Version:   1.4.0
+ Version:   1.5.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-07
- Updated:   2026-11-30
+ Updated:   2026-12-06
 
  Purpose:
      The board: the month, the art on it, and the right-hand column, on
@@ -158,9 +158,43 @@
  1.4.0     2026-11-30   joshua    📍 Back to today.
                         colby
                         claude
+
+ 1.5.0    2026-12-05   joshua    School lunch on its days (lib/lunch.ts);
+                        claude    🗂️ Past months in Draw (the month's
+                                  pieces placed like a stamp). A placed
+                                  stamp or piece is asked about the events
+                                  under it afresh.
+
+                                  When nobody's around: black (or off) after
+                                  the quiet minutes; a touch or motion wakes
+                                  it.
+
+                                  ✍️ A new month draws itself in on a screen's
+                                  first tap (then good morning, on the 1st).
+
+                                  ⭐ Pictures counts the kids' stickers waiting
+                                  for a signed-in grown-up.
+
+                                  Pictures know which month is on the screen,
+                                  so a kid's sticker put on the board while
+                                  it's open draws itself in.
+
+                                  Pictures knows a signed-in grown-up (who
+                                  decides the kids' stickers).
+
+                                  "Tap the board where it should go" shows
+                                  while the board asks whether to hide events
+                                  under art (neither showed, so a picture
+                                  couldn't be placed).
+
+                                  Pictures knows a family screen (no ✕ on the
+                                  library's stamps and GIFs).
 ===============================================================================
 */
 
+import { MonthDrawsIn } from './MonthDrawsIn.tsx';
+import { useMonthDrawsIn } from '../lib/monthDrawsIn.ts';
+import { Waiting } from './draw/KidsPack.tsx';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { PointerEvent } from 'react';
 import { useLive, useOnline } from '../lib/live.ts';
@@ -191,6 +225,8 @@ import { MonthPicker } from './MonthPicker.tsx';
 import { nightAlbum } from './night.ts';
 import { ARROWS_FADE_MS, arrowsDefault, useMyArrows } from '../lib/arrows.ts';
 import { useOffHours } from '../lib/offHours.ts';
+import { idleNow, useIdleOff, wakeMinutes } from '../lib/idleOff.ts';
+import { useMotion } from '../lib/motion.ts';
 import { grainTile } from '../lib/chalk.ts';
 import { awakeNow, letScreenSleep } from '../lib/wallScreen.ts';
 import type { TitleDraft } from './editors/TitleEditor.tsx';
@@ -215,6 +251,7 @@ import type { ArtItem as Item } from './Art.tsx';
 import { monthVals, themeCss } from './theme.ts';
 import type { Theme } from './theme.ts';
 import { Confetti, useBigDay } from './BigDay.tsx';
+import { lunchEvents, useLunchDays, useShownMenus } from '../lib/lunch.ts';
 import './board.css';
 import './edit.css';
 
@@ -232,12 +269,13 @@ const EDITING = {
   PhotosEditor: later(() => import('./editors/PhotosEditor.tsx').then(m => m.PhotosEditor)),
   NotesEditor: later(() => import('./editors/NotesEditor.tsx').then(m => m.NotesEditor)),
   Library: later(() => import('./draw/Library.tsx').then(m => m.Library)),
+  PastMonths: later(() => import('./draw/PastMonths.tsx').then(m => m.PastMonths)),
   Tools: later(() => tools().then(m => m.Tools)),
   TextSheet: later(() => tools().then(m => m.TextSheet)),
   RecolorSheet: later(() => tools().then(m => m.RecolorSheet)),
   SaveStampSheet: later(() => tools().then(m => m.SaveStampSheet))
 };
-const { EventEditor, BorderEditor, StyleEditor, TitleEditor, PhotosEditor, NotesEditor, Library } = EDITING;
+const { EventEditor, BorderEditor, StyleEditor, TitleEditor, PhotosEditor, NotesEditor, Library, PastMonths } = EDITING;
 const { Tools, TextSheet, RecolorSheet, SaveStampSheet } = EDITING;
 
 const W = 1252;
@@ -329,6 +367,7 @@ type Editing =
   | { k: 'text'; item: Item | null; at: [number, number] }
   | { k: 'recolor' }
   | { k: 'library' }
+  | { k: 'past' }
   | { k: 'stamp' }
   | { k: 'photos' }
   | { k: 'notes' }
@@ -640,17 +679,26 @@ export function Board({
     }
   }, [sf, season, res, photoBg, wear, gloss]);
   const grain = tv.chalk === 'stick' && !boardFit.low ? grainTile(res, tv.grain) : null;
+  // school lunch: the menus this screen shows, on their days (lib/lunch.ts)
+  const lunchMenus = useShownMenus();
+  const lunchHere = useLunchDays(lunchMenus.length ? shown : null);
+  const lunchOther = useLunchDays(lunchMenus.length ? otherYm : null);
   const m = useMemo(() => {
     const d = month.data && 'grid' in month.data ? month.data : null;
     const o = otherYm && other.data && 'grid' in other.data ? other.data : null;
-    if (!d || !o) return d;
+    const lunch = lunchEvents(lunchMenus, [...lunchHere, ...lunchOther]);
+    if (!d) return d;
+    if (!o) return lunch.length ? { ...d, events: [...d.events, ...lunch] } : d;
     // both months' grids have the days between them: each event once
     const key = (e: BoardEvent) =>
       [e.ref?.href || '', e.ref?.rid || '', e.title, e.start, e.end, e.time || ''].join('|');
     const seen = new Set(d.events.map(key));
-    return { ...d, events: [...d.events, ...o.events.filter(e => !seen.has(key(e)))] };
-  }, [month.data, other.data, otherYm]);
-  const slides = useSlides(slidePhotos, !edit || family, useOffHours());
+    return { ...d, events: [...d.events, ...o.events.filter(e => !seen.has(key(e))), ...lunch] };
+  }, [month.data, other.data, otherYm, lunchMenus, lunchHere, lunchOther]);
+  // when nobody's around (lib/idleOff.ts): only a paired screen that keeps the board up, like its overnight mode
+  const idleSet = useIdleOff().data?.mine ?? null;
+  const idleHere = !!who?.device && (!edit || family) ? idleSet : null;
+  const slides = useSlides(slidePhotos, !edit || family, useOffHours(), wakeMinutes(idleHere));
   const asleep = !!slides.cover && slides.cover !== 'dim'; // black, off or the night clock: nothing else moves
   // the first tap after the overnight hours: good morning, today's events and the weather, for 30 seconds
   // (until then a clear layer over the board takes that tap, so it doesn't also open a day or an event)
@@ -663,6 +711,19 @@ export function Board({
     wasNight.current = slides.night;
     wasAsleep.current = slides.on || !!slides.cover;
   });
+  // the month drawing itself in: a new month, on this screen's first tap (lib/monthDrawsIn.ts)
+  const monthIn = useMonthDrawsIn({
+    ym: shown || '',
+    today: today?.ym || '',
+    awake: !slides.on && !slides.cover,
+    busy: !!editing || drawing,
+    week: !!week,
+    still: boardFit.low || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)
+  });
+  const monthInDone = useCallback(() => {
+    monthIn.done();
+    setMorning(x => (x === 'next' ? 'open' : x)); // on the 1st after the night: then good morning
+  }, [monthIn.done]); // (setMorning never changes)
   // a wall that's been up all day starts again fresh once a night, while asleep and while the board can be
   // reached (a screen that stays up for weeks gathers whatever builds up in a browser; never into an error page)
   const online = useOnline();
@@ -689,24 +750,87 @@ export function Board({
     const t = setInterval(() => setNudge(n => (n + 1) % NUDGES.length), 15 * 60 * 1000);
     return () => clearInterval(t);
   }, [paired]);
+  const [day, setDay] = useState<string | null>(null);
+  // ------------------------------ //
+  // | When nobody's around       | //
+  // ------------------------------ //
+  // The last touch or motion; after the chosen quiet minutes the screen     //
+  // goes black (off for real where something can turn it on again), and a  //
+  // touch or motion wakes it. At night a wake shows the calendar a while.  //
+  const lastSeen = useRef(Date.now());
+  const [idleTick, setIdleTick] = useState(Date.now());
+  useEffect(() => {
+    const seen = () => (lastSeen.current = Date.now());
+    window.addEventListener('pointerdown', seen, true);
+    window.addEventListener('keydown', seen, true);
+    const t = setInterval(() => setIdleTick(Date.now()), 30 * 1000);
+    return () => {
+      window.removeEventListener('pointerdown', seen, true);
+      window.removeEventListener('keydown', seen, true);
+      clearInterval(t);
+    };
+  }, []);
+  const idle = idleNow({
+    set: idleHere,
+    night: slides.inHours,
+    hours: slides.hasHours,
+    last: lastSeen.current,
+    now: idleTick,
+    busy: !!editing || drawing || !!day || morning === 'open'
+  });
+  const idleNowRef = useRef(idle);
+  idleNowRef.current = idle;
+  const lastMotion = useRef(0);
+  const wakeUp = useCallback(() => {
+    lastSeen.current = Date.now();
+    if (idleNowRef.current) setIdleTick(Date.now());
+  }, []);
+  const motion = useMotion(() => {
+    if (Date.now() - lastMotion.current < 5000) return void (lastSeen.current = Date.now()); // (camera: often)
+    lastMotion.current = Date.now();
+    wakeUp();
+    slides.wake();
+    // someone walked in: the wake the good-morning card and the new month wait for
+    setMorning(x => (x === 'next' ? 'open' : x));
+    if (monthIn.asking) monthIn.nudge();
+  });
+  // off for real only where something can turn it on again: Fully Kiosk, or the board on a Home Assistant sensor
+  const camera = motion.camera;
+  const realOff = (motion.from === 'fully' && 'fully' in window) || (motion.from === 'ha' && motion.power);
+  const sleepNow = slides.cover === 'off' || (idle && realOff);
+  const sleepUntil = slides.cover === 'off' ? slides.until : null;
+  const untilNow = useRef(sleepUntil);
+  untilNow.current = sleepUntil;
+  useEffect(() => {
+    if (!sleepNow) return;
+    letScreenSleep(true, untilNow.current);
+    // told again each hour: the board turns a screen on by itself 12 hours after "off" with no end time
+    const t = setInterval(() => letScreenSleep(true, untilNow.current), 60 * 60 * 1000);
+    return () => {
+      clearInterval(t);
+      letScreenSleep(false);
+    };
+  }, [sleepNow]);
+  // the night beginning or ending while it's off: the new time to turn it on, never turned on in between
+  const untilWas = useRef(sleepUntil);
+  useEffect(() => {
+    if (untilWas.current === sleepUntil) return;
+    untilWas.current = sleepUntil;
+    if (sleepNow) letScreenSleep(true, sleepUntil);
+  }, [sleepUntil, sleepNow]);
   // a paired screen tells the admin console what it shows now, and whether it's kept awake
-  const shows = slides.on ? 'slides' : slides.cover || 'calendar';
+  const shows = idle ? 'idle' : slides.on ? 'slides' : slides.cover || 'calendar';
   useEffect(() => {
     if (!paired) return;
-    const tell = () => void post('api/screen-status', { shows, awake: awakeNow() }).catch(() => {});
+    const tell = () =>
+      void post('api/screen-status', { shows, awake: awakeNow(), ...(camera ? { camera } : {}) }).catch(() => {});
     const first = setTimeout(tell, 3000); // (once asking to stay awake has had its answer)
     const t = setInterval(tell, 10 * 60 * 1000);
     return () => {
       clearTimeout(first);
       clearInterval(t);
     };
-  }, [shows, paired]);
-  useEffect(() => {
-    if (slides.cover !== 'off') return;
-    letScreenSleep(true, slides.until);
-    return () => letScreenSleep(false);
-  }, [slides.cover, slides.until]);
-  const [day, setDay] = useState<string | null>(null);
+  }, [shows, paired, camera]);
   const closeDay = useCallback(() => setDay(null), []);
   // ----------------------- //
   // | Tapping and swiping | //
@@ -882,6 +1006,8 @@ export function Board({
     const list = placing.st.items.map(it => {
       const o = xform(it, at[0] - cx, at[1] - cy, placing.k, cx, cy);
       delete (o as Partial<Item>).g;
+      // where it lands now has other events: "hide them?" is asked again, never carried over
+      delete (o as Partial<Item>).cv;
       return o;
     });
     setPlacing(null);
@@ -1071,7 +1197,7 @@ export function Board({
         }}
       >
         <div
-          className={'slate' + (bigDay ? ' bigday' : '')}
+          className={'slate' + (bigDay ? ' bigday' : '') + (monthIn.playing ? ' monthin' : '')}
           id="slate"
           ref={slateRef}
           data-surface={sf.id}
@@ -1083,6 +1209,13 @@ export function Board({
         >
           <style>{css}</style>
           {bigDay && <Confetti day={bigDay} />}
+          {monthIn.playing && m && (
+            <MonthDrawsIn
+              color={tv.grid === 'hand' ? tv.lineC : undefined}
+              seed={m.grid.y * 100 + m.grid.m}
+              onDone={monthInDone}
+            />
+          )}
           {m && (
             <Month
               data={m}
@@ -1145,6 +1278,7 @@ export function Board({
               under
               layer={artLayer}
               h={slateH}
+              at={week || shown || ''}
             />
           )}
           <Art
@@ -1156,6 +1290,7 @@ export function Board({
             looks={!boardFit.low}
             layer={artLayer}
             h={slateH}
+            at={week || shown || ''}
           />
           {edit && drawing && (
             <DrawLayer
@@ -1212,7 +1347,7 @@ export function Board({
               </button>
             </div>
           )}
-          {!ask && (note || ed.err || placing) && (
+          {(placing || (!ask && (note || ed.err))) && (
             <div className="status" role="status">
               {placing ? `Tap the board where “${placing.st.name}” should go` : note || ed.err}
             </div>
@@ -1255,6 +1390,7 @@ export function Board({
               drawing ? (
                 <Tools
                   family={family}
+                  grownUp={(who?.rank || 0) >= RANK.editor}
                   pen={pen}
                   setPen={setPen}
                   onUndo={ed.undo}
@@ -1262,6 +1398,7 @@ export function Board({
                   canUndo={ed.canUndo}
                   canRedo={ed.canRedo}
                   onStamps={() => setEditing({ k: 'library' })}
+                  onPast={week ? undefined : () => setEditing({ k: 'past' })}
                   onClear={() => {
                     const all = view.items.filter(x => x.id >= 0 && !x.e);
                     if (
@@ -1295,6 +1432,7 @@ export function Board({
                   ⭐
                 </span>{' '}
                 Pictures
+                {(who?.rank || 0) >= RANK.editor && <Waiting />}
               </button>
             )}
             {m && !drawing && (
@@ -1377,7 +1515,24 @@ export function Board({
           </button>
         </div>
       )}
-      {morning === 'next' && !slides.on && !slides.cover && (
+      {monthIn.asking && (
+        // a new month: the first tap draws it in (and opens nothing)
+        <button type="button" className="offCover wake monthask" aria-label="Show the month" onClick={monthIn.nudge} />
+      )}
+      {idle && (
+        // nobody's around: black (or off); a tap only wakes it
+        <button
+          type="button"
+          className="offCover idle"
+          aria-label="Wake the screen"
+          onClick={e => {
+            e.stopPropagation();
+            wakeUp();
+            slides.wake();
+          }}
+        />
+      )}
+      {morning === 'next' && !slides.on && !slides.cover && !monthIn.asking && !monthIn.playing && (
         <button type="button" className="offCover wake" aria-label="Show today" onClick={() => setMorning('open')} />
       )}
       {morning === 'open' && m && today && (
@@ -1465,11 +1620,25 @@ export function Board({
       {editing?.k === 'library' && (
         <Library
           bg={sf.lum}
+          family={family}
+          grownUp={(who?.rank || 0) >= RANK.editor}
           onClose={closeEditor}
           onPick={(st, k) => {
             closeEditor();
             setPen(p => (p.tool === 'erase' || p.tool === 'text' ? { ...p, tool: 'select' } : p));
             setPlacing({ st, k });
+          }}
+        />
+      )}
+      {editing?.k === 'past' && shown && (
+        <PastMonths
+          now={shown}
+          bg={sf.lum}
+          onClose={closeEditor}
+          onPick={st => {
+            closeEditor();
+            setPen(p => (p.tool === 'erase' || p.tool === 'text' ? { ...p, tool: 'select' } : p));
+            setPlacing({ st, k: 1 });
           }}
         />
       )}

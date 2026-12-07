@@ -18,6 +18,8 @@ The wall display only shows the board; everything is edited from a tablet or pho
 
 **Flight paths:** in the drawing tools, tap **Path** for a dashed line, again for dots, dashes and dots, hearts, and once more for a plain line again. To send a picture flying (a bee, a paper plane), select it and tap **✈ Add a path**, then draw where it's been: it lands at the end of the path, facing the way it went, and the two move together.
 
+**Seasonal doodles:** the **Winter**, **Easter & spring**, **Summer** and **Fall leaves** packs start with about a dozen chalk doodles each, drawn for the board: a snowman, snowflakes, mittens, cocoa, a sled, icicles and New Year's fireworks; a rain cloud, an umbrella, a rainbow, a butterfly, a kite and a ladybug; ice cream, a beach ball, a sandcastle, a sailboat and a firefly jar; a pumpkin, an acorn, apples, a school bus, a turkey and a pie. The pack's other pictures follow.
+
 **Doodles:** ⭐ Pictures has a **Doodles** pack of chalk doodles drawn for the board: flowers, a bee, hearts, stars and sparkles, a sun, swirls, leaves, a hand-drawn circle to put round a day, a squiggle or underline for an event, frames to go round an event that spans days (resize to fit), ribbon banners, and corners (curls, flowers, fall leaves, snow, hearts; turn one for the other corners).
 
 **Neat or loose writing:** when you write on the board, pick **Neat**, **Loose** or **Very loose**. Loose writing tips each letter a little and lets it bob, like writing by hand in chalk. (It suits print fonts best; joined-up script fonts can show small gaps.)
@@ -61,11 +63,13 @@ Each screen can have its own Notes column, separately **on the month and on the 
 ### Drawing and decorating (tap **Draw**)
 - **Chalk** or **Posca** marker, color dots (rainbow **+** for any color; recent custom colors are remembered), and the dot button for size.
 - **Aa** writes typed text in a choice of fonts.
-- **Select** (dashed square): drag around anything to select it, then press and drag to move it. The bar that appears has **★ Save as stamp**, **🎨 Color** (line and fill), **− / +** (smaller / bigger), **Copy**, **Erase**, and **✕** to finish. Or drag the **pink dot** at the corner to resize freely (works on clipart, stamps, GIFs, text and drawings).
+- **Select** (dashed square): drag around anything to select it, then press and drag to move it. The bar that appears has **★ Save as stamp** (name it, and pick **Where it goes**: **Your designs**, under Favorites, or any pack, where it shows first, under **Yours**: a snowman you drew this year is in Winter next year), **🎨 Color** (line and fill), **− / +** (smaller / bigger), **Copy**, **Erase**, and **✕** to finish. Or drag the **pink dot** at the corner to resize freely (works on clipart, stamps, GIFs, text and drawings).
 - **⭐ Pictures:** tap **⭐ Pictures** next to Draw / Decorate (or **Pictures** in the drawing tools). One search box at the top always looks through **every picture** the board has, about 22,000 (Fluent, Noto, Twitter, Streamline, EmojiOne, Firefox and OpenMoji emoji, weather, food, about 780 pictures of real clipart from Openclipart, the board's own garland and about 3,200 chalk drawings), each thing once with its other looks behind **+3**. Searching knows everyday words: "turkey" finds the bird, "pumpkin" the jack-o'-lantern. Below the search: **Favorites** (pictures pinned with **★**, for every screen, and your saved designs), then the **packs** (this month's first: Thanksgiving, Fall leaves, Halloween, Christmas, Garland & lights, Winter, Valentine's Day, St. Patrick's Day, Easter & spring, Summer, Fourth of July, Back to school, Birthdays & parties, Sports & activities, Animals & pets, Food, Weather, Around the house), and **Moving pictures**. Chalk drawings come in any color you pick above them. Tap a picture, then tap the board where it goes; it's picked afterwards, so drag its corner (or tap − / +) to resize. Everything works offline. Not finding it? Under the results, **🌐 Look on the web** searches public-domain illustrations on Openverse (no account needed); a picture you place is copied onto the board. **Moving pictures** has your own GIFs, **GIFs from a link**, and animated emoji. To add one from GIPHY, Tenor, KLIPY or any site: on the GIF tap Share → Copy link (or press and hold → Copy), paste it there and tap **Add**. The board downloads its own copy, so it keeps working even if that site changes or goes away. Each GIF can play **gently** (now and then), **always**, or stay **still**.
 - **Eraser**, **Undo / Redo**, and the trash can to **wipe this month's art**.
 - The drawing covers the whole board, so you can write or draw across several days ("Grandma visiting" over a week) or anywhere in the margins.
 - Art is saved per month, so each month starts fresh.
+- **🗂️ Past months** (in the drawing tools, on the month) brings back what you drew before. It opens on last year's same month (last October's when you're decorating October), then the others, newest first. Tap something in that month to pick it (a picture comes with all of its parts), drag a box to pick everything inside, or tick it in the list beside it. **Place them**, then tap the board where they go: they're one picture, to move or resize. Nothing is copied by itself (the days fall on other weekdays each year), and the old month stays as it was.
+- **🖍️ Kids' drawings** (a pack in ⭐ Pictures): a child's drawing on paper, made into a chalk sticker. Tap **📷 From a drawing**, take a photo of the drawing (on the board's HTTPS address the camera opens right there; on plain http, your camera app), then drag the four corners onto the paper's corners and tap **Next**. The paper goes and the drawing turns to chalk: the colouring-in soft, the pencil and pen lines bright over it. Two sliders fix it: **Lighter / Darker** leaves out faint marks and shadows or counts them, and **Fill / Lines** decides which marks are lines and which are colouring-in. Give it a name, pick whose it is, and **Keep it**: it's in the pack to place like any picture, and draws itself in on the screens watching. Only the sticker is kept, never the photo. A signed-in grown-up also sees what's **waiting** (from a kid's tablet): **Put it on the board**, or **Just for them** (kept for the kid to see, not on the board). Each sticker's **⋯** renames it, takes it on or off the board, or deletes it (asked first; it can only come back from a backup). A sticker taken off the board leaves an empty spot where it was placed.
 
 ### Turning things
 In Select, pick something (clipart, a stamp, words or a drawing) and drag the **blue handle** above it to turn it; it snaps to straight. **↺ ↻** in the bar turn it 15° at a time.
@@ -88,6 +92,57 @@ When a stamp, clipart, words or a drawing blanks out events, the board asks once
 
 ### Meal Plan
 - Tap **Meal Plan** in Notes. Add meals (Enter adds the next line), tick ones that are done (they get crossed out), **Clear all** for a new week. A long list shrinks to fit, then ends with "+N more".
+
+### 🍎 School lunch
+Each school day's lunch on its day: "🍽️ Walking Taco · Cheese Quesadilla", in the menu's color. Tap the day for the
+whole menu box (sides and all). **🍎 School lunch** (in the menu, once a menu is added) shows this month's menus;
+a PDF menu as the page the school sent.
+
+Add a menu in **⚙️ Settings → 🍎 School lunch → + Add a menu**: the school's name, whose school it is (from
+🧹 Chores), a color, and the menu itself, then **Save**. Up to 8 menus, so kids at different schools each have
+theirs.
+- **A PDF menu (Google Drive):** in Google Drive, **Share → General access → Anyone with the link**, then **Copy
+  link** and paste it here. The board downloads it and reads the menu's picture once (it takes a minute on a
+  Raspberry Pi); it says **✓ December 2026** when it's done, or what's wrong ("That link isn't shared with 'Anyone
+  with the link'"). Paste each new month's link when the school posts it: in a month's last 5 days, screens that
+  can change the board remind you in Notes ("🍽️ Add January's lunch menu"). Pasting a month again replaces just
+  that month. **Read again** reads the same link once more.
+- **A Nutrislice menu:** the address of the menu page you see, like
+  `https://yourdistrict.nutrislice.com/menu/lincoln-elementary/lunch`. The board reads it a week at a time, at
+  most once a day, and keeps the last menu it read if Nutrislice can't be reached.
+- **Only what was read is shown.** A day appears only when its heading ("Tuesday, December 1") was read and there's
+  writing under it. A menu that can't be read shows nothing on the days; its picture is still on 🍎 School lunch.
+  If the board can't tell which lines are the dishes, the day just says the school's name; tap it for the box.
+- **Which menus each screen shows:** **The menus shown** in the same place, for **🖥️ This screen** or **🏠 Every
+  screen** (all of them until some are picked). A kid's tablet shows the menus with that kid in them; the wall's
+  are picked in the admin console (**📺 Screens**, **🍎 School lunch** on the wall).
+- A school that publishes its menu as a calendar link (iCal) works too, as any [calendar link](calendars.md#calendar-links).
+- The pictures are kept in the backup folder (`media/lunch`) and the days for 12 months.
+
+### 🏠 Home Assistant
+A page to pin and swipe to that shows your Home Assistant dashboards, the whole page. An admin adds it in
+**⚙️ Settings → 🏠 Home Assistant**: Home Assistant's address (like `http://homeassistant.local:8123`, nothing
+after it) and up to 8 dashboards, each a name and its path: open the dashboard in Home Assistant and copy the end of
+the address the browser shows, like `/home/overview` or `/dashboard-cameras/0` (an older path that Home Assistant
+sends on elsewhere, like `/lovelace/0` on a new Home Assistant, loses its `?kiosk` on the way). With more than one,
+tabs switch between them (at the top, or on the cork), and each screen remembers the last one. Only that address can be shown inside the board's pages.
+
+Home Assistant needs, once:
+- **To allow being shown in the board.** In Home Assistant's `configuration.yaml`, then restart Home Assistant:
+  ```yaml
+  http:
+    use_x_frame_options: false
+  ```
+- **To hide its own menu and header** (optional): the [Kiosk Mode](https://github.com/NemesisRE/kiosk-mode) add-on
+  from HACS. The board adds `?kiosk` to each dashboard (or use `?hide_header` / `?hide_sidebar` in a path).
+  Without the add-on the dashboard shows with Home Assistant's header and menu; the tabs still work.
+- **The same kind of address as the board:** a board on `https://` can only show Home Assistant on `https://`.
+- **Each screen signs in to Home Assistant once,** inside the page, with **Keep me logged in** ticked. The first
+  time, Home Assistant's sign-in reloads itself once after a few seconds: wait for it before typing.
+
+A swipe on the dashboard is Home Assistant's; use **📅 Calendar** (or swipe on the title) to go back. A page swiped
+to goes back to the calendar after the screen's quiet minutes (at least 10 minutes on this page), counted from the first
+tap into the dashboard.
 
 ### ⚙️ Settings
 - Shown to admins signed in to the admin console (it asks again after 30 quiet minutes). **🛠 Admin console** opens `/admin` for screens and people.
@@ -133,6 +188,7 @@ A checklist for the whole family that lives on the board, so the wall, the table
 - **Who can tick:** signed-in people and family screens, anyone’s; a kid’s tablet, only that kid’s; the wall just shows the list.
 - **✎ Change the list** (signed-in people, on a tablet or phone): add the family (mark the kids), then chores under **Every day / Every week / Every month**: what needs doing, who (tap names), how many times, and for chores with several people either **Done once, by any of them** (“load the dishwasher”) or **Each does their own** (“put dirty clothes in the hamper”: a checkbox for each person). **Start with an example** fills in a typical family schedule to rename and change.
 - **Kids’ tablets:** pair the tablet in the admin console as **🧒 Kid’s tablet** and pick the kid. It opens on *their* chores (“Theo’s chores”, with *Just me* and *With Nora*), big and easy to tick, and comes back to them after 3 quiet minutes. Swiping right shows the calendar (view only). A jar can also fill by itself (below).
+- **Stickers from a kid's tablet:** **📷 Make a sticker** makes a sticker from their drawing (as in ⭐ Pictures → 🖍️ Kids' drawings), and it waits for a grown-up to put it on the board. **🖍️ My stickers** shows theirs, newest first, the waiting ones marked. A kid can delete their own, after saying yes twice. **Kids' stickers** in the admin console → ⚙️ Board turns all of this off (stickers already on the board stay). The stickers are kept in their own file, `data/kids-drawings.db`, never in the board's database: it's in the nightly backups, in a whole-board download, and ⚙️ Board → 💾 Backup → **The kids’ drawings** downloads and restores it on its own (without restarting the board, and undoable).
 - **Morning and bedtime routines:** in ✎ Change the list, a chore under **Every day** can be part of the **🌅 Morning** or **🌙 Bedtime** routine, **at** a time. A routine shows above the lists as its steps in order, the next one marked with a dashed line; the one for this time of day comes first. Each day it's all done counts toward a streak (“⭐ 5 mornings in a row”); a day not finished yet doesn't break it until the day is over.
 - **Pictures, for kids who can't read yet:** any chore can have a picture from ⭐ Pictures (**🖼 A picture**, then search). Pick a style, **Colorful** or **Chalk** (drawings in chalk white), and keep to it so a routine's steps match. It shows next to the chore, and big in a routine on a kid's tablet.
 - **Jars that fill themselves:** open a jar (✎) and pick whose it is under **Fills by itself**. Each chore that person finishes drops a piece in, and so does each whole routine (a step alone doesn't). Undoing it takes the piece back out. A chore shared by several people counts for the kid whose tablet ticked it, or for its only person.
@@ -140,6 +196,8 @@ A checklist for the whole family that lives on the board, so the wall, the table
 - **Countdowns between activities:** in ⏲️ Timers, **+ Timer** → **Until a time** counts down to a clock time (“We leave” until 8:15). Every timer shows as a ring of chalk that shrinks as the time runs out, and a kid's tablet shows the running ones big above their chores and on 🌟 My day, so they can see how long is left without reading a clock.
 - **Big days** (⚙️ Settings → Birthdays → **Big days**, off until you turn it on): on a birthday (an event with “birthday” or “bday” in its name), or a day starred ⭐ for a countdown, the board gets a border of chalk colors, the Notes heading becomes the name, big (“🎂 Nora — Happy birthday!”), and a little confetti falls once on each screen. No confetti with the screen's “reduce motion” setting, or overnight (9 pm to 6 am).
 - **The screen off for real, overnight:** a screen whose overnight choice is **Turn the screen off** can be turned off and on again through **FreeKiosk** or a **Home Assistant** switch (admin console → 📺 Screens → 📴 Screen off through). How: [the wall screens guide](kiosk.md#android-freekiosk).
+- **🚶 When nobody's around** (admin console → 📺 Screens, or a family screen's own ⚙️ Settings → This screen; off until you pick it): a wall or family screen turns its display off after 5, 15, 30 or 60 quiet minutes (no touch, no motion), **any time**, **except in the overnight hours** (its overnight look stays all night), or **only in the overnight hours**. A tap wakes it and opens nothing else. It never goes off while someone is drawing or changing something. It's off for real where something can turn it back on (Fully Kiosk, or a Home Assistant motion sensor with 📴 Screen off through Home Assistant); otherwise it goes black.
+- **🚶 Wakes on motion** (admin console → 📺 Screens → **Wakes on motion from**): **Fully Kiosk's motion detection**, **a Home Assistant motion sensor** (the board as the Home Assistant app), or **this screen's camera** (the picture is compared on the screen itself; nothing is kept or sent anywhere, and the console says the camera is in use; it needs HTTPS). Someone walking in wakes a screen that's off with nobody around, and shows the calendar on a screen in its overnight look for the same minutes (5 when it never turns off), as a tap does. How to set up each: [the wall screens guide](kiosk.md#wake-on-motion).
 - **✏️ Chalk note** (☰ Menu or More, on a phone or tablet): write a few words or draw with your finger, pick a chalk color, and **Send to the wall**. The newest note shows at the top of the Notes column on every screen (“+1 more” when there are others), and each one is wiped by itself a day after it was sent. The notes on the wall now are listed under the pad, with ✕ to wipe one sooner. Up to 6 at once (the oldest goes).
 
 ## A family touch screen
@@ -149,6 +207,7 @@ A screen paired as **✋ Family** opens straight into the editor: tap a day to s
 - The wall can't change anything, but it responds to taps:
   - **Tap a day:** shows everything on that day in a big list (handy when a day is too full to read). Tap anywhere to close; it closes by itself after 30 seconds.
   - **The small switch next to the Jars / Today / Up Next heading** (🫙 ☀️ 📅 📷), or a swipe across that area, shows one of the others. After 3 minutes it goes back to the normal choice. (Every screen has it, when the bottom of the Notes column is jars, today, up next or photos.)
+  - **✍️ A new month draws itself in:** the first tap on a screen after the 1st (not at midnight: it waits for someone to be there) traces the grid in chalk and writes the month's name, about 3 seconds, then the days and the art come in. That tap opens nothing; another tap skips it. Each screen once a month, and never with the screen's "reduce motion" setting. On for new boards, off for boards that updated to 1.5.0: turn it on or off for each screen in ⚙️ Settings → This screen, or for the wall in the admin console → 📺 Screens.
   - **Double tap:** turns the photo frame (slideshow) on, any time of day. **Tap** the photos to go back to the calendar.
   - **During the overnight slideshow:** one tap shows the calendar for 5 minutes; a double tap goes back to the slideshow straight away.
 - **Slideshow:** picks at random between a single photo and 2–3 photo collages, framed on faces (whole photo on a blurred backdrop when people are too spread out to crop). The clock and date sit on a frosted panel in whichever corner covers the fewest faces.

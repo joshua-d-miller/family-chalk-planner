@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Server | screenpower.ts
 ===============================================================================
- Version:   1.4.0
+ Version:   1.5.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-30
- Updated:   2026-11-30
+ Updated:   2026-12-06
 
  Purpose:
      Turning a screen off for real in its overnight hours ("Turn the
@@ -36,6 +36,9 @@
  -------   ----------   -------   --------------------------------------------
  1.4.0     2026-11-30   joshua    New file.
                         claude
+
+ 1.5.0     2026-12-06   joshua    A screen that's off, turned on now when its
+                        claude    motion sensor sees someone.
 ===============================================================================
 */
 
@@ -234,6 +237,13 @@ export function setup({
     kv.set('screenpower', map);
     res.json({ ok: true });
   });
+
+  // a screen that's off, turned on now (motion: server/motion.ts); nothing when it isn't off
+  async function wakeNow(id: string) {
+    if (!wakes()[id]) return;
+    await inTurn(id, () => wake(id));
+  }
+  return { wakeNow };
 }
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //

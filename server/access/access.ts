@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Server | Access | access.ts
 ===============================================================================
- Version:   1.4.0
+ Version:   1.5.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-06
- Updated:   2026-11-28
+ Updated:   2026-12-06
 
  Purpose:
      Who may do what.
@@ -132,6 +132,34 @@
 
                                   A paired screen may ask for its own screen
                                   off and on (/api/screen/power).
+
+ 1.5.0    2026-12-05   joshua    A screen picks the school lunch menus
+                        claude    it shows (family screens too); /lunch
+                                  is a board page. Backups are the admin's.
+                                  Addresses are checked in lower case, as
+                                  routes match them (/api/Users is
+                                  /api/users), and with a / on the end.
+                                  🏠 The Home Assistant page: its address is
+                                  the one other site a page may show
+                                  (frame-src); only admins change it.
+
+                                  A screen says when it's off with nobody
+                                  around.
+
+                                  A family screen sets its own when nobody's
+                                  around.
+
+                                  /monthin: a screen's switch for the month
+                                  drawing itself in.
+
+                                  The screens may use the board's own camera (📷
+                                  a sticker from a drawing: the live camera on
+                                  HTTPS never opened); /stickers gets the
+                                  screens' rules.
+
+                                  A kid's tablet may make a sticker of its own
+                                  and delete its own; the family screen may
+                                  make one.
 ===============================================================================
 */
 
@@ -140,6 +168,7 @@ import path from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
 import type { Express, Request, Response } from 'express';
 import type { Kv } from '../kv.ts';
+import { haOrigin } from '../hapage.ts';
 import { describe, oneLine, openedByIp, parseCookies, privateAddress } from './http.ts';
 import type { ReqLike } from './http.ts';
 import { fmtCode, normCode, randCode, randomKey, safeEq, sha } from './secrets.ts';
@@ -601,15 +630,20 @@ export function setup(
   // ----------------------------------------- //
   // The board pages load everything from the board itself (fonts, pictures, //
   // live updates) and nothing else; the new screens allow no inline scripts //
-  // at all. No framing, no referrer, no camera or microphone, and nothing   //
-  // private is cached.                                                      //
+  // at all. No framing, no referrer, no microphone, the camera only on the //
+  // screens (a sticker from a drawing), and nothing private is cached.      //
   const CSP_CONSOLE =
     "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'self'";
   // the new screens (React): no inline scripts at all
   const CSP_APP =
     "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; media-src 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; base-uri 'self'";
   const APP_PATHS =
-    /^\/(|edit|week|chores|myday|note|settings|meals|reminders|timers|pantry|jars|albums|next\/[a-z-]+)$/; // (every page: test/smoke.test.ts)
+    /^\/(|edit|week|chores|myday|note|settings|meals|lunch|home-assistant|reminders|timers|pantry|jars|albums|stickers|next\/[a-z-]+)$/; // (every page: test/smoke.test.ts)
+  // 🏠 the Home Assistant page: the one other site shown inside the pages, the address the admin gave
+  const appCsp = () => {
+    const ha = haOrigin(kv);
+    return ha ? CSP_APP.replace("object-src 'none';", `object-src 'none'; frame-src 'self' ${ha};`) : CSP_APP;
+  };
   const CSP_OTHER = "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'";
   app.use((req, res, next) => {
     res.set({
@@ -620,7 +654,9 @@ export function setup(
       'Cross-Origin-Opener-Policy': 'same-origin'
     });
     if (req.secure) res.set('Strict-Transport-Security', 'max-age=15552000');
-    const p = req.path;
+    const p = req.path.toLowerCase(); // (addresses match in any letters: /Admin is /admin)
+    // the screens may open the board's own camera: 📷 a sticker from a drawing (only the sticker leaves it)
+    if (APP_PATHS.test(p)) res.set('Permissions-Policy', 'camera=(self), microphone=(), geolocation=(), payment=()');
     res.set(
       'Content-Security-Policy',
       p === '/admin' || p === '/join'
@@ -628,7 +664,7 @@ export function setup(
         : /^\/classic(\/(edit|chores))?$/.test(p)
           ? CSP_BOARD
           : APP_PATHS.test(p)
-            ? CSP_APP
+            ? appCsp()
             : CSP_OTHER
     );
     if (/^\/api\/(whoami|account|users|devices|security|pair|passkey|ha\/)/.test(p))
@@ -703,6 +739,7 @@ export function setup(
     '/evcolor',
     '/evsize',
     '/art/relayout',
+    '/kids/drawings', // a kids' sticker from the family screen (kept straight away: server/kids.ts)
     '/holidays',
     '/birthdays', // (a cake on birthdays, and counting down to every one)
     '/art',
@@ -745,6 +782,9 @@ export function setup(
     '/arrows', // its month arrows: always, or fading when nobody's touching it
     '/offhours', // what it does overnight: the slideshow, dimmed, black or nothing
     '/backafter', // how soon a page swiped to goes back to the calendar
+    '/monthin', // the month drawing itself in
+    '/idleoff', // when nobody's around (server/favorites.ts)
+    '/lunchshow', // the school lunch menus it shows
     '/weekview', // its 🗓️ Week: Split View, and what's under the week
     '/boardfit', // fill the screen, and the wooden frame
     '/lang', // its language
@@ -761,7 +801,8 @@ export function setup(
     /^\/calendar\/status$/,
     /^\/trash$/,
     /^\/notes$/,
-    /^\/updates/
+    /^\/updates/,
+    /^\/backup\//
   ];
   // ---------------------------------- //
   // | Every /api request passes here | //
@@ -771,25 +812,32 @@ export function setup(
   // the screen what to do: sign in, pair, or sign in to the console again.  //
   app.use('/api', (req, res, next) => {
     const write = !(req.method === 'GET' || req.method === 'HEAD');
+    // routes match in any letters and with a / on the end (/api/Users/ is /api/users), so the lists are
+    // checked that way too
+    const at = req.path.toLowerCase().replace(/(.)\/$/, '$1');
     if (write && req.get('X-Chalk') !== '1') return res.status(403).json({ error: 'Missing request header' }); // no cross-site form posts
     // the app: people sign in to Home Assistant, not to the board
-    if (haApp() && (/^\/(account|passkey)\//.test(req.path) || /^\/users\/(invite|reinvite)/.test(req.path)))
+    if (haApp() && (/^\/(account|passkey)\//.test(at) || /^\/users\/(invite|reinvite)/.test(at)))
       return res.status(403).json({ error: 'Sign-in is Home Assistant’s: open the board from Home Assistant' });
-    if (PUBLIC.some(r => r.test(req.path)) || SELF.some(r => r.test(req.path))) return next();
+    if (PUBLIC.some(r => r.test(at)) || SELF.some(r => r.test(at))) return next();
     // which language (a screen not paired yet shows its pairing code in the board's language)
-    if (!write && req.path === '/lang') return next();
-    const need = ADMIN.some(r => r.test(req.path))
-      ? RANK.admin
-      : !write
-        ? RANK.view
-        : FAMILY_POSTS.has(req.path)
-          ? RANK.family
-          : req.path === '/screen-error' || req.path === '/screen-status' || req.path === '/screen/power'
-            ? RANK.view // (a screen's own: what it reports, and its screen off and on: server/screenpower.ts)
-            : RANK.editor;
+    if (!write && at === '/lang') return next();
+    const need =
+      ADMIN.some(r => r.test(at)) || (write && at === '/hapage') // (🏠 every screen reads it; admins change it)
+        ? RANK.admin
+        : !write
+          ? RANK.view
+          : FAMILY_POSTS.has(at)
+            ? RANK.family
+            : at === '/screen-error' || at === '/screen-status' || at === '/screen/power'
+              ? RANK.view // (a screen's own: what it reports, and its screen off and on: server/screenpower.ts)
+              : RANK.editor;
     const have = rankOf(req);
     if (have >= need) return next();
-    if (write && req.path === '/chores/check' && kidOf(req)) return next(); // a kid's tablet: only their own (checked in the route)
+    if (write && at === '/chores/check' && kidOf(req)) return next(); // a kid's tablet: only their own (checked in the route)
+    // a kid's tablet: a sticker of its own (it waits for a grown-up), and deleting its own (server/kids.ts)
+    if (write && (at === '/kids/drawings' || /^\/kids\/drawings\/[a-z0-9]{12}\/delete$/.test(at)) && kidOf(req))
+      return next();
     if (need === RANK.admin && userOf(req)?.role === 'admin')
       return res.status(401).json({ error: 'Sign in to the admin console again', admin: true });
     if (!have) return res.status(401).json({ error: 'Pair this screen or sign in first', pair: true });
@@ -840,16 +888,18 @@ export function setup(
   // A paired screen says what it shows now (the calendar, or what it does   //
   // overnight) and whether it's kept awake; the admin console's 📺 Screens  //
   // shows it. Only the latest, in memory: it's how things are, not a log.  //
-  const SHOWS = ['calendar', 'slides', 'dim', 'clock', 'black', 'off'];
+  const SHOWS = ['calendar', 'slides', 'dim', 'clock', 'black', 'off', 'idle'];
   const AWAKE = ['kept', 'refused', 'none', 'sleeping'];
-  const screenNow = new Map<string, { shows: string; awake: string; at: number }>();
+  const CAMERA = ['on', 'blocked']; // (wake on motion: lib/motion.ts)
+  const screenNow = new Map<string, { shows: string; awake: string; camera?: string; at: number }>();
   app.post('/api/screen-status', (req, res) => {
     const d = deviceOf(req);
     if (!d) return res.status(401).json({ error: 'Pair this screen first', pair: true });
     if (tooMany('screenstatus:' + d.id, 60, 15 * 60e3)) return res.status(429).json({ error: 'Too many reports' });
     const b = req.body || {};
-    if (!SHOWS.includes(b.shows) || !AWAKE.includes(b.awake)) return res.status(400).json({ error: 'Unknown status' });
-    screenNow.set(d.id, { shows: b.shows, awake: b.awake, at: Date.now() });
+    if (!SHOWS.includes(b.shows) || !AWAKE.includes(b.awake) || (b.camera !== undefined && !CAMERA.includes(b.camera)))
+      return res.status(400).json({ error: 'Unknown status' });
+    screenNow.set(d.id, { shows: b.shows, awake: b.awake, ...(b.camera ? { camera: b.camera } : {}), at: Date.now() });
     res.json({ ok: true });
   });
   app.get('/api/devices/status', (_req, res) => res.json({ status: Object.fromEntries(screenNow) }));

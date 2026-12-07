@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | Board | Notes.tsx
 ===============================================================================
- Version:   1.4.0
+ Version:   1.5.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-07
- Updated:   2026-11-28
+ Updated:   2026-12-05
 
  Purpose:
      The right-hand column: up to 3 pages, chosen in ⚙️ Settings (weather,
@@ -68,6 +68,9 @@
                         claude
 
                                   The newest chalk note at the top.
+
+ 1.5.0    2026-12-05   joshua    In a month's last days: add next month's
+                        claude    lunch menu.
 ===============================================================================
 */
 
@@ -92,6 +95,10 @@ import { useLive } from '../lib/live.ts';
 import { fmtLeft, left, useTimers } from '../lib/timers.ts';
 import { fmtTime } from '../lib/today.ts';
 import { isDone } from '../pages/Reminders.tsx';
+import { showSettings } from '../pages/Settings.tsx';
+import { useLunch } from '../lib/lunch.ts';
+import { RANK, useWho } from '../lib/who.ts';
+import { locale } from '../../../shared/i18n.ts';
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
 // --------------- //
@@ -195,6 +202,29 @@ function Info({ x }: { x: Extras }) {
         </div>
       ))}
     </div>
+  );
+}
+
+// ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
+// ---------------------------- //
+// | Next month's lunch menu | //
+// ---------------------------- //
+// In a month's last 5 days, on a screen that edits: a PDF menu without   //
+// next month's yet says so (a tap: ⚙️ Settings → 🍎 School lunch).       //
+function LunchReminder() {
+  const menus = useLunch().data?.menus || [];
+  const signedIn = (useWho().data?.rank || 0) >= RANK.editor; // (who can add a menu)
+  // (this screen's own clock: it's in the house, and a whole day's warning either way doesn't matter)
+  const now = new Date();
+  const [y, m, d] = [now.getFullYear(), now.getMonth() + 1, now.getDate()];
+  if (!signedIn || new Date(Date.UTC(y, m, 0)).getUTCDate() - d >= 5) return null;
+  const next = new Date(Date.UTC(y, m, 1)).toISOString().slice(0, 7);
+  if (!menus.some(x => x.kind === 'pdf' && !x.months.some(t => t.ym === next && t.state === 'ok'))) return null;
+  const name = new Date(Date.UTC(y, m, 15)).toLocaleDateString(locale() || 'en-US', { month: 'long', timeZone: 'UTC' });
+  return (
+    <button type="button" className="lunchnote chalk" onClick={() => showSettings('lunch')}>
+      {`🍽️ Add ${name}’s lunch menu`}
+    </button>
   );
 }
 
@@ -567,6 +597,7 @@ export function Notes({
           <h2 className="chalk">Notes</h2>
         )}
         <ChalkNotes />
+        {edit && <LunchReminder />}
         {x &&
           pages.map((p0, i) => {
             const switching = i === pages.length - 1 && sw.modes.length > 0;

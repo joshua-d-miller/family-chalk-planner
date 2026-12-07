@@ -235,6 +235,20 @@ body.boardpage {
   gap: 12px;
   overflow: hidden;
 }
+/* next month's school lunch menu, still to add (a tap: ⚙️ Settings → 🍎 School lunch) */
+.slate .notes .lunchnote {
+  display: block;
+  width: 100%;
+  margin: 2px 0 6px;
+  padding: 4px 6px;
+  border: 1.5px dashed rgba(242, 212, 121, 0.6);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--yellow, #f2d479);
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
 .slate .notes h2 {
   margin: 0;
   font-family: var(--script);
@@ -355,8 +369,19 @@ body.boardpage {
   pointer-events: none;
   z-index: 5;
 }
-.slate .gifLayer img {
+.slate .gifLayer img,
+.slate .gifLayer .drawin {
   position: absolute;
+}
+/* a kid's sticker just placed: each shape appearing in turn (Art.tsx) */
+.slate .gifLayer .drawin path {
+  opacity: 0;
+  animation: drawin 0.45s ease-out forwards;
+}
+@keyframes drawin {
+  to {
+    opacity: var(--op, 1);
+  }
 }
 /* The art on a layer of its own: drawn once, apart from the calendar, and laid over it (or under it) like a
    sheet of glass. Painted together with the lines and boxes, a repaint of either at a fractional scale (1.53 on
@@ -932,4 +957,67 @@ body.boardpage {
     center / 100% 100% no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 70' preserveAspectRatio='none'%3E%3Cpath d='M26 10Q120 0 214 10L214 60Q120 50 26 60Z M2 20L34 20 34 54 2 54 13 37Z M238 20L206 20 206 54 238 54 227 37Z'/%3E%3C/svg%3E")
     center / 100% 100% no-repeat;
+}
+
+/* ✍️ The month drawing itself in (MonthDrawsIn.tsx): the grid's own lines hidden while chalk ones are traced
+   over them, the month's name written left to right, then the days and the art come in */
+.slate svg.monthin {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 30;
+  pointer-events: none;
+  overflow: visible;
+}
+.slate svg.monthin path {
+  fill: none;
+  stroke-width: 1.5; /* as the grid's own lines */
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: monthin-line 0.45s ease-out forwards;
+}
+@keyframes monthin-line {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.slate .monthskip {
+  position: absolute;
+  inset: 0;
+  z-index: 31;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: default;
+}
+.slate.monthin #grid,
+.slate.monthin .day {
+  border-color: transparent;
+}
+.slate.monthin .handGrid {
+  opacity: 0;
+}
+.slate.monthin .titlerow h1 {
+  clip-path: inset(0 100% 0 0);
+  animation: monthin-title 1.2s 0.6s ease-in-out forwards;
+}
+@keyframes monthin-title {
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+.slate.monthin .weekdays,
+.slate.monthin .day > *,
+.slate.monthin .ringAt,
+.slate.monthin .artSvg,
+.slate.monthin .gifLayer {
+  opacity: 0;
+  animation: monthin-fade 0.7s 1.9s ease-out forwards;
+}
+@keyframes monthin-fade {
+  to {
+    opacity: 1;
+  }
 }

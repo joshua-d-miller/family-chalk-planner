@@ -2,9 +2,9 @@
 ===============================================================================
  Family Chalk Planner | Build | playwright.config.ts
 ===============================================================================
- Version:   1.4.0
+ Version:   1.5.0
  Author:    Joshua D. Miller, Claude
- Updated:   2026-11-28
+ Updated:   2026-12-07
 
  Purpose:
      Browser tests: the board as each screen sees it (tablet, wall, family
@@ -33,6 +33,12 @@
                         claude    tests in those browsers.
 
                                   CHROMIUM_PATH only for Chromium.
+
+ 1.5.0     2026-12-06   joshua    A pretend camera in Chromium, so a sticker
+                        claude    can be made with the camera.
+
+                                  The demo's browser tests are left to their
+                                  own config.
 ===============================================================================
 */
 
@@ -42,6 +48,7 @@ const browserName = (process.env.BROWSER as 'chromium' | 'firefox' | 'webkit' | 
 
 export default defineConfig({
   testDir: 'test/e2e',
+  testIgnore: 'demo.spec.ts', // (the demo's own: playwright.demo.config.ts)
   // two at a time, each with its own board; the tests in one file share theirs, so they stay in order
   workers: 2,
   fullyParallel: false,
@@ -56,8 +63,14 @@ export default defineConfig({
     hasTouch: true,
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
-    // another Chromium than Playwright's own (a machine that has one installed already)
+    // another Chromium than Playwright's own (a machine that has one installed already); a pretend camera, so
+    // 📷 a sticker from a drawing can open it
     launchOptions:
-      browserName === 'chromium' && process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}
+      browserName === 'chromium'
+        ? {
+            ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}),
+            args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream']
+          }
+        : {}
   }
 });

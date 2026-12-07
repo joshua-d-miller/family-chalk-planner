@@ -6,6 +6,9 @@ Third-party components (fetched or installed separately, not part of this reposi
 - Express (MIT), ical.js (MPL-2.0), @simplewebauthn/server (MIT), qrcode (MIT), express-rate-limit (MIT): npm dependencies.
 - sharp (Apache-2.0, Lovell Fuller), with libvips (LGPL-3.0-or-later) in its prebuilt npm packages
   (@img/sharp-*): draws pictures from elsewhere again before the board keeps them (server/images.ts).
+- tesseract.js (Apache-2.0, Jerome Wu and contributors), with Tesseract OCR (Apache-2.0) in tesseract.js-core,
+  and its English data (@tesseract.js-data/eng, MIT; the data itself Apache-2.0, Google): reads a school's
+  lunch menu picture (server/lunch/ocr.ts).
 - Fluent Emoji (MIT, Microsoft), https://github.com/microsoft/fluentui-emoji: the Clipart pictures,
   installed with the board from npm (@iconify-json/fluent-emoji-flat).
 - More clipart styles, installed with the board from npm (@iconify-json/...) and unpacked into its

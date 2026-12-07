@@ -2,9 +2,9 @@
 ===============================================================================
  Family Chalk Planner | Tests | Browser | app-pages.spec.ts
 ===============================================================================
- Version:   1.4.0
+ Version:   1.5.0
  Author:    Joshua D. Miller, Colby Way, Claude
- Updated:   2026-11-28
+ Updated:   2026-12-05
 
  Purpose:
      The new screens (React): the meal plan, reminders, timers, the
@@ -82,6 +82,9 @@
 
                                   The overnight hours are off again after each
                                   test.
+
+ 1.5.0    2026-12-05   joshua    Settings lists 🍎 School lunch and
+                        claude    🏠 Home Assistant.
 ===============================================================================
 */
 
@@ -466,6 +469,8 @@ test('⚙️ Settings on a computer: a card over the board, its parts down the s
     '📅 Calendar',
     '🎉 Holidays',
     '🎂 Birthdays',
+    '🍎 School lunch',
+    '🏠 Home Assistant',
     '📷 Photos',
     '🌙 Overnight hours',
     '🗑️ Trash',
@@ -510,6 +515,7 @@ test('a family screen: everything but the calendar and trash day (Month title an
   await expect(card.getByRole('tab')).toHaveText([
     '🎉 Holidays',
     '🎂 Birthdays',
+    '🍎 School lunch',
     '📷 Photos',
     '🌙 Overnight hours',
     '🗒️ Notes column',

@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | App.tsx
 ===============================================================================
- Version:   1.4.0
+ Version:   1.5.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-07
- Updated:   2026-11-28
+ Updated:   2026-12-06
 
  Purpose:
      Which page this is, and whether this screen may see it (else: sign
@@ -69,6 +69,12 @@
                         claude
 
                                   ✏️ Chalk note.
+
+ 1.5.0    2026-12-05   joshua    The 🍎 School lunch page.
+                        claude
+                                  /home-assistant: the 🏠 Home Assistant page.
+
+                                  /stickers: 🖍️ My stickers.
 ===============================================================================
 */
 
@@ -103,10 +109,13 @@ const LATER = {
   note: later(() => import('./pages/Note.tsx').then(m => m.Note)),
   jars: later(() => import('./pages/Jars.tsx').then(m => m.Jars)),
   meals: later(() => import('./pages/Meals.tsx').then(m => m.Meals)),
+  lunch: later(() => import('./pages/Lunch.tsx').then(m => m.Lunch)),
   pantry: later(() => import('./pages/Pantry.tsx').then(m => m.Pantry)),
   reminders: later(() => import('./pages/Reminders.tsx').then(m => m.Reminders)),
   timers: later(() => import('./pages/Timers.tsx').then(m => m.Timers)),
-  albums: later(() => import('./pages/Albums.tsx').then(m => m.Albums))
+  albums: later(() => import('./pages/Albums.tsx').then(m => m.Albums)),
+  'home-assistant': later(() => import('./pages/HomeAssistant.tsx').then(m => m.HomeAssistant)),
+  stickers: later(() => import('./pages/MyStickers.tsx').then(m => m.MyStickers))
 };
 // a page swiped to from the calendar: swipes go on through the pinned pages, or back (lib/swipePages.ts)
 function PageSwipes({ here }: { here: string }) {

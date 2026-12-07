@@ -468,6 +468,13 @@
   flex-wrap: wrap;
   gap: 10px;
 }
+/* a pack's "Yours": the family's own, above the pack's pictures */
+.stamps[data-pack] {
+  margin-bottom: 14px;
+}
+.stamps .sublbl {
+  flex-basis: 100%;
+}
 .stamp {
   position: relative;
   width: 140px;
@@ -574,4 +581,336 @@
   color: inherit;
   font: inherit;
   cursor: pointer;
+}
+/* 🗂️ From past months: the month small, its pieces beside it */
+.cork .tool .emo {
+  font-size: 18px;
+  line-height: 1;
+}
+.pastnav {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.pastnav select {
+  flex: 0 1 220px;
+}
+.pastbody {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-start;
+}
+.pastprev {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #141414;
+  touch-action: none;
+  cursor: crosshair;
+}
+.pastprev .slate {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+.pastprev .artSvg,
+.pastprev .gifLayer,
+.pastmarks {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.pastmarks rect {
+  fill: none;
+  stroke: #f2d479;
+  stroke-width: 4;
+  stroke-dasharray: 10 6;
+}
+.pastmarks rect.band {
+  stroke: var(--chalk);
+  stroke-width: 2;
+}
+.pastlist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  flex: 1 1 300px;
+  max-height: 340px;
+  overflow: auto;
+}
+.pastpiece {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 140px;
+  font-size: 15px;
+  text-align: center;
+  cursor: pointer;
+}
+.pastpiece input {
+  position: absolute;
+  opacity: 0;
+}
+.pastpiece .thumb {
+  outline: 3px solid transparent;
+}
+.pastpiece.on .thumb {
+  outline-color: #f2d479;
+}
+.pastprev .pastgap {
+  visibility: hidden;
+}
+.pastpiece:focus-within .thumb {
+  outline-color: var(--chalk);
+}
+.pastpiece.on:focus-within .thumb {
+  outline-color: #f2d479;
+}
+
+/* 🖍️ Kids' drawings (KidsPack.tsx) and 📷 a sticker from a drawing (StickerMaker.tsx) */
+.kidspack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.kidspack > .seg {
+  align-self: flex-start;
+}
+.ktile .ctile {
+  background: #2b2b2b;
+}
+.ktile .klbl {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -18px;
+  font-size: 11px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ktile {
+  margin-bottom: 18px;
+}
+.ktile .kmore {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1.5px solid var(--line, #555);
+  background: var(--card, #222);
+  color: var(--chalk, #eee);
+  padding: 0;
+}
+.kmenu {
+  position: absolute;
+  z-index: 5;
+  top: 24px;
+  right: -8px;
+  display: flex;
+  flex-direction: column;
+  min-width: 170px;
+  background: var(--card, #222);
+  border: 1.5px solid var(--line, #555);
+  border-radius: 12px;
+  padding: 4px;
+}
+.kmenu button {
+  text-align: left;
+  border: none;
+  background: none;
+  color: inherit;
+  padding: 10px 12px;
+  border-radius: 8px;
+}
+.kmenu button.del {
+  color: var(--red, #f7a1a1);
+}
+.kwait {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.kask {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.kask img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  background: #2b2b2b;
+  border-radius: 10px;
+}
+.kask span {
+  flex: 1 1 120px;
+}
+.kbadge {
+  color: var(--yellow);
+  font-style: normal;
+}
+.smShoot,
+.smCorners,
+.smTune {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.smLive video {
+  width: 100%;
+  max-height: 55vh;
+  border-radius: 12px;
+  background: #000;
+}
+.smLive {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.smFile {
+  position: relative;
+  align-self: flex-start;
+}
+.smFile input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.smPhoto {
+  position: relative;
+  touch-action: none;
+  user-select: none;
+}
+.smPhoto canvas,
+.smPhoto svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 60vh;
+  object-fit: contain;
+}
+.smPhoto svg {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+.smPhoto polygon {
+  fill: rgba(242, 212, 121, 0.15);
+  stroke: var(--yellow, #f2d479);
+  stroke-width: 0.4%;
+}
+.smDot {
+  fill: var(--yellow, #f2d479);
+  stroke: #191917;
+  stroke-width: 0.3%;
+}
+.smPreview {
+  border-radius: 12px;
+  padding: 12px;
+  min-height: 180px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.smPreview svg {
+  width: 100%;
+  max-height: 45vh;
+}
+.smSlider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+.smSlider input {
+  flex: 1;
+}
+.smName {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+}
+
+/* 🖍️ My stickers, on a kid's tablet: big tiles, and the delete asked twice */
+.mygrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 14px;
+  padding: 8px 0;
+}
+.mytile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+}
+.mytile img {
+  width: 100%;
+  height: 140px;
+  object-fit: contain;
+}
+.mytile b {
+  font-size: 1.15em;
+  text-align: center;
+}
+.mytile .mywait {
+  color: #f3cf3a;
+}
+.myback {
+  /* the page behind, dimmed and out of reach while it asks */
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(0, 0, 0, 0.55);
+}
+.myask {
+  position: fixed;
+  left: 50%;
+  top: 40%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  max-width: 90vw;
+  padding: 20px 24px;
+  border-radius: 16px;
+  background: #2b2f2c;
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.6);
+}
+.myask p {
+  flex-basis: 100%;
+  margin: 0 0 6px;
+  text-align: center;
+  font-size: 1.2em;
+}
+
+/* the kids' stickers waiting for a grown-up, counted on ⭐ Pictures */
+.kcount {
+  display: inline-block;
+  min-width: 1.4em;
+  margin-left: 6px;
+  padding: 0 0.35em;
+  border-radius: 999px;
+  background: var(--yellow, #f3cf3a);
+  color: #222;
+  font-size: 0.8em;
+  font-weight: 700;
+  line-height: 1.4em;
+  text-align: center;
 }

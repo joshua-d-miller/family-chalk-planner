@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | Helpers | albums.ts
 ===============================================================================
- Version:   1.3.0
+ Version:   1.5.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-28
- Updated:   2026-11-28
+ Updated:   2026-12-05
 
  Purpose:
      The photo albums there are: the board's own first, then the admin's
@@ -23,14 +23,30 @@
  -------   ----------   -------   --------------------------------------------
  1.3.0     2026-11-28   joshua    New file.
                         claude
+
+ 1.5.0    2026-12-05   joshua    useHiddenPages(): 🍎 School lunch only once
+                        claude    a menu is added.
+                                  useHaPage(); 🏠 Home Assistant only once an
+                                  admin adds it.
 ===============================================================================
 */
 
 import { useLive } from './live.ts';
+import { useLunch } from './lunch.ts';
 import type { Album } from '../board/photos.ts';
+import type { HaPage } from '../../../shared/hapage.ts';
 
 export function useAlbums(): Album[] {
   return useLive<{ albums: Album[] }>('api/photos/albums', ['photos']).data?.albums || [];
 }
-// the 📷 Albums page: only once there's more than one album to pick from
-export const hidden = (id: string, albums: Album[]) => id === 'albums' && albums.length < 2;
+// 🏠 the Home Assistant page's address and dashboards
+export const useHaPage = () => useLive<HaPage>('api/hapage', ['hapage']);
+// the 📷 Albums page: only once there's more than one album to pick from; 🍎 School lunch only once a
+// menu is added; 🏠 Home Assistant only once an admin adds it
+export function useHiddenPages() {
+  const albums = useAlbums();
+  const menus = useLunch().data?.menus.length || 0;
+  const ha = !!useHaPage().data?.url;
+  return (id: string) =>
+    (id === 'albums' && albums.length < 2) || (id === 'lunch' && !menus) || (id === 'home-assistant' && !ha);
+}

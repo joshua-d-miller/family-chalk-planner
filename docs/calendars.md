@@ -97,7 +97,9 @@ the main one, and show Outlook beside it as a link.
 `webcal://` work as they are. They're read-only: their events show on the board and can't be changed there.
 
 Where to find them:
-- **A school, league or team site:** look for "Subscribe", "iCal", "ICS" or "Add to calendar".
+- **A school, league or team site:** look for "Subscribe", "iCal", "ICS" or "Add to calendar". A school lunch menu
+  published this way works too; a menu posted as a PDF or on Nutrislice goes in ⚙️ Settings → 🍎 School lunch
+  ([user guide](user-guide.md#-school-lunch)).
 - **Google Calendar:** ⚙️ Settings → your calendar → Integrate calendar → **Secret address in iCal format**.
 - **iCloud:** in the Calendar app, the share button next to a calendar → **Public Calendar** → copy the link.
 - **Outlook:** see [above](#outlook-and-microsoft-365).

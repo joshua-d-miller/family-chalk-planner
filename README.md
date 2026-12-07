@@ -2,6 +2,8 @@
 
 A chalkboard-style family wall calendar for a wall-mounted screen, edited from a tablet.
 
+**[Try the demo](https://www.joshua-d-miller.com/projects/family-chalk-planner/demo/)**: the real board in your browser, with a sample family. Nothing to install, and nothing you do is kept.
+
 ![The board on the wall: a month of events, weather, trash day, countdowns, meal plan and reward jars](docs/images/wall.jpg)
 
 - **Your real calendar.** Events come from Google Calendar or any CalDAV calendar (iCloud, Nextcloud, Fastmail, Radicale…); Outlook and any other calendar link show alongside, read-only ([which calendars](docs/calendars.md)). Add, edit and delete from the tablet, including repeating events ("just this one" or "all of them"), and make birthdays and big days stand out in large or extra-large writing.

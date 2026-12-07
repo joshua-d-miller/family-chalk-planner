@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | Helpers | wallScreen.ts
 ===============================================================================
- Version:   1.4.0
+ Version:   1.5.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-21
- Updated:   2026-11-28
+ Updated:   2026-12-06
 
  Purpose:
      What a screen on the wall needs from the browser (a paired screen with
@@ -38,6 +38,9 @@
 
  1.4.0     2026-11-28   joshua    Turning the screen off through Home
                         claude    Assistant or FreeKiosk (the board does it).
+
+ 1.5.0     2026-12-06   joshua    When the board itself turned Fully's
+                        claude    screen on (wake on motion).
 ===============================================================================
 */
 
@@ -113,12 +116,18 @@ function keepAwake() {
 // off through Home Assistant or FreeKiosk when the admin console says how (server/screenpower.ts); anywhere
 // else the screen is no longer kept awake, so it sleeps when the device's own setting says (black meanwhile)
 type Fully = { turnScreenOff?: (keepAlive?: boolean) => void; turnScreenOn?: () => void };
+// when the board itself last turned Fully's screen on (lib/motion.ts: that "screen on" isn't someone walking in)
+let ownScreenOn = 0;
+export const ownScreenOnAt = () => ownScreenOn;
 export function letScreenSleep(on: boolean, until?: number | null) {
   const fully = (window as unknown as { fully?: Fully }).fully;
   try {
     if (on)
       fully?.turnScreenOff?.(true); // (keepAlive: the page keeps running, to turn it on again)
-    else fully?.turnScreenOn?.();
+    else {
+      ownScreenOn = Date.now();
+      fully?.turnScreenOn?.();
+    }
   } catch {
     /* an older Fully Kiosk: black, and the device's own sleep */
   }

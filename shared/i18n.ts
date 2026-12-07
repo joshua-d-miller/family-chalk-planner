@@ -2,17 +2,18 @@
 ===============================================================================
  Family Chalk Planner | Shared | i18n.ts
 ===============================================================================
- Version:   1.2.0
+ Version:   1.5.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-21
- Updated:   2026-11-21
+ Updated:   2026-12-05
 
  Purpose:
      The board in another language. The screens are written in English;
      in another language each piece of English text on the page is swapped
      for its translation as it appears (the text between tags, and the
      words in labels, titles and placeholders), using that language's
-     dictionary (English → the language: shared/i18n-es.ts). Wording with
+     dictionary (English → the language: shared/i18n-<code>.ts, one for
+     each language in shared/languages.ts). Wording with
      numbers or names in it is a pattern: "{#0} days" → "{0} días" ({#0}: a
      number; {0}: anything). Parts joined with " · " or " — ", and words
      after an emoji, are translated part by part.
@@ -23,7 +24,7 @@
  How it fits:
      The screens start it in web/src/main.tsx; the admin console loads this
      same file at /i18n.js (served with the types stripped, server/pages.ts)
-     and its dictionary at /i18n-es.js. Which language: /api/lang (this
+     and its dictionary at /i18n-<code>.js. Which language: /api/lang (this
      screen's choice, else the board's).
 
  Used by:
@@ -37,6 +38,9 @@
  -------   ----------   -------   --------------------------------------------
  1.2.0    2026-11-21   joshua    New file.
                         claude
+
+ 1.5.0    2026-12-05   joshua    A dictionary for each language listed in
+                        claude    shared/languages.ts.
 ===============================================================================
 */
 

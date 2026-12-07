@@ -2,9 +2,9 @@
 ===============================================================================
  Family Chalk Planner | Server | favorites.ts
 ===============================================================================
- Version:   1.4.0
+ Version:   1.5.0
  Author:    Joshua D. Miller, Colby Way, Claude
- Updated:   2026-11-30
+ Updated:   2026-12-06
 
  Purpose:
      Favorites: the few things each person (and each family screen) uses
@@ -53,7 +53,7 @@
        kv 'boardfit'  { 'p:...' | 's:...': { fill: true, noFrame: true,
            low: true } }
      And its language, when it isn't the board's (English or Spanish):
-       kv 'lang'  { 'p:...' | 's:...': 'en' | 'es' }
+       kv 'lang'  { 'p:...' | 's:...': a code from LANGUAGES }
      And whether it hides the − / + / Fit zoom buttons (shown unless set;
      only a screen someone is signed in on has them; from Colby Way's
      board):
@@ -128,12 +128,23 @@
                         colby     older screen's ✏️ is one of them); 📍 today,
                         claude    ⚙️ Settings and ⛶ full screen can go in the
                                   Notes column too.
+
+ 1.5.0    2026-12-05   joshua    A screen's language: any in LANGUAGES.
+                        claude    The school lunch menus a screen shows.
+
+                                  When nobody's around (idleoff), for each
+                                  screen.
+
+                                  Each screen's switch for the month drawing
+                                  itself in (/api/monthin), with the board's
+                                  own default.
 ===============================================================================
 */
 
 import type { Express, Request } from 'express';
 import type { Kv } from './kv.ts';
 import { rightPages } from './extras.ts';
+import { isLanguage } from '../shared/languages.ts';
 
 const MAX = 3; // pinned to the bar (Home, 3 pages and More on a phone)
 
@@ -179,13 +190,15 @@ export function setup({
   kv,
   whose,
   broadcast,
-  boardLanguage = 'en'
+  boardLanguage = 'en',
+  monthIn = () => true
 }: {
   app: Express;
   kv: Kv;
   whose: (req: Request) => string | null; // 'p:<id>' or 's:<id>', null for nobody
   broadcast: (event: string, data: unknown) => void;
-  boardLanguage?: 'en' | 'es'; // ⚙️ Board → the board's language
+  boardLanguage?: string; // ⚙️ Board → the board's language
+  monthIn?: () => boolean; // the board's own default for the month drawing itself in
 }) {
   const all = () => kv.get<Record<string, string[]>>('favorites') || {};
   app.get('/api/favorites', (req, res) => {
@@ -644,7 +657,6 @@ export function setup({
   // The board's (⚙️ Board), unless this screen (or person) picked its own. //
   // Asked before a screen is paired too (its pairing code in the board's   //
   // language). The admin console sets any screen's.                        //
-  const LANGS = ['en', 'es'];
   const langs = () => kv.get<Record<string, string>>('lang') || {};
   const setLang = (k: string, v: unknown) => {
     const map = langs();
@@ -663,7 +675,7 @@ export function setup({
     const k = whose(req);
     if (!k) return res.status(401).json({ error: 'Pair this screen or sign in first', pair: true });
     const v = (req.body || {}).lang;
-    if (!(v === null || LANGS.includes(v))) return res.status(400).json({ error: 'Pick a language' });
+    if (!(v === null || isLanguage(v))) return res.status(400).json({ error: 'Pick a language' });
     res.json({ mine: setLang(k, v) });
   });
   app.get('/api/devices/lang', (_req, res) => {
@@ -675,7 +687,7 @@ export function setup({
     const id = String(req.body?.id || '');
     const v = req.body?.lang;
     if (!/^[\w-]{1,40}$/.test(id)) return res.status(400).json({ error: 'Screen not found' });
-    if (!(v === null || LANGS.includes(v))) return res.status(400).json({ error: 'Pick a language' });
+    if (!(v === null || isLanguage(v))) return res.status(400).json({ error: 'Pick a language' });
     res.json({ mine: setLang('s:' + id, v) });
   });
 
@@ -687,7 +699,8 @@ export function setup({
   // ({ value }, null to go back to the default); the admin console reads   //
   // and sets any screen's at /api/devices/<name>. `ok` says what may be    //
   // kept; anything else is refused with `error`.                           //
-  const screenSetting = (name: string, ok: (v: unknown) => boolean, error: string) => {
+  // board: the board's own default, sent with a screen's own (`{ mine, board }`)
+  const screenSetting = (name: string, ok: (v: unknown) => boolean, error: string, board?: () => unknown) => {
     const read = () => kv.get<Record<string, unknown>>(name) || {};
     const save = (k: string, v: unknown) => {
       const map = read();
@@ -700,7 +713,7 @@ export function setup({
     const valid = (v: unknown) => v === null || ok(v);
     app.get('/api/' + name, (req, res) => {
       const k = whose(req);
-      res.json({ mine: (k && read()[k]) ?? null });
+      res.json(board ? { mine: (k && read()[k]) ?? null, board: board() } : { mine: (k && read()[k]) ?? null });
     });
     app.post('/api/' + name, (req, res) => {
       const k = whose(req);
@@ -734,6 +747,29 @@ export function setup({
   screenSetting('arrows', v => v === 'always' || v === 'fade' || v === 'never', 'Pick always, fade or never');
   // how many quiet minutes a page swiped to stays before going back to the calendar (0: it stays)
   screenSetting('backafter', v => [0, 1, 2, 5, 10].includes(v as number), 'Pick 0, 1, 2, 5 or 10 minutes');
+  // the month drawing itself in on its first tap or wake in a new month (null: the board's own default)
+  screenSetting('monthin', v => typeof v === 'boolean', 'Pick on or off', monthIn);
+  // when nobody's around: off after these quiet minutes, any time, except overnight ('day') or only then (null: never)
+  screenSetting(
+    'idleoff',
+    v => {
+      const o = v as Record<string, unknown>;
+      return (
+        !!o &&
+        typeof o === 'object' &&
+        Object.keys(o).length === 2 &&
+        [5, 15, 30, 60].includes(o.after as number) &&
+        ['any', 'day', 'night'].includes(o.when as string)
+      );
+    },
+    'Pick the minutes and when'
+  );
+  // the school lunch menus it shows (server/lunch/lunch.ts); null: the board's own choice
+  screenSetting(
+    'lunchshow',
+    v => Array.isArray(v) && v.length <= 8 && v.every(x => typeof x === 'string' && /^[a-z0-9]{1,16}$/.test(x)),
+    'Pick up to 8 menus'
+  );
 
   // ------------------------------ //
   // | The − / + / Fit buttons | //

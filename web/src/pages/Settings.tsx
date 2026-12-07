@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | Pages | Settings.tsx
 ===============================================================================
- Version:   1.4.0
+ Version:   1.5.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-07
- Updated:   2026-11-30
+ Updated:   2026-12-06
 
  Purpose:
      ⚙️ Settings on the board. Admins also get the calendar (Google
@@ -83,6 +83,17 @@
  1.4.0     2026-11-30   joshua    This screen: the quick buttons beside the ☰.
                         colby
                         claude
+
+ 1.5.0    2026-12-05   joshua    The board's language by its name from the list.
+                        claude    🍎 School lunch: the menus, and which ones
+                                  this screen (or every screen) shows.
+                                  🏠 Home Assistant (admins): the address and
+                                  the dashboards.
+
+                                  🚶 When nobody's around, on a family screen.
+
+                                  This screen: ✍️ the month draws itself in
+                                  (on, off, or the board's usual).
 ===============================================================================
 */
 
@@ -95,10 +106,11 @@ import { useLive } from '../lib/live.ts';
 import { navigate } from '../lib/nav.ts';
 import { setSpeaksHere, speaksHere } from '../lib/timers.ts';
 import { DAY_NAMES } from '../lib/today.ts';
-import { RANK } from '../lib/who.ts';
+import { RANK, useWho } from '../lib/who.ts';
 import type { Who } from '../lib/who.ts';
 import { Btn, Field, Pick, Segs } from '../ui/bits.tsx';
 import { MONTHS } from '../board/Month.tsx';
+import { locale } from '../../../shared/i18n.ts';
 import { LookFields } from '../ui/LookCard.tsx';
 import { CloseX } from '../ui/Sheet.tsx';
 import { useShell } from '../ui/Shell.tsx';
@@ -108,12 +120,23 @@ import { SPACES, setWeekFrom, setWeekView, useWeekFrom, useWeekView } from '../l
 import type { WeekView } from '../lib/weekFrom.ts';
 import { setHideZoom, useHideZoom } from '../lib/zoomControls.ts';
 import { arrowsDefault, setArrows, useMyArrows } from '../lib/arrows.ts';
+import { setMonthIn, useMonthIn } from '../lib/monthDrawsIn.ts';
+import { IDLE_AFTER, setIdleOff, useIdleOff, type IdleOff } from '../lib/idleOff.ts';
 import { BACK_AFTER, setBackAfter, useBackAfter } from '../lib/swipePages.ts';
 import { OFF_MODES, setOffHours, useOffHours } from '../lib/offHours.ts';
 import { setBoardFit, useBoardFit } from '../lib/boardFit.ts';
 import { LANGUAGES, setLanguage, useLanguage } from '../lib/lang.ts';
+import { languageName } from '../../../shared/languages.ts';
 import type { Lang } from '../lib/lang.ts';
 import { Page } from '../ui/Page.tsx';
+import { LUNCH_COLORS, setMyLunchShow, useLunch, useMyLunchShow, useShownMenus } from '../lib/lunch.ts';
+import type { Lunch, LunchMenu } from '../lib/lunch.ts';
+import { useHaPage } from '../lib/albums.ts';
+import { MAX_DASHBOARDS } from '../../../shared/hapage.ts';
+import type { HaDashboard, HaPage } from '../../../shared/hapage.ts';
+
+import type { ChoresView } from '../../../shared/chores.ts';
+import { colorName } from '../ui/Colors.tsx';
 import './settings.css';
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
@@ -124,7 +147,7 @@ import './settings.css';
 // the board's parts, 🗓️ Week and 🖥️ This screen every screen with a menu   //
 // (a family screen too).                                                    //
 export type SectionId =
-  'calendar' | 'holidays' | 'birthdays' | 'photos' | 'hours' | 'trash' | 'notes' | 'week' | 'screen';
+  'calendar' | 'holidays' | 'birthdays' | 'lunch' | 'ha' | 'photos' | 'hours' | 'trash' | 'notes' | 'week' | 'screen';
 interface Section {
   id: SectionId;
   icon: string;
@@ -140,6 +163,8 @@ export const SECTIONS: Section[] = [
   { id: 'calendar', icon: '📅', title: 'Calendar', show: isAdmin, El: () => <Calendar /> },
   { id: 'holidays', icon: '🎉', title: 'Holidays', show: editor, El: () => <Holidays /> },
   { id: 'birthdays', icon: '🎂', title: 'Birthdays', show: editor, El: () => <Birthdays /> },
+  { id: 'lunch', icon: '🍎', title: 'School lunch', show: editor, El: () => <SchoolLunch /> },
+  { id: 'ha', icon: '🏠', title: 'Home Assistant', show: isAdmin, El: () => <HomeAssistantCard /> },
   { id: 'photos', icon: '📷', title: 'Photos', show: editor, El: () => <Photos /> },
   { id: 'hours', icon: '🌙', title: 'Overnight hours', show: editor, El: () => <Photos part="hours" /> },
   { id: 'trash', icon: '🗑️', title: 'Trash', show: isAdmin, El: () => <Trash /> },
@@ -527,6 +552,306 @@ function Holidays() {
           </button>
         ))}
       </div>
+      {sv.line}
+    </Card>
+  );
+}
+
+// ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
+// ------------------ //
+// | Home Assistant | //
+// ------------------ //
+// 🏠 The page's Home Assistant address and dashboards (admins: the address //
+// is the one other site the board's pages may show).                      //
+function HomeAssistantCard() {
+  const live = useHaPage();
+  const [draft, setDraft] = useState<HaPage | null>(null);
+  const sv = useSaved();
+  if (!live.data) return null;
+  const page = draft || live.data;
+  const list = page.dashboards.length ? page.dashboards : [{ name: '', path: '' }];
+  const set = (patch: Partial<HaPage>) => setDraft({ ...page, dashboards: list, ...patch });
+  const setDash = (i: number, patch: Partial<HaDashboard>) =>
+    set({ dashboards: list.map((d, k) => (k === i ? { ...d, ...patch } : d)) });
+  // an https board can't show an http Home Assistant (the browser blocks it)
+  const mixed = location.protocol === 'https:' && /^\s*http:/i.test(page.url);
+  async function save() {
+    const r = await sv.run(post<HaPage>('api/hapage', { ...page, dashboards: list }));
+    if (!r) return;
+    live.set(r);
+    setDraft(null);
+  }
+  return (
+    <Card title="Home Assistant" id="ha">
+      <p className="dim small">
+        A 🏠 Home Assistant page to pin and swipe to, showing your dashboards. Home Assistant needs a line in its
+        settings first: see the{' '}
+        <a href="https://github.com/joshua-d-miller/family-chalk-planner/blob/main/docs/user-guide.md#-home-assistant">
+          user guide
+        </a>
+        .
+      </p>
+      <Field
+        label="Home Assistant’s address"
+        value={page.url}
+        placeholder="http://homeassistant.local:8123"
+        onChange={e => set({ url: e.target.value })}
+      />
+      {mixed && (
+        <p className="err small">This board is on https, so it can only show a Home Assistant that’s on https too.</p>
+      )}
+      {list.map((d, i) => (
+        <div className="haedit" key={i}>
+          <Field
+            label="Dashboard"
+            value={d.name}
+            maxLength={40}
+            placeholder="House"
+            onChange={e => setDash(i, { name: e.target.value })}
+          />
+          <Field
+            label="Its path"
+            value={d.path}
+            placeholder="/home/overview"
+            onChange={e => setDash(i, { path: e.target.value })}
+          />
+          {list.length > 1 && (
+            <Btn kind="warn" onClick={() => set({ dashboards: list.filter((_, k) => k !== i) })}>
+              Remove
+            </Btn>
+          )}
+        </div>
+      ))}
+      <div className="actions">
+        {list.length < MAX_DASHBOARDS && (
+          <Btn onClick={() => set({ dashboards: [...list, { name: '', path: '' }] })}>+ Add a dashboard</Btn>
+        )}
+        {draft && (
+          <>
+            <Btn onClick={() => setDraft(null)}>Cancel</Btn>
+            <Btn kind="go" onClick={() => void save()}>
+              Save
+            </Btn>
+          </>
+        )}
+      </div>
+      {sv.line}
+    </Card>
+  );
+}
+
+// ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
+// ---------------- //
+// | School lunch | //
+// ---------------- //
+// Each school's menu: a Google Drive PDF (pasted each month) or a          //
+// Nutrislice menu, whose it is and its color; then which menus this       //
+// screen (or every screen) shows. A PDF link is read once it's saved.     //
+type LunchDraft = Pick<LunchMenu, 'name' | 'color' | 'people' | 'kind'> & { id?: string; link: string };
+const MONTH_OF = (ym: string) =>
+  new Date(ym + '-15T12:00:00Z').toLocaleDateString(locale() || 'en-US', {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC'
+  });
+function lunchState(m: LunchMenu | undefined) {
+  const x = m?.months[0];
+  if (!x) return '';
+  if (x.state === 'reading') return 'Reading the menu…';
+  if (x.state === 'problem') return '⚠️ ' + x.problem;
+  return '✓ ' + MONTH_OF(x.ym);
+}
+function SchoolLunch() {
+  const live = useLunch();
+  const people = useLive<ChoresView>('api/chores', ['chores']).data?.people || [];
+  const mine = useMyLunchShow();
+  const here = useShownMenus();
+  // adding and changing menus, and every screen's choice: someone signed in (a family screen picks its own)
+  const can = (useWho().data?.rank || 0) >= RANK.editor;
+  const [scope, setScope] = useState<'screen' | 'board'>('screen');
+  const [drafts, setDrafts] = useState<LunchDraft[] | null>(null);
+  const sv = useSaved();
+  const data = live.data;
+  if (!data) return null;
+  const list: LunchDraft[] =
+    drafts ||
+    data.menus.map(m => ({
+      id: m.id,
+      name: m.name,
+      color: m.color,
+      people: m.people,
+      kind: m.kind,
+      link: m.link || ''
+    }));
+  const set = (i: number, patch: Partial<LunchDraft>) =>
+    setDrafts(list.map((d, k) => (k === i ? { ...d, ...patch } : d)));
+  const read = (id: string, link: string) => sv.run(post('api/lunch/pdf', { id, link }), 'Reading the menu…');
+  async function save() {
+    const r = await sv.run(
+      post<Lunch>('api/lunch', { menus: list.map(d => ({ ...d, link: d.kind === 'nutrislice' ? d.link : undefined })) })
+    );
+    if (!r) return;
+    live.set(r);
+    setDrafts(null);
+    // a PDF link pasted (or changed): read it
+    for (const [i, d] of list.entries()) {
+      const old = data!.menus.find(x => x.id === d.id);
+      if (d.kind === 'pdf' && d.link.trim() && d.link.trim() !== (old?.kind === 'pdf' ? old.link || '' : ''))
+        await read(r.menus[i].id, d.link.trim());
+    }
+  }
+  // which menus show: this screen's own pick, or every screen's (all of them until some are picked)
+  const all = data.menus.map(m => m.id);
+  const picked = scope === 'board' ? data.show || all : here.map(m => m.id);
+  const choose = (id: string) => {
+    const next = picked.includes(id) ? picked.filter(x => x !== id) : [...picked, id];
+    if (scope === 'board') {
+      live.set({ ...data, show: next });
+      sv.run(post('api/lunch', { show: next }));
+    } else sv.run(setMyLunchShow(next));
+  };
+  return (
+    <Card title="School lunch" id="lunch">
+      {!can && <p className="dim small">Someone signed in adds the schools’ menus here.</p>}
+      {can && (
+        <>
+          <p className="dim small">
+            Each school’s lunch on its days. A PDF menu: share it in Google Drive with “Anyone with the link” and paste
+            its link here each month. A Nutrislice menu: its address, read by itself every week.
+          </p>
+          {list.map((d, i) => {
+            const m = data.menus.find(x => x.id === d.id);
+            return (
+              <div className="lunchedit" key={d.id || 'new' + i}>
+                <Field
+                  label="School"
+                  value={d.name}
+                  maxLength={40}
+                  placeholder="Lincoln Elementary"
+                  onChange={e => set(i, { name: e.target.value })}
+                />
+                <Segs
+                  label="Kind of menu"
+                  value={d.kind}
+                  options={[
+                    ['pdf', '📄 Google Drive PDF'],
+                    ['nutrislice', '🥗 Nutrislice']
+                  ]}
+                  onChange={kind => set(i, { kind })}
+                />
+                <Field
+                  label={d.kind === 'pdf' ? 'This month’s PDF (a Google Drive link)' : 'The menu’s address'}
+                  value={d.link}
+                  placeholder={
+                    d.kind === 'pdf'
+                      ? 'https://drive.google.com/file/d/…'
+                      : 'https://yourdistrict.nutrislice.com/menu/school/lunch'
+                  }
+                  onChange={e => set(i, { link: e.target.value })}
+                />
+                <div className="segs" role="group" aria-label="Whose school">
+                  {people.map(p => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      className={'seg' + (d.people.includes(p.id) ? ' on' : '')}
+                      aria-pressed={d.people.includes(p.id)}
+                      onClick={() =>
+                        set(i, {
+                          people: d.people.includes(p.id) ? d.people.filter(x => x !== p.id) : [...d.people, p.id]
+                        })
+                      }
+                    >
+                      {p.name}
+                    </button>
+                  ))}
+                </div>
+                <div className="swatches" role="radiogroup" aria-label="Its color">
+                  {LUNCH_COLORS.map(c => (
+                    <button
+                      key={c}
+                      type="button"
+                      role="radio"
+                      aria-checked={d.color === c}
+                      aria-label={colorName(c)}
+                      className={'sw' + (d.color === c ? ' on' : '')}
+                      style={{ background: c }}
+                      onClick={() => set(i, { color: c })}
+                    />
+                  ))}
+                </div>
+                <div className="lunchstate">
+                  <span>{lunchState(m)}</span>
+                  {m?.kind === 'pdf' && m.link && !drafts && <Btn onClick={() => read(m.id, m.link!)}>Read again</Btn>}
+                  <Btn kind="warn" onClick={() => setDrafts(list.filter((_, k) => k !== i))}>
+                    Remove
+                  </Btn>
+                </div>
+              </div>
+            );
+          })}
+          <div className="actions">
+            {list.length < 8 && (
+              <Btn
+                onClick={() =>
+                  setDrafts([
+                    ...list,
+                    {
+                      name: '',
+                      kind: 'pdf',
+                      link: '',
+                      people: [],
+                      color: LUNCH_COLORS[list.length % LUNCH_COLORS.length]
+                    }
+                  ])
+                }
+              >
+                + Add a menu
+              </Btn>
+            )}
+            {drafts && (
+              <>
+                <Btn onClick={() => setDrafts(null)}>Cancel</Btn>
+                <Btn kind="go" onClick={() => void save()}>
+                  Save
+                </Btn>
+              </>
+            )}
+          </div>
+        </>
+      )}
+      {data.menus.length > 0 && (
+        <>
+          <h4>The menus shown</h4>
+          {can && (
+            <Segs
+              label="Whose choice"
+              value={scope}
+              options={[
+                ['screen', '🖥️ This screen'],
+                ['board', '🏠 Every screen']
+              ]}
+              onChange={setScope}
+            />
+          )}
+          <div className="segs" role="group" aria-label="The menus shown">
+            {data.menus.map(m => (
+              <button
+                key={m.id}
+                type="button"
+                className={'seg' + (picked.includes(m.id) ? ' on' : '')}
+                aria-pressed={picked.includes(m.id)}
+                onClick={() => choose(m.id)}
+              >
+                {m.name}
+              </button>
+            ))}
+          </div>
+          {scope === 'screen' && mine && (
+            <Btn onClick={() => void sv.run(setMyLunchShow(null))}>Same as every screen</Btn>
+          )}
+        </>
+      )}
       {sv.line}
     </Card>
   );
@@ -1060,6 +1385,10 @@ function ThisScreen() {
   const sleeps = useSleeps();
   const hideZoom = useHideZoom();
   const myArrows = useMyArrows();
+  const monthIn = useMonthIn().data;
+  const idleOff = useIdleOff().data;
+  const motionFrom = useLive<{ mine: { from: string } | null }>('api/motion', ['motion-source']).data?.mine?.from;
+  const nightSet = !!useLive<{ cfg?: { night?: boolean } }>('api/photos', ['photos']).data?.cfg?.night;
   const offHours = useOffHours();
   const backAfter = useBackAfter();
   const signedIn = !!shell.who?.user;
@@ -1151,7 +1480,7 @@ function ThisScreen() {
         <Segs
           label="Language"
           value={lang.mine || 'board'}
-          options={[['board', `The board’s (${lang.board === 'es' ? 'Español' : 'English'})`], ...LANGUAGES]}
+          options={[['board', `The board’s (${languageName(lang.board)})`], ...LANGUAGES]}
           onChange={v => void setLanguage(v === 'board' ? null : (v as Lang))}
         />
       )}
@@ -1239,6 +1568,54 @@ function ThisScreen() {
           ]}
           onChange={v => void setArrows(v === 'default' ? null : v)}
         />
+      )}
+      {/* (the wall's is set in the admin console) */}
+      {(shell.who?.rank || 0) >= RANK.family && monthIn && (
+        <Segs
+          label="✍️ The month draws itself in"
+          value={monthIn.mine === null ? 'default' : monthIn.mine ? 'on' : 'off'}
+          options={[
+            ['default', monthIn.board ? 'This board’s usual (on)' : 'This board’s usual (off)'],
+            ['on', 'On'],
+            ['off', 'Off']
+          ]}
+          onChange={v => void setMonthIn(v === 'default' ? null : v === 'on')}
+        />
+      )}
+      {/* when nobody's around (lib/idleOff.ts): a wall's is set in the admin console */}
+      {(shell.who?.rank || 0) >= RANK.family && !!shell.who?.device && idleOff && (
+        <>
+          <Segs
+            label="🚶 When nobody’s around, turn off after"
+            value={String(idleOff.mine?.after ?? 0)}
+            options={[['0', 'Never'], ...IDLE_AFTER.map(m => [String(m), `${m} min`] as [string, string])]}
+            onChange={v =>
+              void setIdleOff(+v ? { after: +v as IdleOff['after'], when: idleOff.mine?.when || 'any' } : null)
+            }
+          />
+          {idleOff.mine && (
+            <Segs
+              label="When"
+              value={idleOff.mine.when}
+              options={[
+                ['any', 'Any time'],
+                ['day', 'Except overnight'],
+                ['night', 'Only overnight']
+              ]}
+              onChange={v => void setIdleOff({ after: idleOff.mine!.after, when: v as IdleOff['when'] })}
+            />
+          )}
+          {idleOff.mine?.when === 'night' && !nightSet && <p className="dim small">Set the overnight hours first</p>}
+          <p className="dim small">
+            {motionFrom === 'fully'
+              ? 'Wakes on motion: Fully Kiosk’s motion detection'
+              : motionFrom === 'ha'
+                ? 'Wakes on motion: a Home Assistant motion sensor'
+                : motionFrom === 'camera'
+                  ? 'Wakes on motion: this screen’s camera'
+                  : 'Wakes on motion: set in the admin console'}
+          </p>
+        </>
       )}
       <Segs
         label="A page swiped to goes back to the calendar after (quiet minutes)"

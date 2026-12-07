@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Tests | pictures.test.ts
 ===============================================================================
- Version:   1.2.8
+ Version:   1.5.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-14
- Updated:   2026-11-24
+ Updated:   2026-12-07
 
  Purpose:
      Pictures: one search through every picture (a turkey is the bird, not
@@ -23,16 +23,29 @@
  1.2.8    2026-11-24   joshua    Packs: the board lists every pack in the
                         claude    file, and each is asked for by the id the
                                   board gave.
+
+ 1.5.0     2026-12-06   joshua    A board from before stamps could go in a
+                        claude    pack: its stamps are in Your designs. The
+                                  season doodles served and found by their
+                                  words.
+
+                                  Its own ports (two test files shared some,
+                                  and could talk to each other's board).
+
+                                  A doodle in a light board's color.
 ===============================================================================
 */
 
 import test from 'node:test';
 import assert from 'node:assert';
 import fs from 'node:fs';
+import path from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { client, makeAdmin, startServer } from './helpers.ts';
 import { loadPacks, packOrder } from '../server/packs.ts';
 
-const PORT = 3991;
+const PORT = 3991,
+  OLD = 3975; // (a second board, for an older one's pictures)
 const base = `http://127.0.0.1:${PORT}`;
 let board: Awaited<ReturnType<typeof startServer>>;
 let ed: ReturnType<typeof client>, fam: ReturnType<typeof client>, wall: ReturnType<typeof client>;
@@ -145,4 +158,61 @@ test('favorites: pinned from a family screen for every screen; the wall can’t'
   assert.equal((await fam.post('/api/clip/favorites', { id: 'not-a-picture-at-all', on: true })).status, 400);
   assert.equal((await wall.post('/api/clip/favorites', { id: 'turkey', on: true })).status, 403);
   await fam.post('/api/clip/favorites', { id: 'gi-acorn', on: false });
+});
+
+test('a board from before stamps could go in a pack: its stamps are in Your designs', async () => {
+  const old = await startServer(OLD);
+  await old.stop();
+  const file = path.join(old.data, 'chalkboard.db');
+  const db = new DatabaseSync(file);
+  db.exec("ALTER TABLE stamps DROP COLUMN pack; INSERT INTO stamps (name, data, created) VALUES ('Ours', '[]', 0)");
+  db.close();
+  const again = await startServer(OLD, {}, old.data);
+  try {
+    assert.ok(again.up, again.output());
+    const adm = client(`http://127.0.0.1:${OLD}`, (await makeAdmin(`http://127.0.0.1:${OLD}`, old.data)).cookie);
+    const all = await (await adm.api('/api/stamps')).json();
+    assert.deepEqual(all, [{ id: 1, name: 'Ours', items: [], pack: null }]);
+  } finally {
+    await again.stop();
+    fs.rmSync(old.data, { recursive: true, force: true });
+  }
+});
+
+test('the season doodles: every one served as a picture, and found by searching its words', async () => {
+  const dd = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '..', 'clipart', 'doodles.json'), 'utf8')) as {
+    icons: Record<string, unknown>;
+  };
+  const names = Object.keys(dd.icons).filter(n => /^(winter|spring|summer|fall)-/.test(n));
+  assert.ok(names.length >= 48);
+  for (const n of names) {
+    const r = await ed.api(`/api/clip/dd-${n}.svg`);
+    assert.equal(r.status, 200, n);
+    assert.match(r.headers.get('content-type') || '', /svg/, n);
+    assert.match(await r.text(), /^<svg [^>]*viewBox="0 0 \d+ \d+"[^>]*>.*<\/svg>$/s, n);
+  }
+  // on a light board, a doodle's white chalk comes in the color asked for; the rest of it as it is
+  const plain = await (await ed.api('/api/clip/dd-winter-snowman.svg')).text();
+  const onLight = await ed.api('/api/clip/dd-winter-snowman--5a5a55.svg');
+  assert.equal(onLight.status, 200);
+  const light = await onLight.text();
+  assert.ok(plain.includes('#EDEAE0') && !light.includes('#EDEAE0') && light.includes('#5a5a55'));
+  assert.equal(light.replaceAll('#5a5a55', '#EDEAE0'), plain);
+  for (const bad of ['dd-nope--5a5a55', 'dd-winter-snowman--zzzzzz', 'dd-winter-snowman--5a5a5'])
+    assert.equal((await ed.api(`/api/clip/${bad}.svg`)).status, 404, bad);
+  // found by the words a family would type
+  for (const [q, n] of [
+    ['snowman', 'dd-winter-snowman'],
+    ['mittens', 'dd-winter-mittens'],
+    ['umbrella', 'dd-spring-umbrella'],
+    ['ladybug', 'dd-spring-ladybug'],
+    ['sandcastle', 'dd-summer-sandcastle'],
+    ['lemonade', 'dd-summer-lemonade'],
+    ['acorn', 'dd-fall-acorn'],
+    ['school bus', 'dd-fall-school-bus']
+  ])
+    assert.ok(
+      (await find(q)).some(f => f.id === n || f.looks.includes(n)),
+      `"${q}" finds ${n}`
+    );
 });

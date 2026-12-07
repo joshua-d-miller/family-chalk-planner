@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Server | settings.ts
 ===============================================================================
- Version:   1.4.0
+ Version:   1.5.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-06
- Updated:   2026-11-28
+ Updated:   2026-12-06
 
  Purpose:
      Board settings: all kept in the database and changed in the admin
@@ -62,6 +62,12 @@
 
  1.4.0     2026-11-28   joshua    Sealing and revealing a secret, for a
                         claude    FreeKiosk key.
+
+ 1.5.0    2026-12-05   joshua    LANGUAGE: any in LANGUAGES.
+                        claude
+
+                                  Kids' stickers, on unless turned off
+                                  (KIDS_STICKERS).
 ===============================================================================
 */
 
@@ -69,6 +75,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import { readIfThere, writeIfNew } from './files.ts';
+import { LANGUAGES } from '../shared/languages.ts';
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
 // -------------------- //
@@ -110,7 +117,7 @@ export const FIELDS: Record<string, Field> = {
   HOLIDAYS: { type: 'enum', values: ['us', 'ca', 'gb', 'none'] },
   WEEK_START: { type: 'enum', values: ['sunday', 'monday'] },
   TIME_FORMAT: { type: 'enum', values: ['12h', '24h'] },
-  LANGUAGE: { type: 'enum', values: ['en', 'es'] }, // the board's language (each screen can pick its own)
+  LANGUAGE: { type: 'enum', values: LANGUAGES.map(([c]) => c) }, // the board's language (each screen can pick its own)
   // weather
   LATITUDE: { type: 'num', min: -90, max: 90 },
   LONGITUDE: { type: 'num', min: -180, max: 180 },
@@ -214,6 +221,7 @@ export const FIELDS: Record<string, Field> = {
   UPDATE_CHANNEL: { type: 'enum', values: ['release', 'main'] },
   // install minor and patch releases by themselves, overnight (deploy/update.sh --nightly)
   AUTO_UPDATE: { type: 'enum', values: ['off', 'on'] },
+  KIDS_STICKERS: { type: 'enum', values: ['on', 'off'] }, // kids' stickers ('': on)
   SOURCE_URL: { type: 'url' }
 };
 
