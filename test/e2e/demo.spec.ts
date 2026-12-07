@@ -139,6 +139,18 @@ test('a reload starts over', async ({ context }) => {
   await expect.poll(() => monthHas(page, 'Piano lesson')).toBe(true); // the sample family again
 });
 
+test('the console’s own links keep the family', async ({ context }) => {
+  const page = await open(context, 'admin');
+  expect((await api(page, 'api/events', { title: 'Zoo trip', date: await today(page), allDay: true })).status).toBe(
+    200
+  );
+  // 🗓 Open the board: the console sends no referrer, and this isn't the bar
+  await page.locator('a[href="edit#settings"]').first().click();
+  await page.waitForURL(/\/edit/);
+  await expect(bar(page)).toBeVisible();
+  await expect.poll(() => monthHas(page, 'Zoo trip')).toBe(true);
+});
+
 test('two tabs', async ({ context }) => {
   const a = await open(context, 'family'); // (a wall can't make changes)
   expect((await api(a, 'api/events', { title: 'Zoo trip', date: await today(a), allDay: true })).status).toBe(200);
@@ -150,7 +162,7 @@ test('two tabs', async ({ context }) => {
   await expect(bar(b)).toBeVisible({ timeout: 30_000 });
   expect(await monthHas(b, 'Zoo trip')).toBe(false);
   await expect(a.locator('#grid')).not.toContainText('Zoo trip', { timeout: 5_000 });
-  expect(loads).toBeLessThanOrEqual(1);
+  expect(loads).toBe(0);
 });
 
 test('an upload shows', async ({ context }) => {

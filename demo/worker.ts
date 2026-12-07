@@ -110,11 +110,12 @@ self.addEventListener('message', e => {
 // | The board answers | //
 // --------------------- //
 async function answer(request: Request, clientId: string): Promise<Response> {
-  const d = await (demo || startOver());
   const path = new URL(request.url).pathname.slice(scopePath().length);
+  const screen = await whichScreen(clientId);
+  // (after asking the tab: another tab may have started the family over meanwhile, with new cookies)
+  const d = await (demo || startOver());
   // (for the browser tests: what the pages asked for that the demo doesn't answer)
   if (path === 'api/demo/unhandled') return json(d.board.app.unhandled());
-  const screen = await whichScreen(clientId);
   const r = await d.board.app.handle(request, scopePath(), d.screens.jar(screen));
   d.screens.keep(screen, r);
   // a new language: the board's pages reload themselves for it, which isn't a visitor starting over

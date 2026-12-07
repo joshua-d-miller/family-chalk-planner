@@ -35,13 +35,15 @@ const onConsole = /\/(admin|join)\/?$/.test(location.pathname);
 // ------------------- //
 const KEY = 'fcp-demo-screen';
 const NEXT = 'fcp-demo-next'; // set just before going to another demo page: not a fresh visit
+const hadScreen = !!sessionStorage.getItem(KEY); // (this tab was in the demo already)
 let screen = (sessionStorage.getItem(KEY) as ScreenName | null) || 'family';
 if (onConsole) screen = 'admin';
 else if (screen === 'admin') screen = 'family';
 sessionStorage.setItem(KEY, screen);
 const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
-// (the switcher's own: never fresh, even where going to the same page counts as a reload)
-const fresh = !sessionStorage.getItem(NEXT) && (nav?.type === 'reload' || !document.referrer.startsWith(root));
+// fresh: a new tab, or a reload; never the switcher's own (even where going to the same page counts as a
+// reload), and never a link inside the demo (the console sends no referrer, so the tab decides, not it)
+const fresh = !sessionStorage.getItem(NEXT) && (nav?.type === 'reload' || !hadScreen);
 sessionStorage.removeItem(NEXT);
 
 // ------------- //
