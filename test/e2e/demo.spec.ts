@@ -50,11 +50,15 @@ async function open(ctx: BrowserContext, screen: Screen = 'family') {
   const page = watch(await ctx.newPage());
   await page.goto('./');
   await expect(bar(page)).toBeVisible({ timeout: 30_000 });
+  await expect(page).toHaveURL(/\/edit$/); // (a family screen's board goes on to edit, in place)
   await go(page, screen);
   return page;
 }
 async function go(page: Page, screen: Screen) {
+  // every switch is a page load: wait for it, so nothing after reads the page being left
+  const loaded = page.waitForEvent('load');
   await bar(page).getByRole('button', { name: BUTTON[screen] }).click();
+  await loaded;
   await expect(bar(page).getByRole('button', { name: BUTTON[screen] })).toHaveAttribute('aria-pressed', 'true');
   if (screen !== 'admin') await expect(page.locator('#root')).not.toBeEmpty();
 }

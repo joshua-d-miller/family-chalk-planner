@@ -155,11 +155,12 @@ function viaWorker(): Promise<boolean> {
     sw.startMessages();
     sw.register(new URL('worker.js', root).href, { scope: root })
       .then(() => sw.ready)
-      .then(() => {
+      .then(reg => {
         const hello = () => sw.controller!.postMessage({ type: 'hello', fresh, screen });
-        if (sw.controller) hello();
-        // the first visit: the worker takes this page as it starts (a reload that skipped it never does)
-        else sw.addEventListener('controllerchange', hello, { once: true });
+        if (sw.controller) return hello();
+        // a page the worker doesn't have yet (the first visit, a hard reload): it takes the page when asked
+        sw.addEventListener('controllerchange', hello, { once: true });
+        reg.active?.postMessage({ type: 'claim' });
       })
       .catch(() => {
         clearTimeout(give);
