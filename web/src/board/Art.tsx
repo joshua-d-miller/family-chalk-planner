@@ -2,7 +2,7 @@
 ===============================================================================
  Family Chalk Planner | Screens | Board | Art.tsx
 ===============================================================================
- Version:   1.5.0
+ Version:   1.5.2
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-07
  Updated:   2026-12-07
@@ -79,6 +79,9 @@
                                   A kid's sticker put on the board draws itself
                                   in, shape by shape; one taken off the board
                                   leaves an empty spot, not a broken picture.
+
+ 1.5.2     2026-12-07   joshua    A picture shows only from the board's own
+                        claude    address.
 ===============================================================================
 */
 
@@ -124,7 +127,8 @@ export type ArtItem = {
 // a picture (clipart, an emoji, a GIF), in its 🖍 Look (lib/pictureLook.ts); one that's gone (a kid's
 // sticker deleted, or kept just for them) leaves an empty spot, never a broken picture. A sticker is
 // asked for again whenever the stickers change, so a screen that's open hides it, or shows it again, then
-function Picture({ it, src, look, res }: { it: ArtItem; src: string; look: string; res: number }) {
+function Picture({ it, src: asked, look, res }: { it: ArtItem; src: string; look: string; res: number }) {
+  const src = ours(asked);
   const kid = KIDS.test(src);
   const [v, setV] = useState(0);
   useEffect(() => {
@@ -144,6 +148,14 @@ function Picture({ it, src, look, res }: { it: ArtItem; src: string; look: strin
     />
   );
 }
+// only a picture from the board itself: any other address (typed or pasted in) shows nothing
+const ours = (s: string) => {
+  try {
+    return new URL(s, document.baseURI).origin === location.origin ? s : '';
+  } catch {
+    return '';
+  }
+};
 const placed = (it: ArtItem) => ({
   left: (it.x || 0) - (it.w || 0) / 2,
   top: (it.y || 0) - (it.h || 0) / 2,

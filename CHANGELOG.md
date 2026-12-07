@@ -4,6 +4,11 @@ What changed in each release. `deploy/update.sh` installs the newest release; th
 one also appear on the GitHub Releases page. Versions follow [semantic versioning](https://semver.org/)
 (while below 1.0, a new minor version can change how things work).
 
+## 1.5.2 — Safer pictures
+A security check-up, from GitHub's code scanning: nothing you do on the board changes.
+- **Fixed:** a picture in the art on a month shows only if it comes from the board itself. The board already
+  keeps only its own pictures; now a screen checks again before it shows one.
+
 ## 1.5.1 — Updates
 Nothing you do on the board changes.
 - **Updated:** the libraries the board is built with, to their latest fixes, among them the picture library
