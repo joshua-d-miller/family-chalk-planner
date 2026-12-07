@@ -4,6 +4,11 @@ What changed in each release. `deploy/update.sh` installs the newest release; th
 one also appear on the GitHub Releases page. Versions follow [semantic versioning](https://semver.org/)
 (while below 1.0, a new minor version can change how things work).
 
+## 1.5.1 — Updates
+Nothing you do on the board changes.
+- **Updated:** the libraries the board is built with, to their latest fixes, among them the picture library
+  (`sharp`), which fixes some memory leaks when resizing pictures.
+
 ## 1.5.0 — Try it in your browser: school lunch, kids' stickers and backups
 - **A demo in your browser:** [try the board](https://www.joshua-d-miller.com/projects/family-chalk-planner/demo/) with a sample family, nothing to install: the wall, the family
   screen, Lily's tablet and the admin console, with a bar to switch between them. A change on one screen shows on
