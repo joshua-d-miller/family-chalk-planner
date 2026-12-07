@@ -422,7 +422,7 @@ function routes({
           fs.copyFileSync(f + '.key', path.join(staged, 'secret.key'));
           hasKey = true;
         }
-        from = req.body.copy;
+        from = fs.readdirSync(backupDir).find(n => n === req.body.copy) || 'a copy'; // (the folder's own name for it)
       } else {
         // streamed to a file, never held in memory; at most 2 GB
         let got = 0;

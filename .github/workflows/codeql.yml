@@ -43,6 +43,8 @@ jobs:
               - dist
               - clipart
               - test
+              # (the demo's build: it fetches from a server it starts itself, at build time only)
+              - demo/build.ts
       - uses: github/codeql-action/analyze@v4
         with:
           category: /language:${{ matrix.language }}
