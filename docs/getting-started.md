@@ -9,6 +9,9 @@ says what you should see before you go on.
 with weather, trash day, countdowns and a meal plan; a tablet (or phone) to add events and decorate
 it; and an admin console where you add screens and people.
 
+Want to look around first? **[Try the demo](https://www.joshua-d-miller.com/projects/family-chalk-planner/demo/)**: the wall, the family screen, a kid's tablet
+and the admin console, with a sample family, in your browser. Nothing you do there is kept.
+
 ## What you need
 
 - **A computer that's always on** to run the board. It needs very little: a Raspberry Pi 4 or 5, a NAS,

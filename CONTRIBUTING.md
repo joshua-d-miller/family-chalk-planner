@@ -118,6 +118,9 @@ comments inside code stay as they are.
 - **Security first.** Every `/api` route is covered by the rank check in `server/access/access.ts`; new
   write routes are editor-only unless there's a reason. Never fetch a URL a user typed without the
   private-network guard used by "Add from link". Secrets never go in the repo or the log.
+- **The demo keeps up.** The browser demo (`demo/`) runs the board's own routes; `test/demo-routes.test.ts`
+  fails on a new route the demo doesn't answer. Make it work there, or add a line to `demo/skipped.ts` saying why
+  not. A route that fetches from outside needs a sample in `demo/samples/` (the demo never reaches the internet).
 - **Works offline.** Anything shown on the wall is served by the board itself (fonts, clipart, GIFs).
 - **Plain words.** Messages and docs are for families, not engineers.
 - **Licensing.** The project is AGPL-3.0-or-later. Third-party assets must have a compatible license

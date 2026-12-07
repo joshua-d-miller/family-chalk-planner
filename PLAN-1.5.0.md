@@ -116,9 +116,9 @@ rules then, and post the demo link.
 
 ## Decisions
 - **The demo is the headline**, and the call for feedback waits for it.
-- **The demo remembers changes in the visitor's browser** (chosen over a look-only demo and a hosted board that
+- **Replaced 2026-12-07 (Josh: nothing is kept, a reload starts over; Progress, 11):** **The demo remembers changes in the visitor's browser** (chosen over a look-only demo and a hosted board that
   resets nightly: people can try it, and there's no public server to look after).
-- **The demo keeps a visitor's changes until they tap Start over** (or clear the site's data): no reset after a
+- **Replaced 2026-12-07, as above:** **The demo keeps a visitor's changes until they tap Start over** (or clear the site's data): no reset after a
   while. (Whether a new demo version clears them is left to the demo's design.)
 - **A partial language is welcome**: the test reports what's missing instead of failing.
 - **Kids' drawings stay on the family's board.** Sharing them with the project was dropped: too dicey.
@@ -285,3 +285,15 @@ rules then, and post the demo link.
   The added event showed on the board in WebKit too (the live stream through the worker). Not tried: the old
   versions themselves, and private windows (where a browser may turn service workers off): the demo needs a
   fallback that runs the same code in the page.
+- **2026-12-07: the demo in the browser** (11). Josh's calls: a full demo (the wall, the family screen, a kid's
+  tablet and the admin console), nothing kept ("a simple demo that doesn't save data and works as designed": a
+  reload starts over, which replaces the earlier decision to remember changes), a sample calendar, the board's own
+  server code in the browser, every kind of browser, and a home on Josh's site
+  (`/projects/family-chalk-planner/demo/`). `demo/build.ts` bundles `server/` with esbuild, swapping Node's parts
+  for small stand-ins (`demo/node/`), Express for `demo/express.ts` and SQLite for sqlite-wasm in memory; it runs
+  in a service worker (`demo/worker.ts`), each tab one screen with its own cookies, or in the page where there's no
+  service worker. The sample family (`demo/family.ts`) is made through the board's own routes; the calendar,
+  school feed, weather, lunch and photos are samples by host (`demo/samples/`), and anything else is refused.
+  Tested in CI in Chromium, Firefox and WebKit; each release attaches `demo.zip`, which the site's workflow
+  unpacks (`docs/demo-on-the-site.md`). Spec: `docs/superpowers/specs/2026-12-06-demo-design.md`; build plan:
+  `docs/superpowers/plans/2026-12-06-demo.md`.

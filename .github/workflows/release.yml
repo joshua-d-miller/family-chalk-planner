@@ -70,6 +70,9 @@ jobs:
           git init -q -b screens && git add -A
           git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -qm "Screens for $TAG"
           git push -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "HEAD:refs/tags/screens-$TAG"
+      # the browser demo (demo/), built before the release so a failure here stops before anything is published
+      - if: steps.v.outputs.go == 'true'
+        run: npm run build:demo
       - if: steps.v.outputs.go == 'true'
         name: Notes from CHANGELOG.md
         run: |
@@ -80,7 +83,8 @@ jobs:
         name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$TAG" --title "$TAG" --notes-file notes.md --verify-tag
+        # (with the browser demo, for the project's site: docs/demo-on-the-site.md)
+        run: gh release create "$TAG" demo.zip --title "$TAG" --notes-file notes.md --verify-tag
       # Docker's actions are pinned to the exact commit (the comment is the version it was), so a moved
       # tag can never change what runs with the token that publishes the image. GitHub's own actions
       # (actions/*, github/*) keep their version tags. Dependabot updates both.

@@ -5,6 +5,9 @@ one also appear on the GitHub Releases page. Versions follow [semantic versionin
 (while below 1.0, a new minor version can change how things work).
 
 ## 1.5.0 — not released yet
+- **A demo in your browser:** [try the board](https://www.joshua-d-miller.com/projects/family-chalk-planner/demo/) with a sample family, nothing to install: the wall, the family
+  screen, Lily's tablet and the admin console, with a bar to switch between them. A change on one screen shows on
+  the others. Nothing is kept: a reload starts over. Each release carries the demo as `demo.zip`.
 - **School lunch on the board:** each school day's lunch on its day, from a school's monthly PDF menu in Google Drive
   (the board reads the menu's picture itself) or a Nutrislice menu, for up to 8 schools. Tap a day for the whole
   menu; 🍎 School lunch shows the month's menu. Each screen picks which schools it shows, a kid's tablet shows its
