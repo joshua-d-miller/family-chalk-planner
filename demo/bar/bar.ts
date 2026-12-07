@@ -158,6 +158,9 @@ function viaWorker(): Promise<boolean> {
     sw.register(new URL('worker.js', root).href, { scope: root })
       .then(() => sw.ready)
       .then(reg => {
+        // a worker nobody asks for a while is stopped (Firefox: after a few minutes even with the live stream
+        // open), losing the family: a tab that's open keeps it going
+        setInterval(() => sw.controller?.postMessage({ type: 'alive' }), 20_000);
         const hello = () => sw.controller!.postMessage({ type: 'hello', fresh, screen });
         if (sw.controller) return hello();
         // a page the worker doesn't have yet (the first visit, a hard reload): it takes the page when asked

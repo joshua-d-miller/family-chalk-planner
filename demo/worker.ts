@@ -89,6 +89,7 @@ self.addEventListener('message', e => {
   const id = (e.source as Client | null)?.id || '';
   const m = (e.data || {}) as { type?: string; fresh?: boolean; screen?: unknown };
   const screen = isScreen(m.screen) ? m.screen : 'family';
+  if (m.type === 'alive') return; // (a message from a tab is enough to keep the worker, and the family, going)
   if (m.type === 'claim') e.waitUntil(self.clients.claim()); // (a page loaded past the worker: a hard reload)
   if (m.type === 'screen') {
     screenOf.set(id, screen);
