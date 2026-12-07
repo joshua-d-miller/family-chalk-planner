@@ -26,10 +26,11 @@ import { Buffer } from 'buffer';
 
 type Next = (err?: unknown) => void;
 type Handler = (req: DemoReq, res: DemoRes, next: Next) => unknown;
-type Layer = { method: string | null; re: RegExp | null; keys: string[]; fns: Handler[] };
+type Layer = { method: string | null; re: RegExp | null; keys: string[]; fns: Handler[]; mount: boolean };
 export type DemoReq = {
   method: string;
   path: string;
+  baseUrl: string;
   url: string;
   originalUrl: string;
   params: Record<string, string>;
@@ -104,12 +105,13 @@ function express() {
   const missed = new Set<string>();
   const add =
     (method: string | null, prefix: boolean) =>
-    (first: string | RegExp | Handler, ...rest: Handler[]) => {
-      if (typeof first === 'function') layers.push({ method, re: null, keys: [], fns: [first, ...rest] });
-      else {
-        layers.push({ method, ...compile(first, prefix), fns: rest });
-        if (method) named.push(`${method === 'ALL' ? 'ALL' : method} ${String(first)}`);
-      }
+    (first: string | RegExp | (string | RegExp)[] | Handler, ...rest: Handler[]) => {
+      if (typeof first === 'function') layers.push({ method, re: null, keys: [], fns: [first, ...rest], mount: false });
+      else
+        for (const p of Array.isArray(first) ? first : [first]) {
+          layers.push({ method, ...compile(p, prefix), fns: rest, mount: prefix });
+          if (method) named.push(`${method === 'ALL' ? 'ALL' : method} ${String(p)}`);
+        }
       return app;
     };
   const app = {
@@ -152,6 +154,7 @@ function express() {
         const req: DemoReq = {
           method: request.method,
           path,
+          baseUrl: '',
           url: path + u.search,
           originalUrl: path + u.search,
           params: {},
@@ -251,7 +254,8 @@ function express() {
           }
         };
         let i = 0,
-          j = 0;
+          j = 0,
+          mounted = '';
         const next: Next = err => {
           if (done && !stream) return;
           if (err) {
@@ -272,17 +276,23 @@ function express() {
                 i++;
                 continue;
               }
+              mounted = '';
               if (l.re) {
                 const m = l.re.exec(path);
                 if (!m) {
                   i++;
                   continue;
                 }
+                mounted = l.mount ? m[0] : '';
                 req.params = {};
                 if (l.keys.length) l.keys.forEach((k, n) => (req.params[k] = decodeURIComponent(m[n + 1])));
                 else m.slice(1).forEach((v, n) => v !== undefined && (req.params[n] = v));
               }
             }
+            // (as Express: inside app.use('/api', …) the path is what's left, and baseUrl what matched)
+            req.baseUrl = mounted;
+            req.path = path.slice(mounted.length) || '/';
+            req.url = req.path + u.search;
             const fn = l.fns[j++];
             if (j >= l.fns.length) {
               i++;

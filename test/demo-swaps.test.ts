@@ -26,9 +26,10 @@ import assert from 'node:assert';
 import nodeCrypto from 'node:crypto';
 import { DatabaseSync as NodeDb } from 'node:sqlite';
 import express from '../demo/express.ts';
-import { DatabaseSync, ready } from '../demo/sqlite.ts';
+import { DatabaseSync, ready, closeAll } from '../demo/sqlite.ts';
 import demoCrypto from '../demo/node/crypto.ts';
 import fs from '../demo/node/fs.ts';
+import { Buffer as DemoBuffer } from '../demo/node/globals.ts';
 import * as images from '../demo/images.ts';
 import * as realImages from '../server/images.ts';
 import { migrate } from '../server/migrations.ts';
@@ -59,6 +60,14 @@ test('express: params, query, json body, 404 with the route recorded', async () 
   assert.deepEqual(app.routes(), ['GET /api/x/:id', 'POST /api/echo']);
 });
 
+test('express: a route on several paths at once', async () => {
+  const app = express();
+  app.get(['/api/a', '/api/b/:id'], (req, res) => res.json({ path: req.path, id: req.params.id ?? null }));
+  assert.deepEqual(await (await call(app, '/api/a')).json(), { path: '/api/a', id: null });
+  assert.deepEqual(await (await call(app, '/api/b/3')).json(), { path: '/api/b/3', id: '3' });
+  assert.deepEqual(app.routes(), ['GET /api/a', 'GET /api/b/:id']);
+});
+
 test('express: middleware order, next(err) → 500 JSON, app.use(path) matches the prefix only', async () => {
   const app = express();
   const seen: string[] = [];
@@ -73,6 +82,15 @@ test('express: middleware order, next(err) → 500 JSON, app.use(path) matches t
   assert.deepEqual(await b.json(), { error: 'bang' });
   assert.equal(await (await call(app, '/apiary')).text(), 'bees');
   assert.deepEqual(seen, ['all /api/boom', 'api', 'all /apiary']);
+});
+
+test('express: inside app.use(path), req.path is the rest of the path and req.baseUrl the part matched', async () => {
+  const app = express();
+  let inside = '';
+  app.use('/api', (req, _res, next) => ((inside = `${req.baseUrl} ${req.path} ${req.url}`), next()));
+  app.get('/api/whoami', (req, res) => res.json({ path: req.path, base: req.baseUrl }));
+  assert.deepEqual(await (await call(app, '/api/whoami?x=1')).json(), { path: '/api/whoami', base: '' });
+  assert.equal(inside, '/api /whoami /whoami?x=1');
 });
 
 test('express: a stream answers as a stream, and req close runs when it is cancelled', async () => {
@@ -134,6 +152,32 @@ test('sqlite: run/get/all, lastInsertRowid and changes, booleans and undefined, 
   );
 });
 
+test('sqlite: a file opened again is the same database, until closeAll; and it shows as a file', async () => {
+  await ready();
+  const a = new DatabaseSync('/data/kids-drawings.db');
+  a.exec('CREATE TABLE k (v TEXT)');
+  a.prepare('INSERT INTO k VALUES (?)').run('star');
+  a.close();
+  assert.ok(fs.existsSync('/data/kids-drawings.db'));
+  assert.equal(new DatabaseSync('/data/kids-drawings.db').prepare('SELECT v FROM k').get()!.v, 'star');
+  closeAll();
+  assert.ok(!fs.existsSync('/data/kids-drawings.db'));
+  assert.throws(() => new DatabaseSync('/data/kids-drawings.db').prepare('SELECT v FROM k').get());
+});
+
+test("sqlite: VACUUM INTO a file makes a copy the board can open (the backup's snapshot)", async () => {
+  await ready();
+  const db = new DatabaseSync('/data/chalkboard.db');
+  db.exec("CREATE TABLE n (v TEXT); INSERT INTO n VALUES ('milk')");
+  db.exec("VACUUM INTO '/data/backups/chalkboard-2026-12-07.db'");
+  assert.ok(fs.existsSync('/data/backups/chalkboard-2026-12-07.db'));
+  const copy = new DatabaseSync('/data/backups/chalkboard-2026-12-07.db');
+  assert.equal(copy.prepare('SELECT v FROM n').get()!.v, 'milk');
+  assert.throws(() => db.exec("VACUUM INTO '/data/backups/chalkboard-2026-12-07.db'"), /exists|there already/);
+  closeAll();
+  assert.ok(!fs.existsSync('/data/backups/chalkboard-2026-12-07.db'));
+});
+
 // ------------ //
 // | crypto | //
 // ------------ //
@@ -182,6 +226,24 @@ test('fs: write, read, list, rename, remove; a missing file throws ENOENT', () =
 // ------------ //
 // | pictures | //
 // ------------ //
+test('fs: a folder renamed takes its files along (how the picture styles unpack)', async () => {
+  await fs.promises.mkdir('/t/styles/a.tmp', { recursive: true });
+  await fs.promises.writeFile('/t/styles/a.tmp/index.json', '[1]');
+  await fs.promises.rename('/t/styles/a.tmp', '/t/styles/a');
+  assert.equal(fs.readFileSync('/t/styles/a/index.json', 'utf8'), '[1]');
+  assert.equal(fs.existsSync('/t/styles/a.tmp'), false);
+  assert.deepEqual(fs.readdirSync('/t/styles'), ['a']);
+  fs.rmSync('/t', { recursive: true });
+});
+
+test('Buffer: base64url both ways, as Node has it', () => {
+  const b = nodeCrypto.randomBytes(40);
+  const s = b.toString('base64url');
+  assert.equal(DemoBuffer.from(b).toString('base64url'), s);
+  assert.deepEqual([...DemoBuffer.from(s, 'base64url')], [...b]);
+  assert.ok(DemoBuffer.isEncoding('base64url'));
+});
+
 test('images: kindOf and MIME as server/images.ts', () => {
   const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
   const gif = Buffer.from('GIF89a......');

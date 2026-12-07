@@ -22,7 +22,28 @@
 ===============================================================================
 */
 
-import { Buffer } from 'buffer';
+import { Buffer } from 'buffer/index.js';
+
+// Node's base64url, which the buffer package lacks (the board's sign-in uses it)
+const toUrl = (s: string) => s.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const fromUrl = (s: string) => s.replace(/-/g, '+').replace(/_/g, '/');
+const { from, isEncoding } = Buffer;
+const { toString, write } = Buffer.prototype;
+const isUrl = (e: unknown) => typeof e === 'string' && e.toLowerCase() === 'base64url';
+Buffer.from = function (v: unknown, e?: unknown, n?: unknown) {
+  return isUrl(e)
+    ? from.call(Buffer, fromUrl(v as string), 'base64')
+    : (from as (...a: unknown[]) => Buffer).call(Buffer, v, e, n);
+} as typeof Buffer.from;
+Buffer.isEncoding = (e: string) => isUrl(e) || isEncoding(e);
+Buffer.prototype.toString = function (this: Buffer, e?: string, s?: number, end?: number) {
+  return isUrl(e) ? toUrl(toString.call(this, 'base64', s, end)) : toString.call(this, e as never, s, end);
+};
+Buffer.prototype.write = function (this: Buffer, str: string, ...a: unknown[]) {
+  const e = a.find(x => typeof x === 'string');
+  if (!isUrl(e)) return (write as (...x: unknown[]) => number).call(this, str, ...a);
+  return (write as (...x: unknown[]) => number).call(this, fromUrl(str), ...a.map(x => (x === e ? 'base64' : x)));
+};
 
 const env: Record<string, string | undefined> = {};
 const proc = {

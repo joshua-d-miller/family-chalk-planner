@@ -113,10 +113,28 @@ export const unlinkSync = (p: string) => {
   if (!files.delete(norm(p))) throw fail('ENOENT', norm(p));
 };
 export function renameSync(a: string, b: string) {
-  const e = files.get(norm(a));
-  if (!e) throw fail('ENOENT', norm(a));
-  files.delete(norm(a));
-  files.set(norm(b), e);
+  const from = norm(a),
+    to = norm(b),
+    e = files.get(from);
+  if (e) {
+    files.delete(from);
+    files.set(to, e);
+    return;
+  }
+  if (!dirs.has(from)) throw fail('ENOENT', from);
+  // a folder: everything in it moves along
+  const moved = (k: string) => to + k.slice(from.length);
+  for (const [k, v] of [...files])
+    if (k.startsWith(from + '/')) {
+      files.delete(k);
+      files.set(moved(k), v);
+    }
+  for (const k of [...dirs])
+    if (k === from || k.startsWith(from + '/')) {
+      dirs.delete(k);
+      dirs.add(moved(k));
+    }
+  mkdirSync(parent(to));
 }
 export const copyFileSync = (a: string, b: string) => writeFileSync(b, readFileSync(a));
 export const chmodSync = () => {};

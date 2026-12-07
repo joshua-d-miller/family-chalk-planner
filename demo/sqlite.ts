@@ -22,6 +22,7 @@
 */
 
 import init from '@sqlite.org/sqlite-wasm';
+import fs from './node/fs.ts';
 
 type Sqlite = Awaited<ReturnType<typeof init>>;
 type Row = Record<string, unknown>;
@@ -41,14 +42,49 @@ export function ready(locate?: (file: string) => string): Promise<void> {
 const bind = (a: unknown[]) =>
   a.length ? a.map(v => (typeof v === 'boolean' ? +v : v === undefined ? null : v)) : undefined;
 
-export class DatabaseSync {
-  private db;
-  constructor(_file?: string) {
-    if (!sqlite3) throw new Error('SQLite is not loaded yet (call ready() first)');
-    this.db = new sqlite3.oo1.DB(':memory:', 'c');
+// a file the board opens again (kids-drawings.db, for each request) is the same database while the demo runs; it
+// shows as a file too (the board checks it's there). closeAll() ends them all (the demo starting over).
+type Db = InstanceType<Sqlite['oo1']['DB']>;
+const files = new Map<string, Db>();
+export function closeAll() {
+  for (const [f, d] of files) {
+    d.close();
+    fs.rmSync(f, { force: true });
   }
+  files.clear();
+}
+
+export class DatabaseSync {
+  private db: Db;
+  constructor(file?: string, _opts?: unknown) {
+    if (!sqlite3) throw new Error('SQLite is not loaded yet (call ready() first)');
+    const named = file && file !== ':memory:' ? file : null;
+    const open = named && files.get(named);
+    this.db = open || new sqlite3.oo1.DB(':memory:', 'c');
+    if (named && !open) {
+      files.set(named, this.db);
+      fs.writeFileSync(named, '', { mkdir: true });
+    }
+    this.named = !!named;
+  }
+  private named: boolean;
   exec(sql: string) {
-    this.db.exec(sql);
+    // VACUUM INTO a file (the backup's copies): into one of SQLite's own in-memory files, kept open as that
+    // file's database
+    const into = /^\s*VACUUM INTO '((?:[^']|'')+)'\s*;?\s*$/i.exec(sql);
+    if (!into) return void this.db.exec(sql);
+    const file = into[1].replace(/''/g, "'");
+    if (files.has(file) || fs.existsSync(file)) throw new Error(`SQLITE_ERROR: output file already exists: ${file}`);
+    const uri = `file:${encodeURI(file)}?vfs=memdb`;
+    const copy = new sqlite3!.oo1.DB(uri, 'c');
+    try {
+      this.db.exec(`VACUUM INTO '${uri.replace(/'/g, "''")}'`);
+    } catch (e) {
+      copy.close();
+      throw e;
+    }
+    files.set(file, copy);
+    fs.writeFileSync(file, '', { mkdir: true });
   }
   prepare(sql: string) {
     const db = this.db;
@@ -70,7 +106,7 @@ export class DatabaseSync {
     };
   }
   close() {
-    this.db.close();
+    if (!this.named) this.db.close(); // (a file stays open for the next one: closeAll ends it)
   }
 }
 export type StatementSync = ReturnType<DatabaseSync['prepare']>;
