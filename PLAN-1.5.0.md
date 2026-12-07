@@ -307,3 +307,9 @@ rules then, and post the demo link.
   Home, the router), a real domain with Let's Encrypt's DNS challenge (Nginx Proxy Manager, Caddy), or
   `chalk.home.lan` with Caddy's `tls internal` and its root certificate on each screen, and the catch with kiosk
   apps; linked from install.md §5 and Getting started. Spec: `docs/superpowers/specs/2026-12-06-proxmox-and-a-name-design.md`.
+- **2026-12-07: ready to ship.** Version 1.5.0 in package.json; CHANGELOG's 1.5.0 heading, the demo first. Post-quantum
+  checked on Josh's Nginx Proxy Manager (Firefox: mlkem768x25519); the board's own code needs nothing (scrypt,
+  AES-256-GCM, HMAC; Node's TLS out offers X25519MLKEM768 by default); `docs/a-name-and-https.md` §6 shows the check.
+  Still Josh's: the Proxmox script's first run and its pull request, the site's demo step, the hardware checks, and the
+  Home Assistant tester's details (two sets of admins).
+

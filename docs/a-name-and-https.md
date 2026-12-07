@@ -120,3 +120,32 @@ Open the board at its new address. In the admin console go to ⚙️ Board → *
 Then open the new address on each screen and pair it again. A screen's pairing belongs to the address it was
 paired at, so the new one starts unpaired. Remove the old pairings in 📺 Screens once they've moved. The old
 `http://` address keeps working meanwhile.
+
+## 6. Check that it's safe for the long run
+
+Browsers and proxies now protect the connection with *post-quantum* encryption, so what someone records on your
+network today can't be read later, even by a quantum computer. To see if yours does, open the board's `https://`
+address and press **F12**:
+
+- **Firefox:** the **Network** tab, then reload the page. Click the first request, then **Security**: under
+  **Connection**, **Key Exchange Group** should say **mlkem768x25519**.
+- **Chrome or Edge:** the **Privacy and security** tab (in older versions **Security**): the **Connection** line
+  should name **X25519MLKEM768**.
+
+If it says **x25519** or a `secp…` name instead, the connection is still encrypted, just not post-quantum:
+
+- **Caddy** (2.10 or newer) does it by itself.
+- **Nginx Proxy Manager** needs nginx built with OpenSSL 3.5 or newer. Check with
+  `docker exec <its container> nginx -V 2>&1 | grep -i openssl` (the *running with* number). If that's 3.5 or newer
+  but it still isn't post-quantum, add this to the proxy host's **Advanced**:
+
+  ```
+  ssl_ecdh_curve X25519MLKEM768:X25519:prime256v1;
+  ```
+
+  Browsers that can't do it fall back by themselves.
+
+The certificate's own key (an *Elliptic Curve* key in the certificate viewer) is a different thing. It only
+proves the address is yours at the moment you connect, so it isn't at risk from recordings, and it needs no
+change.
+

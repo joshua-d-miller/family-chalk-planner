@@ -4,47 +4,15 @@ What changed in each release. `deploy/update.sh` installs the newest release; th
 one also appear on the GitHub Releases page. Versions follow [semantic versioning](https://semver.org/)
 (while below 1.0, a new minor version can change how things work).
 
-## 1.5.0 — not released yet
-- **A name and HTTPS for the board, step by step** ([docs/a-name-and-https.md](docs/a-name-and-https.md)): a name
-  on your home network (Pi-hole, AdGuard Home or the router) and a certificate, from a real domain through Let's
-  Encrypt or a home-only name like `chalk.home.lan`. HTTPS keeps screens awake and lets the camera and passkeys work.
-- **A Proxmox helper script** (`deploy/proxmox/`), in the community-scripts style, to be submitted to their
-  repository: one command on a Proxmox host makes a container and installs the board with its own installer.
+## 1.5.0 — Try it in your browser: school lunch, kids' stickers and backups
 - **A demo in your browser:** [try the board](https://www.joshua-d-miller.com/projects/family-chalk-planner/demo/) with a sample family, nothing to install: the wall, the family
   screen, Lily's tablet and the admin console, with a bar to switch between them. A change on one screen shows on
   the others. Nothing is kept: a reload starts over. Each release carries the demo as `demo.zip`.
-- The board's own tests: four test files had a port in common with another, so a run could fail for no reason. Each has its own now. Nothing changes on your board.
 - **School lunch on the board:** each school day's lunch on its day, from a school's monthly PDF menu in Google Drive
   (the board reads the menu's picture itself) or a Nutrislice menu, for up to 8 schools. Tap a day for the whole
   menu; 🍎 School lunch shows the month's menu. Each screen picks which schools it shows, a kid's tablet shows its
   kid's, and screens remind you to add next month's menu. Only what was read is shown, never a guess. Add one in
   ⚙️ Settings → 🍎 School lunch; nothing changes until you do.
-- **Backups in the admin console:** ⚙️ Board → 💾 Backup downloads the whole board as one file (settings,
-  people, screens, chores, notes and pictures) and restores one, or one of the nightly copies, with no terminal.
-  A file that isn't a board backup is refused, and the board as it was is kept as a copy, so a restore can be
-  undone. The board restarts with the backup in a few seconds. Two restores in the same second each keep their
-  own copy of the board as it was, so either can still be undone.
-- **Security fix:** the admin console's settings, people and security could be reached by a signed-in screen
-  that wrote the address in other capital letters (like `/api/Users`) or with a `/` on the end. Capital letters
-  still work in addresses (`/Admin`, `/Edit`), and now get the same checks.
-- Security: the lint tools' copies of minimatch and cross-spawn are updated past two security bugs (a slow
-  pattern in minimatch, and a Windows-only command injection in cross-spawn). Neither is part of the board itself.
-- **🗂️ Past months, in ✏️ Draw:** bring back what you drew before. It opens on last year's same month, with
-  its calendar and art; tap or drag over what you want (or tick it in the list), then place it on this month
-  like a stamp. Nothing is copied by itself, and the old month stays as it was.
-- **🏠 A Home Assistant page:** your Home Assistant dashboards on the board, the whole page, to pin and swipe
-  to. With more than one, tabs switch between them. An admin adds the address and the dashboards in ⚙️ Settings
-  → 🏠 Home Assistant, and only that address can be shown in the board. Home Assistant needs one line in its
-  settings first (the user guide, 🏠 Home Assistant). Nothing changes until it's added.
-- **🍂 Seasonal doodles:** about a dozen new chalk doodles for each season (a snowman, mittens and New Year's
-  fireworks; an umbrella, a kite and a ladybug; ice cream, a sandcastle and a sailboat; a pumpkin, a school bus and
-  a pie), first in ⭐ Pictures' Winter, Spring, Summer and Fall packs, with the pictures already there. On a
-  light background (like the whiteboard) their white chalk is drawn dark so they show.
-- **A stamp can go in a pack:** ★ Save as stamp asks *Where it goes*: Your designs (as before) or any pack in ⭐
-  Pictures, where it shows first, under *Yours*. A snowman you drew this year is in Winter next year. Stamps saved
-  before stay in Your designs.
-- **Fixed:** a picture couldn't be placed while the board was asking whether to hide the events under some art:
-  "Tap the board where it should go" didn't show. It shows now, and the question comes back once it's placed.
 - **🖍️ Kids' drawings become stickers:** in ✏️ Draw → ⭐ Pictures → 🖍️ Kids' drawings, **📷 From a drawing**
   takes a photo of a drawing on paper, finds the paper's corners (drag them to fix), and turns the drawing into
   chalk: the colouring-in soft, the lines bright over it, so a pen line through a crayon sun stays a line. Two
@@ -54,6 +22,15 @@ one also appear on the GitHub Releases page. Versions follow [semantic versionin
   **📷 Make a sticker** and **🖍️ My stickers**: what a kid makes waits for a grown-up to put it on the board or
   keep it *Just for them*, and a kid can delete their own after saying yes twice. On by default; the admin
   console's ⚙️ Board turns it off.
+- **Backups in the admin console:** ⚙️ Board → 💾 Backup downloads the whole board as one file (settings,
+  people, screens, chores, notes and pictures) and restores one, or one of the nightly copies, with no terminal.
+  A file that isn't a board backup is refused, and the board as it was is kept as a copy, so a restore can be
+  undone. The board restarts with the backup in a few seconds. Two restores in the same second each keep their
+  own copy of the board as it was, so either can still be undone.
+- **🏠 A Home Assistant page:** your Home Assistant dashboards on the board, the whole page, to pin and swipe
+  to. With more than one, tabs switch between them. An admin adds the address and the dashboards in ⚙️ Settings
+  → 🏠 Home Assistant, and only that address can be shown in the board. Home Assistant needs one line in its
+  settings first (the user guide, 🏠 Home Assistant). Nothing changes until it's added.
 - **✍️ The month draws itself in:** the first tap on a screen in a new month traces the grid in chalk and
   writes the month's name, then the days and pictures come in (about 3 seconds; another tap skips it). It never
   plays at midnight to an empty room, only once per screen per month, and never with "reduce motion". On for new
@@ -64,9 +41,33 @@ one also appear on the GitHub Releases page. Versions follow [semantic versionin
   screen's own ⚙️ Settings). Someone walking in wakes it: Fully Kiosk's motion detection, a Home Assistant motion
   sensor, or the screen's own camera (compared on the screen; no picture leaves it). Motion also shows the calendar
   on a screen in its overnight look, as a tap does. Nothing changes until you pick it.
+- **🗂️ Past months, in ✏️ Draw:** bring back what you drew before. It opens on last year's same month, with
+  its calendar and art; tap or drag over what you want (or tick it in the list), then place it on this month
+  like a stamp. Nothing is copied by itself, and the old month stays as it was.
+- **🍂 Seasonal doodles:** about a dozen new chalk doodles for each season (a snowman, mittens and New Year's
+  fireworks; an umbrella, a kite and a ladybug; ice cream, a sandcastle and a sailboat; a pumpkin, a school bus and
+  a pie), first in ⭐ Pictures' Winter, Spring, Summer and Fall packs, with the pictures already there. On a
+  light background (like the whiteboard) their white chalk is drawn dark so they show.
+- **A stamp can go in a pack:** ★ Save as stamp asks *Where it goes*: Your designs (as before) or any pack in ⭐
+  Pictures, where it shows first, under *Yours*. A snowman you drew this year is in Winter next year. Stamps saved
+  before stay in Your designs.
 - **Adding a language is easier:** one file and one line (CONTRIBUTING.md → Adding a language), and a check lists
   the words still to translate. A language that's partly done can come in: the rest stays English. Nothing changes
   on your board.
+- **A name and HTTPS for the board, step by step** ([docs/a-name-and-https.md](docs/a-name-and-https.md)): a name
+  on your home network (Pi-hole, AdGuard Home or the router) and a certificate, from a real domain through Let's
+  Encrypt or a home-only name like `chalk.home.lan`. HTTPS keeps screens awake and lets the camera and passkeys
+  work. It also shows how to check that the connection is post-quantum (safe from recordings decrypted later).
+- **A Proxmox helper script** (`deploy/proxmox/`), in the community-scripts style, to be submitted to their
+  repository: one command on a Proxmox host makes a container and installs the board with its own installer.
+- **Security fix:** the admin console's settings, people and security could be reached by a signed-in screen
+  that wrote the address in other capital letters (like `/api/Users`) or with a `/` on the end. Capital letters
+  still work in addresses (`/Admin`, `/Edit`), and now get the same checks.
+- **Fixed:** a picture couldn't be placed while the board was asking whether to hide the events under some art:
+  "Tap the board where it should go" didn't show. It shows now, and the question comes back once it's placed.
+- Security: the lint tools' copies of minimatch and cross-spawn are updated past two security bugs (a slow
+  pattern in minimatch, and a Windows-only command injection in cross-spawn). Neither is part of the board itself.
+- The board's own tests: four test files had a port in common with another, so a run could fail for no reason. Each has its own now. Nothing changes on your board.
 
 ## 1.4.3 — Fixes
 - **Fixed:** the weather could go missing from the Notes column for good: if the board couldn't get the forecast
