@@ -197,7 +197,7 @@ That's it: the board is up. The [user guide](user-guide.md) shows what every but
 
 - **An `https://` address and passkeys** (Face ID, Touch ID, fingerprint instead of codes): put the
   board behind a reverse proxy with a name, then enter that address in ⚙️ Board → **On your network**
-  ([install.md](install.md#5-https-and-a-nice-name-recommended)).
+  ([a-name-and-https.md](a-name-and-https.md)).
 - **Backups:**
   - **Home Assistant:** its own backups include the board.
   - **Docker:** back up the `data` folder.

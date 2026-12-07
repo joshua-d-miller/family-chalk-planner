@@ -29,7 +29,10 @@ jobs:
       - name: Known security problems in what the board ships
         run: npm audit --omit=dev --audit-level=high
       - name: ShellCheck
-        run: shellcheck -S warning deploy/*.sh test/*.sh
+        run: |
+          shellcheck -S warning deploy/*.sh test/*.sh
+          # the Proxmox helper script, as community-scripts writes them (their first lines load their helpers)
+          shellcheck -S warning -e SC1090 deploy/proxmox/*/*.sh
       - name: Python syntax
         run: python3 -m py_compile face/facefocus.py
   server:

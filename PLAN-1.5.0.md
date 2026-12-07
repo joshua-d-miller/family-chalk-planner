@@ -297,3 +297,13 @@ rules then, and post the demo link.
   Tested in CI in Chromium, Firefox and WebKit; each release attaches `demo.zip`, which the site's workflow
   unpacks (`docs/demo-on-the-site.md`). Spec: `docs/superpowers/specs/2026-12-06-demo-design.md`; build plan:
   `docs/superpowers/plans/2026-12-06-demo.md`.
+- **2026-12-07: a Proxmox helper script and a name with HTTPS** (10). `deploy/proxmox/`: the two community-scripts
+  files (their current template, checked against ProxmoxVE's Pi-hole and Actual Budget scripts and their core's
+  `get_latest_github_release` / `check_for_gh_release`): Debian 13, 1 CPU, 512 MB, 4 GB, arm64; the newest release
+  cloned to `/opt/family-chalk-planner`, `deploy/install.sh --no-face` after `confirm_external_installer`, the setup
+  code shown; `update_script` runs `deploy/update.sh`. ShellCheck in CI (their template's first lines excepted).
+  Not run on a Proxmox host here: Josh's run is the first, then the pull request to community-scripts/DevScripts
+  (`deploy/proxmox/README.md` has the steps and the text). `docs/a-name-and-https.md`: the name (Pi-hole, AdGuard
+  Home, the router), a real domain with Let's Encrypt's DNS challenge (Nginx Proxy Manager, Caddy), or
+  `chalk.home.lan` with Caddy's `tls internal` and its root certificate on each screen, and the catch with kiosk
+  apps; linked from install.md §5 and Getting started. Spec: `docs/superpowers/specs/2026-12-06-proxmox-and-a-name-design.md`.

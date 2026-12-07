@@ -5,6 +5,11 @@ one also appear on the GitHub Releases page. Versions follow [semantic versionin
 (while below 1.0, a new minor version can change how things work).
 
 ## 1.5.0 — not released yet
+- **A name and HTTPS for the board, step by step** ([docs/a-name-and-https.md](docs/a-name-and-https.md)): a name
+  on your home network (Pi-hole, AdGuard Home or the router) and a certificate, from a real domain through Let's
+  Encrypt or a home-only name like `chalk.home.lan`. HTTPS keeps screens awake and lets the camera and passkeys work.
+- **A Proxmox helper script** (`deploy/proxmox/`), in the community-scripts style, to be submitted to their
+  repository: one command on a Proxmox host makes a container and installs the board with its own installer.
 - **A demo in your browser:** [try the board](https://www.joshua-d-miller.com/projects/family-chalk-planner/demo/) with a sample family, nothing to install: the wall, the family
   screen, Lily's tablet and the admin console, with a bar to switch between them. A change on one screen shows on
   the others. Nothing is kept: a reload starts over. Each release carries the demo as `demo.zip`.

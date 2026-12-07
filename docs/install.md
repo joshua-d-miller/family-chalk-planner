@@ -79,6 +79,8 @@ On the server: `sudo /opt/family-chalk-planner/deploy/reset-admin.sh`. It remove
 - The wall is read-only. During the night slideshow, one tap shows the calendar for 5 minutes and a double tap goes back to the slideshow.
 
 ## 5. HTTPS and a nice name (recommended)
+Step by step, with a real domain or a home-only name like `chalk.home.lan`: **[a-name-and-https.md](a-name-and-https.md)**. In short:
+
 Put it behind your reverse proxy (Nginx Proxy Manager, Caddy, Traefik) with a local DNS name. It uses a live event stream, so turn on WebSocket support and turn **off** response buffering. For Nginx Proxy Manager, add under **Advanced**:
 
 ```
