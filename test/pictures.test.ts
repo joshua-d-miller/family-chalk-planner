@@ -5,7 +5,7 @@
  Version:   1.5.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-14
- Updated:   2026-12-06
+ Updated:   2026-12-07
 
  Purpose:
      Pictures: one search through every picture (a turkey is the bird, not
@@ -29,6 +29,9 @@
                                   season doodles served and found by their
                                   words.
 
+                                  Its own ports (two test files shared some,
+                                  and could talk to each other's board).
+
                                   A doodle in a light board's color.
 ===============================================================================
 */
@@ -41,7 +44,8 @@ import { DatabaseSync } from 'node:sqlite';
 import { client, makeAdmin, startServer } from './helpers.ts';
 import { loadPacks, packOrder } from '../server/packs.ts';
 
-const PORT = 3991;
+const PORT = 3991,
+  OLD = 3975; // (a second board, for an older one's pictures)
 const base = `http://127.0.0.1:${PORT}`;
 let board: Awaited<ReturnType<typeof startServer>>;
 let ed: ReturnType<typeof client>, fam: ReturnType<typeof client>, wall: ReturnType<typeof client>;
@@ -157,19 +161,16 @@ test('favorites: pinned from a family screen for every screen; the wall can’t'
 });
 
 test('a board from before stamps could go in a pack: its stamps are in Your designs', async () => {
-  const old = await startServer(PORT + 1);
+  const old = await startServer(OLD);
   await old.stop();
   const file = path.join(old.data, 'chalkboard.db');
   const db = new DatabaseSync(file);
   db.exec("ALTER TABLE stamps DROP COLUMN pack; INSERT INTO stamps (name, data, created) VALUES ('Ours', '[]', 0)");
   db.close();
-  const again = await startServer(PORT + 1, {}, old.data);
+  const again = await startServer(OLD, {}, old.data);
   try {
     assert.ok(again.up, again.output());
-    const adm = client(
-      `http://127.0.0.1:${PORT + 1}`,
-      (await makeAdmin(`http://127.0.0.1:${PORT + 1}`, old.data)).cookie
-    );
+    const adm = client(`http://127.0.0.1:${OLD}`, (await makeAdmin(`http://127.0.0.1:${OLD}`, old.data)).cookie);
     const all = await (await adm.api('/api/stamps')).json();
     assert.deepEqual(all, [{ id: 1, name: 'Ours', items: [], pack: null }]);
   } finally {

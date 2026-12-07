@@ -4,7 +4,7 @@
 ===============================================================================
  Version:   1.5.0
  Author:    Joshua D. Miller, Claude
- Updated:   2026-12-05
+ Updated:   2026-12-07
 
  Purpose:
      Admin console → ⚙️ Board: settings saved in the database override
@@ -27,6 +27,9 @@
 
  1.5.0    2026-12-05   joshua    The request limit: only the tests can raise it.
                         claude
+
+                                  Its own ports (two test files shared some,
+                                  and could talk to each other's board).
 ===============================================================================
 */
 
@@ -42,9 +45,9 @@ import { makeAdmin, client, watchLog } from './helpers.ts';
 import * as mockCaldav from './mock-caldav.ts';
 import { readConfig } from '../server/config.ts';
 
-const PORT = 3996,
-  DAV = 5996,
-  GEO = 5997;
+const PORT = 3999,
+  DAV = 5999,
+  GEO = 5988;
 const base = `http://127.0.0.1:${PORT}`;
 let server, dav, geo, data, admin, exitCode, exited: Promise<number | null>;
 
