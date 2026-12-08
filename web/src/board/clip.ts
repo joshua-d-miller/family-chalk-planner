@@ -58,7 +58,7 @@ import { url } from '../lib/api.ts';
 export const clipPath = (n: string, color?: string | null) =>
   '/api/clip/' + n + (n.startsWith('gi-') && color && color.toUpperCase() !== '#EDEAE0' ? hex6(color) : '') + '.svg';
 // a color as "--5a5a55", made from a number so only six hex digits reach the address; anything else, nothing
-const hex6 = (c: string) =>
+export const hex6 = (c: string) =>
   /^#[0-9a-f]{6}$/i.test(c) ? '--' + parseInt(c.slice(1), 16).toString(16).padStart(6, '0') : '';
 // A kept picture's address, for showing it on this screen. Pictures are cached for a year, so ?v=, the board's
 // version, makes each update fetch them afresh: a picture redrawn in an update shows.

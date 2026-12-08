@@ -5,7 +5,7 @@
  Version:   1.5.2
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-07
- Updated:   2026-12-07
+ Updated:   2026-12-08
 
  Purpose:
      The art on a month: chalk and Posca lines, fills, words, clipart and
@@ -80,8 +80,9 @@
                                   in, shape by shape; one taken off the board
                                   leaves an empty spot, not a broken picture.
 
- 1.5.2     2026-12-07   joshua    A picture shows only from the board's own
-                        claude    address.
+ 1.5.2     2026-12-08   joshua    A light board's chalk color reaches a
+                        claude    doodle's or sticker's address only as six
+                                  hex digits (hex6).
 ===============================================================================
 */
 
@@ -92,7 +93,7 @@ import { subscribe } from '../lib/live.ts';
 import { seeded } from '../lib/chalk.ts';
 import { readable } from './color.ts';
 import { trail } from './trail.ts';
-import { clipUrl } from './clip.ts';
+import { clipUrl, hex6 } from './clip.ts';
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
 // ------------------ //
@@ -127,8 +128,7 @@ export type ArtItem = {
 // a picture (clipart, an emoji, a GIF), in its 🖍 Look (lib/pictureLook.ts); one that's gone (a kid's
 // sticker deleted, or kept just for them) leaves an empty spot, never a broken picture. A sticker is
 // asked for again whenever the stickers change, so a screen that's open hides it, or shows it again, then
-function Picture({ it, src: asked, look, res }: { it: ArtItem; src: string; look: string; res: number }) {
-  const src = ours(asked);
+function Picture({ it, src, look, res }: { it: ArtItem; src: string; look: string; res: number }) {
   const kid = KIDS.test(src);
   const [v, setV] = useState(0);
   useEffect(() => {
@@ -148,14 +148,6 @@ function Picture({ it, src: asked, look, res }: { it: ArtItem; src: string; look
     />
   );
 }
-// only a picture from the board itself: any other address (typed or pasted in) shows nothing
-const ours = (s: string) => {
-  try {
-    return new URL(s, document.baseURI).origin === location.origin ? s : '';
-  } catch {
-    return '';
-  }
-};
 const placed = (it: ArtItem) => ({
   left: (it.x || 0) - (it.w || 0) / 2,
   top: (it.y || 0) - (it.h || 0) / 2,
@@ -380,8 +372,8 @@ const onBoard = (s: string, bg: number) => {
   return c === '#edeae0'
     ? s
     : s
-        .replace(/(\/api\/clip\/dd-[a-z0-9-]+)\.svg/, `$1--${c.slice(1)}.svg`)
-        .replace(/(\/api\/kids\/[a-z0-9]{12})\.svg/, `$1--${c.slice(1)}.svg`);
+        .replace(/(\/api\/clip\/dd-[a-z0-9-]+)\.svg/, `$1${hex6(c)}.svg`)
+        .replace(/(\/api\/kids\/[a-z0-9]{12})\.svg/, `$1${hex6(c)}.svg`);
 };
 const stillSrc = (s: string | undefined, w: number, h: number, res: number) => {
   if (!s || !STILL.test(s)) return src(s);

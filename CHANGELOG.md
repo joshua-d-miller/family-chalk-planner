@@ -7,8 +7,7 @@ one also appear on the GitHub Releases page. Versions follow [semantic versionin
 ## 1.5.2 — Safer pictures
 A security check-up, from GitHub's code scanning: nothing you do on the board changes.
 - **Fixed:** a color picked with **+** reaches a picture only as a color: anything else in the color box is
-  left out of the picture's address. And a picture in the art on a month shows only if it comes from the board
-  itself; the board already kept only its own pictures, and now a screen checks again before it shows one.
+  left out of the picture's address, for a Game Icons picture and for a doodle or sticker on a light board.
 
 ## 1.5.1 — Updates
 Nothing you do on the board changes.
