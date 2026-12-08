@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Tests | weather.test.ts
 ===============================================================================
- Version:   1.4.3
+ Version:   1.5.2
  Author:    Joshua D. Miller, Claude
  Created:   2026-12-01
- Updated:   2026-12-01
+ Updated:   2026-12-07
 
  Purpose:
      The weather in the Notes column, against a stand-in Open-Meteo: when
@@ -21,6 +21,9 @@
  -------   ----------   -------   --------------------------------------------
  1.4.3    2026-12-01   joshua    New file.
                         claude
+
+ 1.5.2    2026-12-07   joshua    The pause after a failure is 250 ms, so a
+                        claude    slow runner's next request still lands in it.
 ===============================================================================
 */
 
@@ -68,7 +71,8 @@ test('the weather comes back by itself, and the last good forecast is kept', asy
     today: () => '2026-12-01',
     weather: { lat: 40, lon: -75, unit: 'fahrenheit', timeZone: 'UTC', base: meteoUrl },
     trashDay: null,
-    weatherEvery: 30
+    // the pause after a failure: long enough that the next screen asks inside it, even on a slow runner
+    weatherEvery: 250
   });
   const board = http.createServer(app);
   const base = await listen(board);

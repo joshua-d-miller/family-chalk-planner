@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | Board | Art.tsx
 ===============================================================================
- Version:   1.5.0
+ Version:   1.5.2
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-07
- Updated:   2026-12-07
+ Updated:   2026-12-08
 
  Purpose:
      The art on a month: chalk and Posca lines, fills, words, clipart and
@@ -79,6 +79,10 @@
                                   A kid's sticker put on the board draws itself
                                   in, shape by shape; one taken off the board
                                   leaves an empty spot, not a broken picture.
+
+ 1.5.2     2026-12-08   joshua    A light board's chalk color reaches a
+                        claude    doodle's or sticker's address only as six
+                                  hex digits (hex6).
 ===============================================================================
 */
 
@@ -89,7 +93,7 @@ import { subscribe } from '../lib/live.ts';
 import { seeded } from '../lib/chalk.ts';
 import { readable } from './color.ts';
 import { trail } from './trail.ts';
-import { clipUrl } from './clip.ts';
+import { clipUrl, hex6 } from './clip.ts';
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
 // ------------------ //
@@ -368,8 +372,8 @@ const onBoard = (s: string, bg: number) => {
   return c === '#edeae0'
     ? s
     : s
-        .replace(/(\/api\/clip\/dd-[a-z0-9-]+)\.svg/, `$1--${c.slice(1)}.svg`)
-        .replace(/(\/api\/kids\/[a-z0-9]{12})\.svg/, `$1--${c.slice(1)}.svg`);
+        .replace(/(\/api\/clip\/dd-[a-z0-9-]+)\.svg/, `$1${hex6(c)}.svg`)
+        .replace(/(\/api\/kids\/[a-z0-9]{12})\.svg/, `$1${hex6(c)}.svg`);
 };
 const stillSrc = (s: string | undefined, w: number, h: number, res: number) => {
   if (!s || !STILL.test(s)) return src(s);

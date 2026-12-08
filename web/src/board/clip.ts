@@ -2,9 +2,9 @@
 ===============================================================================
  Family Chalk Planner | Screens | Board | clip.ts
 ===============================================================================
- Version:   1.5.0
+ Version:   1.5.2
  Author:    Joshua D. Miller, Claude
- Updated:   2026-12-06
+ Updated:   2026-12-07
 
  Purpose:
      Clipart: the pictures the board has (Fluent emoji, Game Icons "gi-",
@@ -41,6 +41,9 @@
 
  1.5.0     2026-12-06   joshua    A doodle's name reads without its "dd".
                         claude
+
+ 1.5.2     2026-12-07   joshua    A Game Icons picture's color reaches its
+                        claude    address only as six hex digits.
 ===============================================================================
 */
 
@@ -53,10 +56,10 @@ import { url } from '../lib/api.ts';
 // A picture's address; one-color Game Icons drawings take a chalk color     //
 // as the board keeps it in a piece of art (from the board's own address)
 export const clipPath = (n: string, color?: string | null) =>
-  '/api/clip/' +
-  n +
-  (n.startsWith('gi-') && color && color.toUpperCase() !== '#EDEAE0' ? '--' + color.slice(1).toLowerCase() : '') +
-  '.svg';
+  '/api/clip/' + n + (n.startsWith('gi-') && color && color.toUpperCase() !== '#EDEAE0' ? hex6(color) : '') + '.svg';
+// a color as "--5a5a55", made from a number so only six hex digits reach the address; anything else, nothing
+export const hex6 = (c: string) =>
+  /^#[0-9a-f]{6}$/i.test(c) ? '--' + parseInt(c.slice(1), 16).toString(16).padStart(6, '0') : '';
 // A kept picture's address, for showing it on this screen. Pictures are cached for a year, so ?v=, the board's
 // version, makes each update fetch them afresh: a picture redrawn in an update shows.
 declare const __BOARD_VERSION__: string; // (vite.config.ts)

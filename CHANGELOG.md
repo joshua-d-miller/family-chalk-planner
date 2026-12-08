@@ -4,6 +4,11 @@ What changed in each release. `deploy/update.sh` installs the newest release; th
 one also appear on the GitHub Releases page. Versions follow [semantic versioning](https://semver.org/)
 (while below 1.0, a new minor version can change how things work).
 
+## 1.5.2 — Safer pictures
+A security check-up, from GitHub's code scanning: nothing you do on the board changes.
+- **Fixed:** a color picked with **+** reaches a picture only as a color: anything else in the color box is
+  left out of the picture's address, for a Game Icons picture and for a doodle or sticker on a light board.
+
 ## 1.5.1 — Updates
 Nothing you do on the board changes.
 - **Updated:** the libraries the board is built with, to their latest fixes, among them the picture library
