@@ -13,6 +13,9 @@ one also appear on the GitHub Releases page. Versions follow [semantic versionin
 - **Fixed:** in the Home Assistant app, when the board couldn't reach Home Assistant, the admin console said
   "Only Home Assistant admins see the admin console", even to its admins. Now it says Home Assistant can't be
   reached right now, and to reload in a minute.
+- **Fixed:** if the board, as the Home Assistant app, was opened from the sidebar but the request didn't come
+  from Home Assistant's own proxy, the page loaded blank. Now it says why, and the app's Log tab says from where.
+  Nothing is trusted because of it.
 - **The plans, in the open:** [ROADMAP.md](ROADMAP.md) is what's planned next (1.5.3, 1.6.0 and later ideas), and
   [ROADMAP-HISTORY.md](ROADMAP-HISTORY.md) keeps how each earlier release was planned, as it was written. The
   separate PLAN files are in it now.

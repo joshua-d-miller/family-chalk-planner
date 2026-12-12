@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Server | pages.ts
 ===============================================================================
- Version:   1.5.0
+ Version:   1.5.3
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-06
- Updated:   2026-12-07
+ Updated:   2026-12-12
 
  Purpose:
      The pages themselves: the board page (wall, tablet and phone chores),
@@ -85,10 +85,13 @@
                                   Tidied what GitHub code scanning flagged.
 
                                   /stickers: a kid's 🖍️ My stickers.
+
+ 1.5.3    2026-12-12   joshua    A page opened through Home Assistant from the wrong address says why, instead of loading blank.
+                        claude
 ===============================================================================
 */
 
-import { baseFor } from './access/ingress.ts';
+import { baseFor, ingressFromElsewhere } from './access/ingress.ts';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire, stripTypeScriptTypes } from 'node:module';
@@ -439,6 +442,26 @@ export function setup({
   // ------------------------- //
   // Call last: the pages, then any file in public/                          //
   function serve() {
+    // Home Assistant's sidebar, but not from its proxy: the pages would load blank, so say why instead
+    let told = false;
+    app.get(['/', '/edit', '/chores', '/admin', '/join', ...APP_PAGES.map(p => '/' + p)], (req, res, next) => {
+      const from = ingressFromElsewhere(req);
+      if (!from) return next();
+      if (!told) {
+        told = true;
+        console.warn(
+          `Chalk Planner: a page was opened through Home Assistant, but from ${from}, not Home Assistant's proxy (172.30.32.2), so it isn't trusted. Restarting the app usually fixes it; if not, please report it with this line.`
+        );
+      }
+      res
+        .status(502)
+        .type('html')
+        .send(
+          '<!doctype html><meta charset="utf-8"><title>Family Chalk Planner</title>' +
+            '<h1>Family Chalk Planner</h1><p>The board can’t tell that this came through Home Assistant: it arrived from a different address than Home Assistant’s own, so the board doesn’t trust it.</p>' +
+            '<p>Restart the board’s app in Home Assistant. If this page comes back, the app’s Log tab in Home Assistant says more; please report it with that line.</p>'
+        );
+    });
     for (const p of APP_PAGES) app.get('/' + p, sendApp(p as Kind));
     // the addresses the new screens had while they were being built
     app.get('/next/:page', (req, res, next) => {

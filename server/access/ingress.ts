@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Server | Access | ingress.ts
 ===============================================================================
- Version:   1.2.8
+ Version:   1.5.3
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-14
- Updated:   2026-11-24
+ Updated:   2026-12-12
 
  Purpose:
      Whether a request came through Home Assistant's Ingress (the board
@@ -30,6 +30,9 @@
 
  1.2.8    2026-11-24   joshua    An X-Ingress-Path longer than any real one
                         claude    is turned away before it's read.
+
+ 1.5.3    2026-12-12   joshua    Tells which address an ingress request came from when it isn't Home Assistant's proxy.
+                        claude
 ===============================================================================
 */
 
@@ -69,6 +72,15 @@ export function ingressUser(req: ReqLike): { id: string; name: string } | null {
       .trim()
       .slice(0, 60) || 'Someone';
   return { id, name };
+}
+
+// The address an ingress request came from when it isn't Home Assistant's  //
+// proxy: Home Assistant's own network looks different here (nothing is      //
+// trusted because of it; the page says so, rather than loading blank)       //
+export function ingressFromElsewhere(req: ReqLike): string | null {
+  if (!haApp() || !req.get('x-ingress-path')) return null;
+  const from = String(req.socket?.remoteAddress || '').replace(/^::ffff:/, '');
+  return from === proxyAddress() ? null : from || 'unknown';
 }
 
 // the <base> for a page: the ingress path inside Home Assistant, else the root

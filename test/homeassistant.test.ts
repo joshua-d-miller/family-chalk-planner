@@ -29,6 +29,9 @@
 
  1.5.3    2026-12-12   joshua    When Home Assistant can't say who its admins are, nobody new is an admin and the console says why.
                         claude
+
+ 1.5.3    2026-12-12   joshua    An ingress request from the wrong address is explained, not trusted.
+                        claude
 ===============================================================================
 */
 
@@ -171,6 +174,25 @@ test('nobody else can claim to be someone from Home Assistant', async () => {
   assert.equal(bad.ha.inside, false);
   const nobody = await (await as(null)('/api/whoami')).json();
   assert.equal(nobody.rank, 0);
+});
+
+test('an ingress request from somewhere other than Home Assistant’s proxy is told why, not trusted', async () => {
+  const { ingressFromElsewhere, ingressPath } = await import('../server/access/ingress.ts');
+  const req = (from: string) => ({
+    get: (h: string) => (h === 'x-ingress-path' ? INGRESS : undefined),
+    socket: { remoteAddress: from }
+  });
+  const was = process.env.SUPERVISOR_TOKEN;
+  process.env.SUPERVISOR_TOKEN = 'test';
+  try {
+    assert.equal(ingressFromElsewhere(req('::ffff:172.30.32.2')), null, 'the proxy');
+    assert.equal(ingressFromElsewhere(req('172.30.33.5')), '172.30.33.5');
+    assert.equal(ingressPath(req('172.30.33.5')), null, 'still not trusted');
+  } finally {
+    if (was === undefined) delete process.env.SUPERVISOR_TOKEN;
+    else process.env.SUPERVISOR_TOKEN = was;
+  }
+  assert.match(await (await admin('/admin')).text(), /<base href=/, 'from the proxy, the page itself');
 });
 
 test('the board’s own sign-ins are off in the app', async () => {
