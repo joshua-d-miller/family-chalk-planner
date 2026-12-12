@@ -58,7 +58,8 @@ jobs:
       - name: Wait for Home Assistant (a first boot downloads it)
         run: |
           # what port 8123 answers, once a minute: the Supervisor's "preparing" page first, then Home Assistant
-          for i in $(seq 1 40); do
+          # shortcut: 8 minutes while finding out why Home Assistant redirects; 30 once it answers
+          for i in $(seq 1 8); do
             got=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 5 http://127.0.0.1:8123/api/onboarding || true)
             echo "$(date +%T) /api/onboarding: $got"
             code=${got%% *}
@@ -69,13 +70,17 @@ jobs:
       - name: Inside the VM (when Home Assistant didn't come up)
         if: failure()
         run: |
+          echo '--- from the runner, through the port forward ---'
+          curl -si --max-time 10 http://127.0.0.1:8123/api/onboarding | head -20 || true
+          curl -si --max-time 10 -H 'Host: homeassistant.local:8123' http://127.0.0.1:8123/api/onboarding | head -5 || true
           sudo apt-get install -yq socat >/dev/null
           say() { printf '%s\r' "$1" | socat - UNIX-CONNECT:serial.sock; sleep "${2:-3}"; }
           # root on the serial console gets the OS's shell, no password
           say root 5; say 'dmesg -n 1; echo ==== INSIDE ===='
           say 'docker ps -a; docker images' 5
           say 'docker logs --tail 80 hassio_supervisor 2>&1' 8
-          say 'ip -4 addr; cat /etc/resolv.conf; nslookup ghcr.io; df -h /mnt/data; free -m' 10
+          say 'curl -si http://127.0.0.1:8123/api/onboarding | head -20; echo; curl -si http://10.0.2.15:8123/api/onboarding | head -20' 8
+          say 'docker logs --tail 60 homeassistant 2>&1' 8
           sed -n '/==== INSIDE ====/,$p' serial.log
       - run: npm ci
       - run: npx playwright install --with-deps chromium
