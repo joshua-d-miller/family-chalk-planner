@@ -36,9 +36,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          v=$(gh api repos/home-assistant/operating-system/releases/latest --jq .tag_name)
-          echo "Home Assistant OS $v"
-          curl -fsSL -o haos.qcow2.xz "https://github.com/home-assistant/operating-system/releases/download/$v/haos_ova-$v.qcow2.xz"
+          gh api repos/home-assistant/operating-system/releases/latest > rel.json
+          jq -r '.tag_name, (.assets[].name | select(test("qcow2")))' rel.json
+          # the x86-64 virtual machine image (haos_ova-<version>.qcow2.xz)
+          url=$(jq -r '[.assets[] | select(.name | test("^haos_ova-.*\\.qcow2\\.xz$"))][0].browser_download_url' rel.json)
+          [ "$url" != null ] || { echo "No haos_ova qcow2 in the newest release"; exit 1; }
+          curl -fsSL -o haos.qcow2.xz "$url"
           xz -d haos.qcow2.xz
       - name: Boot it
         run: |
