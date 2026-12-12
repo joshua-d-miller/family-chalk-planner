@@ -156,8 +156,10 @@ translated, so there's nothing to do for that.
 ## Releasing (maintainers)
 Bump `version` in `package.json` (and `package-lock.json`), move the notes into a `## x.y.z` section of
 `CHANGELOG.md`, and merge the pull request into main. That's all: the Release workflow sees the new
-version, runs the tests, tags the merge `vx.y.z` and publishes the GitHub Release and the Docker image;
-boards pick it up with `deploy/update.sh`. A merge that keeps the same version releases nothing.
+version, runs every CI test, tags the merge `vx.y.z` and publishes the GitHub Release and the Docker image;
+boards pick it up with `deploy/update.sh`. Then it installs that image as the Home Assistant app on a real
+Home Assistant OS (`.github/workflows/haos.yml`); only if that passes is it tagged `ha-vx.y.z`, which the Home
+Assistant app waits for. A merge that keeps the same version releases nothing.
 (Tagging a commit `vx.y.z` by hand and pushing the tag still works too.)
 
 ## Reporting security problems

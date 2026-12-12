@@ -17,11 +17,6 @@ on:
       addon_repo:
         description: The app's repository to install from
         default: https://github.com/joshua-d-miller/family-chalk-planner-ha
-  # shortcut: runs on pushes to a claude/ branch while this is being tried; leave only workflow_dispatch (and
-  # the release) once it's settled
-  push:
-    branches: ['claude/**']
-    paths: ['.github/workflows/haos.yml', 'test/haos/**']
 permissions:
   contents: read
 jobs:
@@ -64,7 +59,7 @@ jobs:
           git clone -q "$SRC" addon-src
           if [ -n "$VERSION" ]; then
             sed -i "s/^version: .*/version: \"$VERSION\"/" addon-src/family-chalk-planner/config.yaml
-            git -C addon-src -c user.name=ci -c user.email=ci@localhost commit -qam "Test $VERSION"
+            git -C addon-src diff --quiet || git -C addon-src -c user.name=ci -c user.email=ci@localhost commit -qam "Test $VERSION"
           fi
           grep '^version:' addon-src/family-chalk-planner/config.yaml
           mkdir served && git clone -q --bare addon-src served/app.git

@@ -12,29 +12,29 @@ guide and a changelog line. Each feature gets its own short design before it's b
 ## 1.5.3 — Before asking for testers
 Small fixes, then the posts asking people to try the board.
 
-- **No leftover admin from setup.** Going back during the first-admin setup (or a second tab) left an unfinished
+- *(done)* **No leftover admin from setup.** Going back during the first-admin setup (or a second tab) left an unfinished
   admin in the console's People for 3 days. It couldn't sign in, but it looked like a second admin. When setup
   finishes, the unfinished ones go.
-- **"Running Home Assistant?" on the setup screen.** A neighbor running Home Assistant was asked to create an
+- *(done)* **"Running Home Assistant?" on the setup screen.** A neighbor running Home Assistant was asked to create an
   admin: most likely the Docker install, opened at `:3002`, which rightly asks for one. The real Home Assistant
   app never does: tested on a real Home Assistant OS (see below), and on every release from 1.0.0. The setup
   screen points people with Home Assistant to the app instead.
-- **Clearer messages in the Home Assistant app:** when the board can't reach Home Assistant, its owner reads
+- *(done)* **Clearer messages in the Home Assistant app:** when the board can't reach Home Assistant, its owner reads
   "Only Home Assistant admins see the admin console"; it should say Home Assistant can't be reached. And the
   sidebar page is blank, with no reason given, when Home Assistant's proxy comes from an address the board
   doesn't expect.
-- **Smaller updates for Docker and the Home Assistant app:** the image is 729 MB, and the fonts and icon sets
+- *(done)* **Smaller updates for Docker and the Home Assistant app:** the image is 729 MB, and the fonts and icon sets
   come down again with every update. In a layer of their own, an update skips them unless they changed. The
   first install stays as it is.
-- **Every test shows in a release.** Today a release runs only the quick server tests; the browser, Home
+- *(done)* **Every test shows in a release.** Today a release runs only the quick server tests; the browser, Home
   Assistant and Docker tests run on pull requests. The release runs all of them first, each in the run's
   sidebar, and publishes nothing unless they pass.
-- **A test on a real Home Assistant OS** (`.github/workflows/haos.yml`, about 4 minutes): the newest HAOS boots
+- *(done)* **A test on a real Home Assistant OS** (`.github/workflows/haos.yml`, about 4 minutes): the newest HAOS boots
   in a VM on GitHub's runner, is onboarded, installs the app through the real Supervisor, and every page is
   looked at, from the sidebar and on port 3002. It runs after a release's image is published and installs that
-  version. The Home Assistant app is told about the release only if it passes; the app's own repository
-  (family-chalk-planner-ha) also checks every few hours, so it should follow only releases whose HAOS test
-  passed.
+  version. Only if it passes is the release tagged `ha-vx.y.z` and the Home Assistant app told; the app's own
+  repository (family-chalk-planner-ha) also checks every few hours, and should follow only releases with that
+  tag (a change to make there).
 - **Then ask for testers:** posts on r/selfhosted and r/homeassistant and in the Home Assistant forum (drafts
   are ready), and ask to be listed in awesome-selfhosted and on Immich's community projects page.
 

@@ -1,12 +1,15 @@
 name: CI
 # Once per change: on pull requests (including next -> main), not again on the push to the same branch,
 # on tags (the Release workflow tests those itself) or after the merge (the pull request already tested
-# the merged result). "Run workflow" checks a branch that has no pull request.
+# the merged result). "Run workflow" checks a branch that has no pull request. The Release workflow runs
+# all of it again first, so a release shows every test before anything is published.
 on:
   pull_request:
   workflow_dispatch:
+  workflow_call:
 concurrency:
-  group: ci-${{ github.ref }}
+  # (called from Release, github.workflow is "Release": its own group, never cancelled by a pull request)
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true # a newer push to the same pull request replaces the older run
 permissions:
   contents: read

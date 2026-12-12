@@ -26,6 +26,9 @@ one also appear on the GitHub Releases page. Versions follow [semantic versionin
 - **Tested on a real Home Assistant OS:** a new check boots Home Assistant OS, installs the board's Home Assistant
   app through its Supervisor, and opens every page, from the sidebar and on port 3002. Nothing on it asks to
   create an admin: Home Assistant's admins are the board's admins.
+- **Every release is tested first, in the open:** a release runs every test (browsers, Home Assistant, Docker),
+  each shown in its run, before anything is published. Then it installs that release as the Home Assistant app
+  on a real Home Assistant OS, and the app is offered the update only if that passes.
 
 ## 1.5.2 — Safer pictures
 A security check-up, from GitHub's code scanning: nothing you do on the board changes.
