@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Tests | docs.test.ts
 ===============================================================================
- Version:   1.2.8
+ Version:   1.5.3
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-14
- Updated:   2026-11-24
+ Updated:   2026-12-12
 
  Purpose:
      The README and every guide in docs/ point at things that exist: each
@@ -22,6 +22,9 @@
 
  1.2.8    2026-11-24   joshua    HTML tags are taken out of a heading again
                         claude    until none are left.
+
+ 1.5.3    2026-12-12   joshua    ROADMAP.md and ROADMAP-HISTORY.md are
+                        claude    checked too.
 ===============================================================================
 */
 
@@ -34,6 +37,8 @@ const ROOT = path.join(import.meta.dirname, '..');
 const pages = [
   'README.md',
   'CONTRIBUTING.md',
+  'ROADMAP.md',
+  'ROADMAP-HISTORY.md',
   ...fs
     .readdirSync(path.join(ROOT, 'docs'))
     .filter(f => f.endsWith('.md'))

@@ -4,6 +4,15 @@ What changed in each release. `deploy/update.sh` installs the newest release; th
 one also appear on the GitHub Releases page. Versions follow [semantic versioning](https://semver.org/)
 (while below 1.0, a new minor version can change how things work).
 
+## 1.5.3 — Before asking for testers (not released yet)
+Nothing you do on the board changes yet.
+- **The plans, in the open:** [ROADMAP.md](ROADMAP.md) is what's planned next (1.5.3, 1.6.0 and later ideas), and
+  [ROADMAP-HISTORY.md](ROADMAP-HISTORY.md) keeps how each earlier release was planned, as it was written. The
+  separate PLAN files are in it now.
+- **Tested on a real Home Assistant OS:** a new check boots Home Assistant OS, installs the board's Home Assistant
+  app through its Supervisor, and opens every page, from the sidebar and on port 3002. Nothing on it asks to
+  create an admin: Home Assistant's admins are the board's admins.
+
 ## 1.5.2 — Safer pictures
 A security check-up, from GitHub's code scanning: nothing you do on the board changes.
 - **Fixed:** a color picked with **+** reaches a picture only as a color: anything else in the color box is
