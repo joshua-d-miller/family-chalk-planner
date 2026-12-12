@@ -37,11 +37,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh api repos/home-assistant/operating-system/releases/latest > rel.json
-          jq -r '.tag_name, (.assets[].name | select(test("qcow2")))' rel.json
-          # the x86-64 virtual machine image (haos_ova-<version>.qcow2.xz)
+          v=$(jq -r .tag_name rel.json)
+          echo "Home Assistant OS $v; its files:"; jq -r '.assets[].name' rel.json
+          grep -o 'https://[^ )"]*qcow2[^ )"]*' <(jq -r .body rel.json) || true
+          # the x86-64 virtual machine image (haos_ova-<version>.qcow2.xz): on the release, or on Home
+          # Assistant's own download server
           url=$(jq -r '[.assets[] | select(.name | test("^haos_ova-.*\\.qcow2\\.xz$"))][0].browser_download_url' rel.json)
-          [ "$url" != null ] || { echo "No haos_ova qcow2 in the newest release"; exit 1; }
-          curl -fsSL -o haos.qcow2.xz "$url"
+          for u in "$url" "https://os-artifacts.home-assistant.io/$v/haos_ova-$v.qcow2.xz"; do
+            [ "$u" != null ] && curl -fsSL -o haos.qcow2.xz "$u" && echo "from $u" && break
+          done
           xz -d haos.qcow2.xz
       - name: Boot it
         run: |
