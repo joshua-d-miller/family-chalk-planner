@@ -131,16 +131,19 @@ async function main() {
   }
   if (!panel) throw new Error('the app has no sidebar entry; the panels: ' + JSON.stringify(panels, null, 1));
   log(`its sidebar entry: /${panel.url_path}`);
-  const inPanel = async (path: string, name: string) => {
+  const inPanel = async (path: string, name: string, shows: RegExp) => {
     await page.goto(`${HA}/${panel.url_path}`);
     const frame = await boardFrame(page);
     // from the board's root inside Ingress (/api/hassio_ingress/<token>), wherever the board went first
-    if (path !== '/') await frame.goto(frame.url().replace(/(\/api\/hassio_ingress\/[^/]+).*$/, '$1') + path);
+    const res =
+      path === '/' ? null : await frame.goto(frame.url().replace(/(\/api\/hassio_ingress\/[^/]+).*$/, '$1') + path);
     await page.waitForTimeout(3000);
-    await check(`sidebar, as the owner: ${path}`, name, await frame.locator('body').innerText(), page);
+    const where = `sidebar, as the owner: ${path}`;
+    await check(where, name, await frame.locator('body').innerText(), page, shows, res?.status());
     return frame;
   };
-  const frame = await inPanel('/', 'panel-board');
+  const MONTH = /monday/i; // the board and the tablet: a month of days
+  const frame = await inPanel('/', 'panel-board', MONTH);
   const who = await frame.evaluate(() => fetch('api/whoami').then(r => r.json()));
   log(
     'whoami in the sidebar: ' +
@@ -148,21 +151,30 @@ async function main() {
   );
   if (who.setup || who.firstRun) problems.push('whoami in the sidebar says setup is open');
   if (!who.admin) problems.push('Home Assistant’s owner is not an admin on the board');
-  const consoleText = await (await inPanel('/admin', 'panel-admin')).locator('body').innerText();
+  const consoleText = await (await inPanel('/admin', 'panel-admin', /Admin console/)).locator('body').innerText();
   if (!/Signed in to Home Assistant as Alex/.test(consoleText))
     problems.push('the admin console did not open for the owner');
-  await inPanel('/edit', 'panel-edit');
+  await inPanel('/edit', 'panel-edit', MONTH);
 
   // on port 3002, as a wall screen opens it
-  for (const p of ['/', '/admin', '/edit', '/chores']) {
+  // (a wall screen gets the pairing code; the rest point to Home Assistant, where people sign in)
+  const DIRECT: [string, RegExp][] = [
+    ['/', /Pair this screen/],
+    ['/admin', /Open it from Home Assistant/],
+    ['/edit', /Open it from Home Assistant/],
+    ['/chores', /Open it from Home Assistant/]
+  ];
+  for (const [p, shows] of DIRECT) {
     const direct = await browser.newPage({ viewport: { width: 1280, height: 800 } });
-    await direct.goto(BOARD + p);
+    const res = await direct.goto(BOARD + p);
     await direct.waitForTimeout(3000);
     await check(
       `port 3002: ${p}`,
       'direct' + (p.replace(/\//g, '-') || ''),
       await direct.locator('body').innerText(),
-      direct
+      direct,
+      shows,
+      res?.status()
     );
     await direct.close();
   }
@@ -182,15 +194,16 @@ async function boardFrame(page: Page): Promise<Frame> {
   throw new Error('the board never opened in Home Assistant’s page');
 }
 
-async function check(where: string, name: string, text: string, page: Page) {
-  // a page that didn't load (blank, or a few words of an error) offers nothing, but isn't fine either
-  const blank = text.replace(/\s+/g, ' ').trim().length < 40;
+// One page: it loaded (an OK answer, and what that page shows), and it doesn't offer to create an admin
+async function check(where: string, name: string, text: string, page: Page, shows: RegExp, status?: number) {
+  const failed = status !== undefined && status >= 400 ? `answered ${status}` : '';
+  const wrong = shows.test(text) ? '' : `doesn't show ${shows}`;
   const bad = offersSetup(text);
-  await page.screenshot({ path: `${OUT}/${bad || blank ? 'FOUND-' : ''}${name}.png` });
-  const mark = bad ? '✗ offers to create an admin' : blank ? '✗ blank' : '✓';
+  await page.screenshot({ path: `${OUT}/${bad || failed || wrong ? 'FOUND-' : ''}${name}.png` });
+  const mark = bad ? '✗ offers to create an admin' : failed || wrong ? `✗ ${failed || wrong}` : '✓';
   log(`${mark}  ${where}  — ${text.replace(/\s+/g, ' ').slice(0, 100)}`);
   if (bad) problems.push(`${where} offers to create an admin`);
-  if (blank) problems.push(`${where} is blank`);
+  if (failed || wrong) problems.push(`${where} didn't load: ${[failed, wrong].filter(Boolean).join(', ')}`);
 }
 
 main().then(
