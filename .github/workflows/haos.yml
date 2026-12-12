@@ -1,10 +1,19 @@
 name: Home Assistant OS
 # The board as a family installs it on Home Assistant OS: the newest HAOS booted in a VM (GitHub's runners
 # can run one), onboarded, the app's repository added and the app installed through the real Supervisor,
-# then every page looked at (test/haos/haos.ts). About 15-25 minutes. Run it from the Actions tab.
+# then every page looked at (test/haos/haos.ts). About 5-10 minutes. The release runs it once the image is
+# published, for that version, before the Home Assistant app hears about it; or run it from the Actions tab.
 on:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: false
   workflow_dispatch:
     inputs:
+      version:
+        description: The board's version to install (empty for the one the app's repository says)
+        required: false
       addon_repo:
         description: The app's repository to install from
         default: https://github.com/joshua-d-miller/family-chalk-planner-ha
@@ -44,6 +53,22 @@ jobs:
           echo "Home Assistant OS $v"
           curl -fsSL -o haos.qcow2.xz "$url"
           xz -d haos.qcow2.xz
+      # A copy of the app's repository with the version to test, served to the VM by git daemon (the
+      # Supervisor clones with --depth 1, which a plain web server can't answer). In the VM, 10.0.2.2 is
+      # this runner.
+      - name: The app's repository, at the version to test
+        env:
+          SRC: ${{ inputs.addon_repo || 'https://github.com/joshua-d-miller/family-chalk-planner-ha' }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          git clone -q "$SRC" addon-src
+          if [ -n "$VERSION" ]; then
+            sed -i "s/^version: .*/version: \"$VERSION\"/" addon-src/family-chalk-planner/config.yaml
+            git -C addon-src -c user.name=ci -c user.email=ci@localhost commit -qam "Test $VERSION"
+          fi
+          grep '^version:' addon-src/family-chalk-planner/config.yaml
+          mkdir served && git clone -q --bare addon-src served/app.git
+          git daemon --detach --reuseaddr --export-all --base-path="$PWD/served" --listen=127.0.0.1 "$PWD/served"
       - name: Boot it
         run: |
           cp /usr/share/OVMF/OVMF_VARS_4M.fd vars.fd
@@ -88,7 +113,8 @@ jobs:
       - name: Install the app and look at every page
         env:
           HA_URL: http://127.0.0.1
-          ADDON_REPO: ${{ inputs.addon_repo || 'https://github.com/joshua-d-miller/family-chalk-planner-ha' }}
+          ADDON_REPO: git://10.0.2.2/app.git
+          EXPECT_VERSION: ${{ inputs.version }}
         run: node test/haos/haos.ts
       - name: The VM's console
         if: failure()

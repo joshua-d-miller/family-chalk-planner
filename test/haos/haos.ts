@@ -2,7 +2,7 @@
 ===============================================================================
  Family Chalk Planner | Tests | haos | haos.ts
 ===============================================================================
- Version:   1.6.0
+ Version:   1.5.3
  Author:    Joshua D. Miller, Claude
  Created:   2026-12-12
  Updated:   2026-12-12
@@ -20,12 +20,13 @@
  Usage:
      node test/haos/haos.ts            (HAOS on 127.0.0.1:8123 and :3002)
      ADDON_REPO=<git url> node ...     (another copy of the app's repository)
+     EXPECT_VERSION=1.5.3 node ...     (fails unless that version installed)
 ===============================================================================
  CHANGELOG
 ===============================================================================
  Version   Date         Author    Description
  -------   ----------   -------   --------------------------------------------
- 1.6.0     2026-12-12   joshua    New file.
+ 1.5.3     2026-12-12   joshua    New file.
                         claude
 ===============================================================================
 */
@@ -94,6 +95,9 @@ async function main() {
   }
   const info = await supervisor<{ state: string; version: string }>(ha.token, `/addons/${app.slug}/info`);
   log(`the app is ${info.state}, version ${info.version}`);
+  // the release under test, not whatever the app's repository said before
+  const want = process.env.EXPECT_VERSION;
+  if (want && info.version !== want) throw new Error(`installed ${info.version}, not ${want}`);
   // "Show in sidebar", as a family turns it on on the app's page (it starts off)
   await supervisor(ha.token, `/addons/${app.slug}/options`, 'post', { ingress_panel: true });
 
