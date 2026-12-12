@@ -13,7 +13,7 @@ entries are reported, broken placeholders and unlisted files fail.
 **Tech Stack:** TypeScript run by Node (type stripping), `node:test`, React + Vite (dynamic import with a variable
 path), Playwright for the existing `test/e2e/languages.spec.ts`.
 
-**Spec:** [PLAN-1.5.0.md](../../../PLAN-1.5.0.md), step 1 ("How to add a language") and its Decisions.
+**Spec:** [the 1.5.0 plan](../../../ROADMAP-HISTORY.md#150-plan--try-it-first-keep-what-the-kids-make), step 1 ("How to add a language") and its Decisions.
 
 ## Global Constraints
 

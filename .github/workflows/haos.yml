@@ -1,0 +1,122 @@
+name: Home Assistant OS
+# The board as a family installs it on Home Assistant OS: the newest HAOS booted in a VM (GitHub's runners
+# can run one), onboarded, the app's repository added and the app installed through the real Supervisor,
+# then every page looked at (test/haos/haos.ts). About 5-10 minutes. The release runs it once the image is
+# published, for that version, before the Home Assistant app hears about it; or run it from the Actions tab.
+on:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: false
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The board's version to install (empty for the one the app's repository says)
+        required: false
+      addon_repo:
+        description: The app's repository to install from
+        default: https://github.com/joshua-d-miller/family-chalk-planner-ha
+permissions:
+  contents: read
+jobs:
+  haos:
+    name: The app on Home Assistant OS
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - name: Virtual machines (KVM) for this runner
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends qemu-system-x86 qemu-utils ovmf
+          ls -l /dev/kvm
+      - name: The newest Home Assistant OS
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # the newest release with the x86-64 virtual machine image (some, like 18.5, are for the Pis only)
+          gh api 'repos/home-assistant/operating-system/releases?per_page=30' > rels.json
+          read -r v url < <(jq -r '[.[] | select(.prerelease | not) | {v: .tag_name, a: [.assets[] |
+            select(.name | test("^haos_ova-.*\\.qcow2\\.xz$"))][0]} | select(.a)][0] | "\(.v) \(.a.browser_download_url)"' rels.json)
+          [ -n "$url" ] && [ "$url" != null ] || { echo "No release with a haos_ova qcow2 image"; exit 1; }
+          echo "Home Assistant OS $v"
+          curl -fsSL -o haos.qcow2.xz "$url"
+          xz -d haos.qcow2.xz
+      # A copy of the app's repository with the version to test, served to the VM by git daemon (the
+      # Supervisor clones with --depth 1, which a plain web server can't answer). In the VM, 10.0.2.2 is
+      # this runner.
+      - name: The app's repository, at the version to test
+        env:
+          SRC: ${{ inputs.addon_repo || 'https://github.com/joshua-d-miller/family-chalk-planner-ha' }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          git clone -q "$SRC" addon-src
+          if [ -n "$VERSION" ]; then
+            sed -i "s/^version: .*/version: \"$VERSION\"/" addon-src/family-chalk-planner/config.yaml
+            git -C addon-src diff --quiet || git -C addon-src -c user.name=ci -c user.email=ci@localhost commit -qam "Test $VERSION"
+          fi
+          grep '^version:' addon-src/family-chalk-planner/config.yaml
+          mkdir served && git clone -q --bare addon-src served/app.git
+          git daemon --detach --reuseaddr --export-all --base-path="$PWD/served" --listen=127.0.0.1 "$PWD/served"
+      - name: Boot it
+        run: |
+          cp /usr/share/OVMF/OVMF_VARS_4M.fd vars.fd
+          sudo sysctl -q net.ipv4.ip_unprivileged_port_start=80   # port 80 forwarded without root
+          qemu-system-x86_64 -enable-kvm -cpu host -smp 2 -m 4096 \
+            -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
+            -drive if=pflash,format=raw,file=vars.fd \
+            -drive file=haos.qcow2,if=virtio,format=qcow2 \
+            -netdev user,id=n0,hostfwd=tcp:127.0.0.1:8123-:8123,hostfwd=tcp:127.0.0.1:80-:80,hostfwd=tcp:127.0.0.1:3002-:3002 \
+            -device virtio-net-pci,netdev=n0 \
+            -display none -daemonize \
+            -chardev socket,id=s0,path=serial.sock,server=on,wait=off,logfile=serial.log -serial chardev:s0
+      - name: Wait for Home Assistant (a first boot downloads it)
+        run: |
+          # what Home Assistant answers, once a minute: the Supervisor's "preparing" page first, then Home
+          # Assistant. On HAOS it serves on port 80 (8123 redirects there).
+          for i in $(seq 1 30); do
+            got=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 5 http://127.0.0.1/api/onboarding || true)
+            echo "$(date +%T) /api/onboarding: $got"
+            code=${got%% *}
+            [ "$code" = 200 ] && exit 0
+            sleep 60
+          done
+          exit 1
+      - name: Inside the VM (when Home Assistant didn't come up)
+        if: failure()
+        run: |
+          echo '--- from the runner, through the port forward ---'
+          curl -si --max-time 10 http://127.0.0.1:8123/api/onboarding | head -20 || true
+          curl -si --max-time 10 -H 'Host: homeassistant.local:8123' http://127.0.0.1:8123/api/onboarding | head -5 || true
+          sudo apt-get install -yq socat >/dev/null
+          say() { printf '%s\r' "$1" | socat - UNIX-CONNECT:serial.sock; sleep "${2:-3}"; }
+          # root on the serial console gets the OS's shell, no password
+          say root 5; say 'dmesg -n 1; echo ==== INSIDE ===='
+          say 'docker ps -a; docker images' 5
+          say 'docker logs --tail 80 hassio_supervisor 2>&1' 8
+          say 'curl -si http://127.0.0.1:8123/api/onboarding | head -20; echo; curl -si http://10.0.2.15:8123/api/onboarding | head -20' 8
+          say 'docker logs --tail 60 homeassistant 2>&1' 8
+          sed -n '/==== INSIDE ====/,$p' serial.log
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Install the app and look at every page
+        env:
+          HA_URL: http://127.0.0.1
+          ADDON_REPO: git://10.0.2.2/app.git
+          EXPECT_VERSION: ${{ inputs.version }}
+        run: node test/haos/haos.ts
+      - name: The VM's console
+        if: failure()
+        run: tail -100 serial.log || true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: haos-pages
+          path: test-results-haos/
+          retention-days: 14

@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Server | Access | accounts.ts
 ===============================================================================
- Version:   1.2.8
+ Version:   1.5.3
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-06
- Updated:   2026-11-24
+ Updated:   2026-12-12
 
  Purpose:
      People signing in: the first admin (with the setup code), invite
@@ -44,6 +44,9 @@
  1.2.8    2026-11-24   joshua    A failed sign-in's username goes into the
                         claude    log without line breaks (oneLine()), so it
                                   can't start a fake log line.
+
+ 1.5.3    2026-12-12   joshua    Finishing setup removes the admins other
+                        claude    passes through it left unfinished.
 ===============================================================================
 */
 
@@ -212,6 +215,13 @@ export function registerAccounts(ctx: Ctx) {
     if (e.then === 'setup') {
       if (!ctx.setupOpen()) return res.status(400).json({ error: 'Setup was already finished' });
       ctx.useSetupCode();
+      // other passes through setup (a username fixed, a second tab) left admins that can never finish
+      for (const o of q.uStale(Date.now() + 1))
+        if (o.id !== u.id && o.role === 'admin' && !q.iForUser(o.id)) {
+          q.sDelUser(o.id);
+          q.pkDelUser(o.id);
+          q.uDel(o.id);
+        }
     }
     if (e.then.startsWith('join:')) q.iDelUser(u.id);
     audit(req, e.then === 'setup' ? 'person.created' : e.then === 'reset' ? 'authenticator.changed' : 'person.joined', {

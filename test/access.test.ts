@@ -2,9 +2,9 @@
 ===============================================================================
  Family Chalk Planner | Tests | access.test.ts
 ===============================================================================
- Version:   1.5.0
+ Version:   1.5.3
  Author:    Joshua D. Miller, Claude
- Updated:   2026-12-05
+ Updated:   2026-12-12
 
  Purpose:
      Who may do what: paired screens (view / family), people (editor /
@@ -58,6 +58,9 @@
 
  1.5.0    2026-12-05   joshua    An address with a / on the end gets the
                         claude    same checks (an editor can't change 🏠).
+
+ 1.5.3    2026-12-12   joshua    A username fixed during setup leaves no
+                        claude    second, unfinished admin.
 ===============================================================================
 */
 
@@ -183,6 +186,11 @@ test('first admin: setup code + password + authenticator code; the code works on
     401
   );
   assert.equal((await raw('/api/account/setup', { code, username: 'dad', password: 'short' })).status, 400);
+  // a typo'd username first, then Back and the right one (or a second tab): only the one finished stays
+  assert.equal(
+    (await raw('/api/account/setup', { code, username: 'dda', name: 'Dad', password: 'long enough pass' })).status,
+    200
+  );
   const s1 = await (
     await raw('/api/account/setup', { code, username: 'Dad', name: 'Dad', password: 'long enough pass' })
   ).json();
@@ -206,6 +214,11 @@ test('first admin: setup code + password + authenticator code; the code works on
   assert.deepEqual(
     [w.user.username, w.user.role, w.admin, w.editor, w.setup, w.firstRun],
     ['dad', 'admin', true, true, false, false]
+  );
+  assert.deepEqual(
+    (await (await admin.api('/api/users')).json()).users.map((u: { username: string }) => u.username),
+    ['dad'],
+    'the unfinished “dda” is gone'
   );
   assert.ok(!fs.existsSync(path.join(data, 'setup-code.txt')));
   assert.equal((await raw('/api/account/setup', { code, username: 'x2', password: 'long enough pass' })).status, 400);

@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Server | Access | access.ts
 ===============================================================================
- Version:   1.5.0
+ Version:   1.5.3
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-06
- Updated:   2026-12-06
+ Updated:   2026-12-12
 
  Purpose:
      Who may do what.
@@ -160,6 +160,9 @@
                                   A kid's tablet may make a sticker of its own
                                   and delete its own; the family screen may
                                   make one.
+
+ 1.5.3    2026-12-12   joshua    Says when Home Assistant can't be reached, so the console can say so too.
+                        claude
 ===============================================================================
 */
 
@@ -238,6 +241,7 @@ interface HaWho {
   id: string;
   name: string;
   role: HaRole;
+  unreachable?: boolean; // Home Assistant couldn't say whether they're an admin (the last answer, or not one)
 }
 type SignedIn = Session & { user: User };
 
@@ -360,15 +364,17 @@ export function setup(
     if (m.ha !== undefined) return m.ha;
     const u = ingressUser(req);
     if (!u || !ha) return (m.ha = null);
-    let admin: boolean;
+    let admin: boolean,
+      unreachable = false;
     try {
       admin = !!(await ha.person(u.id))?.admin;
     } catch (e) {
       console.error(`Chalk Planner: couldn't ask Home Assistant who its admins are: ${(e as Error).message}`);
       admin = haKnown.get(u.id)?.role === 'admin'; // the last answer, if there was one
+      unreachable = true;
     }
     const role: HaRole = admin ? 'admin' : haRoles()[u.id] || haDefault();
-    const who = { id: u.id, name: u.name, role };
+    const who: HaWho = { id: u.id, name: u.name, role, ...(unreachable ? { unreachable } : {}) };
     haKnown.set(u.id, who);
     return (m.ha = who);
   }
@@ -920,7 +926,13 @@ export function setup(
       admin: w ? w.role === 'admin' : !!a,
       rank: rankOf(req),
       // the Home Assistant app: who Home Assistant says this is, and whether it's opened inside it
-      ha: haApp() ? { inside: !!ingressPath(req), person: w ? { name: w.name, role: w.role } : null } : null,
+      ha: haApp()
+        ? {
+            inside: !!ingressPath(req),
+            person: w ? { name: w.name, role: w.role } : null,
+            ...(w?.unreachable ? { unreachable: true } : {}) // the console says so, not "only admins"
+          }
+        : null,
       setup: haApp() ? false : setupOpen(),
       firstRun: haApp() ? false : q.uAdmins() === 0,
       passkeys: passkeysHere(req),

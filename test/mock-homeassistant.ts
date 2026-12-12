@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Tests | mock-homeassistant.ts
 ===============================================================================
- Version:   1.5.0
+ Version:   1.5.3
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-14
- Updated:   2026-12-06
+ Updated:   2026-12-12
 
  Purpose:
      A pretend Home Assistant, as the board sees it through the
@@ -32,6 +32,9 @@
 
  1.5.0     2026-12-06   joshua    Motion sensors, and a kept subscription to
                         claude    them.
+
+ 1.5.3    2026-12-12   joshua    Can pretend Home Assistant can't list its people.
+                        claude
 ===============================================================================
 */
 
@@ -53,6 +56,7 @@ type Ev = {
 };
 export function freshState() {
   return {
+    peopleDown: false, // true: Home Assistant won't say who its people are (starting, or unreachable)
     people: [
       { id: 'u-admin', name: 'Alex', username: 'alex', group_ids: ['system-admin'], is_owner: true },
       { id: 'u-kid', name: 'Sam', username: 'sam', group_ids: ['system-users'] },
@@ -235,7 +239,7 @@ export function start(port: number) {
       const fail = (message: string) =>
         send({ id: m.id, type: 'result', success: false, error: { code: 'x', message } });
       const c = st.calendars[m.entity_id];
-      if (m.type === 'config/auth/list') return reply(st.people);
+      if (m.type === 'config/auth/list') return st.peopleDown ? fail('Home Assistant is starting') : reply(st.people);
       if (m.type === 'subscribe_trigger') {
         const w = { sock, send, id: m.id, entities: [m.trigger?.entity_id || []].flat() };
         watching.add(w);

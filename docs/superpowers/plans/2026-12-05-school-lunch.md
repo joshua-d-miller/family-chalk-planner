@@ -14,7 +14,7 @@ own pages use. Screens fetch `/api/lunch/days?ym=` and show the menus that scree
 **Tech Stack:** Node (TypeScript, type stripping), `node:sqlite`, Express 5, tesseract.js 7 +
 `@tesseract.js-data/eng` (new dependencies), React + Vite, `node:test`, Playwright.
 
-**Spec:** [PLAN-1.5.0.md](../../../PLAN-1.5.0.md), step 2 "School lunch" and its Decisions.
+**Spec:** [the 1.5.0 plan](../../../ROADMAP-HISTORY.md#150-plan--try-it-first-keep-what-the-kids-make), step 2 "School lunch" and its Decisions.
 
 ## Global Constraints
 

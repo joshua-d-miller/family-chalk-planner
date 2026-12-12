@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Shared | i18n-es.ts
 ===============================================================================
- Version:   1.5.0
+ Version:   1.5.3
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-21
- Updated:   2026-12-07
+ Updated:   2026-12-12
 
  Purpose:
      The board in Spanish: each piece of English on the screens and in the
@@ -58,6 +58,9 @@
                                   A kid's 📷 Make a sticker and 🖍️ My stickers.
 
                                   Kids' stickers.
+
+ 1.5.3    2026-12-12   joshua    The setup screen's pointer to the Home
+                        claude    Assistant app.
 ===============================================================================
 */
 
@@ -1114,6 +1117,13 @@ const ES: Dict = {
   'Enter the setup code from the server (in the install output, the log, or':
     'Escribe el código de configuración del servidor (en la salida de la instalación, el registro, o',
   '), then choose your sign-in.': ') y luego elige cómo iniciar sesión.',
+  'Running Home Assistant? Install the board as its app instead (':
+    '¿Usas Home Assistant? Instala el tablero como su aplicación (',
+  how: 'cómo',
+  'The board can’t reach Home Assistant right now, so it can’t check whether you’re one of its admins. Reload this page in a minute; if it keeps happening, the app’s Log tab in Home Assistant says why.':
+    'El tablero no puede conectar con Home Assistant ahora mismo, así que no puede comprobar si eres uno de sus administradores. Vuelve a cargar esta página en un minuto; si sigue pasando, la pestaña Registro de la aplicación en Home Assistant dice por qué.',
+  "): it's in Home Assistant's sidebar, Home Assistant's admins are the board's admins, and there's no setup code.":
+    '): aparece en la barra lateral de Home Assistant, sus administradores son los del tablero y no hace falta código de configuración.',
   'Setup code': 'Código de configuración',
   'Your name': 'Tu nombre',
   'Password (10+ characters)': 'Contraseña (10 caracteres o más)',

@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Tests | homeassistant.test.ts
 ===============================================================================
- Version:   1.4.0
+ Version:   1.5.3
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-14
- Updated:   2026-11-28
+ Updated:   2026-12-12
 
  Purpose:
      The board as the Home Assistant app, against a pretend Home Assistant
@@ -26,6 +26,12 @@
 
  1.4.0     2026-11-28   joshua    A screen's overnight screen off through a
                         claude    Home Assistant entity.
+
+ 1.5.3    2026-12-12   joshua    When Home Assistant can't say who its admins are, nobody new is an admin and the console says why.
+                        claude
+
+ 1.5.3    2026-12-12   joshua    An ingress request from the wrong address is explained, not trusted.
+                        claude
 ===============================================================================
 */
 
@@ -115,6 +121,19 @@ test('Home Assistant admins are the board’s admins; others get the default (fa
   assert.equal((await admin('/api/board-settings')).status, 200);
 });
 
+test('when Home Assistant can’t say who its admins are, nobody new is an admin and the console says why', async () => {
+  ha.state().peopleDown = true;
+  try {
+    const w = await (await as('u-new', 'Jo')('/api/whoami')).json();
+    assert.equal(w.admin, false, 'no admin rights without an answer');
+    assert.equal(w.ha.unreachable, true);
+  } finally {
+    ha.state().peopleDown = false;
+  }
+  const w = await (await as('u-new', 'Jo')('/api/whoami')).json();
+  assert.equal(w.ha.unreachable, undefined, 'answered again');
+});
+
 test('roles are set in the console; the default too', async () => {
   const ppl = await (await admin('/api/ha/people')).json();
   assert.deepEqual(
@@ -155,6 +174,25 @@ test('nobody else can claim to be someone from Home Assistant', async () => {
   assert.equal(bad.ha.inside, false);
   const nobody = await (await as(null)('/api/whoami')).json();
   assert.equal(nobody.rank, 0);
+});
+
+test('an ingress request from somewhere other than Home Assistant’s proxy is told why, not trusted', async () => {
+  const { ingressFromElsewhere, ingressPath } = await import('../server/access/ingress.ts');
+  const req = (from: string) => ({
+    get: (h: string) => (h === 'x-ingress-path' ? INGRESS : undefined),
+    socket: { remoteAddress: from }
+  });
+  const was = process.env.SUPERVISOR_TOKEN;
+  process.env.SUPERVISOR_TOKEN = 'test';
+  try {
+    assert.equal(ingressFromElsewhere(req('::ffff:172.30.32.2')), null, 'the proxy');
+    assert.equal(ingressFromElsewhere(req('172.30.33.5')), '172.30.33.5');
+    assert.equal(ingressPath(req('172.30.33.5')), null, 'still not trusted');
+  } finally {
+    if (was === undefined) delete process.env.SUPERVISOR_TOKEN;
+    else process.env.SUPERVISOR_TOKEN = was;
+  }
+  assert.match(await (await admin('/admin')).text(), /<base href=/, 'from the proxy, the page itself');
 });
 
 test('the board’s own sign-ins are off in the app', async () => {

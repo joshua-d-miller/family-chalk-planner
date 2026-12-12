@@ -4,6 +4,32 @@ What changed in each release. `deploy/update.sh` installs the newest release; th
 one also appear on the GitHub Releases page. Versions follow [semantic versioning](https://semver.org/)
 (while below 1.0, a new minor version can change how things work).
 
+## 1.5.3 — Before asking for testers
+- **Fixed:** going back during the first-time setup to change the username (or setting up in a second tab) left
+  an unfinished admin in 👪 People for a few days. It couldn't sign in, but looked like a second admin. Now only
+  the admin who finishes setup stays.
+- **Running Home Assistant?** The admin console's first-time setup now says so: install the board as Home
+  Assistant's app instead, where Home Assistant's admins are the board's admins and there's no setup code.
+- **Fixed:** in the Home Assistant app, when the board couldn't reach Home Assistant, the admin console said
+  "Only Home Assistant admins see the admin console", even to its admins. Now it says Home Assistant can't be
+  reached right now, and to reload in a minute.
+- **Fixed:** if the board, as the Home Assistant app, was opened from the sidebar but the request didn't come
+  from Home Assistant's own proxy, the page loaded blank. Now it says why, and the app's Log tab says from where.
+  Nothing is trusted because of it.
+- **Smaller updates for Docker and the Home Assistant app:** the fonts, icon sets and the menu reader's language
+  data (about 190 MB of the image) are now layers of their own that come out the same on every build. An update
+  downloads them again only when one of them actually changed; most updates are about 60 MB instead of about
+  250 MB.
+- **The plans, in the open:** [ROADMAP.md](ROADMAP.md) is what's planned next (1.5.3, 1.6.0 and later ideas), and
+  [ROADMAP-HISTORY.md](ROADMAP-HISTORY.md) keeps how each earlier release was planned, as it was written. The
+  separate PLAN files are in it now.
+- **Tested on a real Home Assistant OS:** a new check boots Home Assistant OS, installs the board's Home Assistant
+  app through its Supervisor, and opens every page, from the sidebar and on port 3002. Nothing on it asks to
+  create an admin: Home Assistant's admins are the board's admins.
+- **Every release is tested first, in the open:** a release runs every test (browsers, Home Assistant, Docker),
+  each shown in its run, before anything is published. Then it installs that release as the Home Assistant app
+  on a real Home Assistant OS, and the app is offered the update only if that passes.
+
 ## 1.5.2 — Safer pictures
 A security check-up, from GitHub's code scanning: nothing you do on the board changes.
 - **Fixed:** a color picked with **+** reaches a picture only as a color: anything else in the color box is
