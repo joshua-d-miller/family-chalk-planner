@@ -94,6 +94,8 @@ async function main() {
   }
   const info = await supervisor<{ state: string; version: string }>(ha.token, `/addons/${app.slug}/info`);
   log(`the app is ${info.state}, version ${info.version}`);
+  // "Show in sidebar", as a family turns it on on the app's page (it starts off)
+  await supervisor(ha.token, `/addons/${app.slug}/options`, 'post', { ingress_panel: true });
 
   // ---- the pages ----
   const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
@@ -111,14 +113,18 @@ async function main() {
       clientId: HA + '/'
     })
   );
-  // the app's sidebar entry, as Home Assistant lists it
-  const panels = await ws<Record<string, { url_path: string; config?: { ingress?: string } }>>(ha.token, {
-    type: 'get_panels'
-  });
-  // the app's slug is somewhere in its panel's config (its shape has changed between versions)
-  const panel = Object.values(panels).find(
-    p => p.url_path === app.slug || JSON.stringify(p.config || {}).includes(app.slug)
-  );
+  // the app's sidebar entry, as Home Assistant lists it (it shows up a moment after the switch); the
+  // app's slug is somewhere in its panel's config (its shape has changed between versions)
+  type Panel = { url_path: string; config?: unknown };
+  let panels: Record<string, Panel> = {},
+    panel: Panel | undefined;
+  for (let i = 0; i < 30 && !panel; i++) {
+    if (i) await new Promise(r => setTimeout(r, 2000));
+    panels = await ws<Record<string, Panel>>(ha.token, { type: 'get_panels' });
+    panel = Object.values(panels).find(
+      p => p.url_path === app.slug || JSON.stringify(p.config || {}).includes(app.slug)
+    );
+  }
   if (!panel) throw new Error('the app has no sidebar entry; the panels: ' + JSON.stringify(panels, null, 1));
   log(`its sidebar entry: /${panel.url_path}`);
   const inPanel = async (path: string, name: string) => {
