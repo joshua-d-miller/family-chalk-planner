@@ -11,6 +11,18 @@ COPY web ./web
 COPY shared ./shared
 RUN npm run build
 
+# The board's own packages. Fonts, icon sets and the OCR's language data are big and rarely change: each
+# goes into a layer of its own (timestamps zeroed, so a rebuild makes the same layer), and an update
+# downloads only the layers that changed
+FROM node:26-bookworm-slim AS deps
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev --no-audit --no-fund --loglevel=error && npm cache clean --force \
+ && for g in fonts:@fontsource icons:@iconify-json ocr:tesseract.js-core ocr:@tesseract.js-data; do \
+      mkdir -p /layers/${g%%:*}/node_modules && mv node_modules/${g#*:} /layers/${g%%:*}/node_modules/; \
+    done \
+ && find /layers /app -exec touch -h -d @0 {} +
+
 FROM node:26-bookworm-slim
 
 # Optional face finder for photo framing (OpenCV, ~220 MB): docker build --build-arg WITH_FACE=true .
@@ -31,8 +43,10 @@ ENV NODE_ENV=production \
     PGID=1000
 
 WORKDIR /app
-COPY package.json package-lock.json ./
-RUN npm ci --omit=dev --no-audit --no-fund --loglevel=error && npm cache clean --force
+COPY --link --from=deps /layers/fonts/ ./
+COPY --link --from=deps /layers/icons/ ./
+COPY --link --from=deps /layers/ocr/ ./
+COPY --link --from=deps /app/ ./
 
 COPY server ./server
 COPY clipart ./clipart

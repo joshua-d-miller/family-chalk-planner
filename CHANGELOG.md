@@ -16,6 +16,10 @@ one also appear on the GitHub Releases page. Versions follow [semantic versionin
 - **Fixed:** if the board, as the Home Assistant app, was opened from the sidebar but the request didn't come
   from Home Assistant's own proxy, the page loaded blank. Now it says why, and the app's Log tab says from where.
   Nothing is trusted because of it.
+- **Smaller updates for Docker and the Home Assistant app:** the fonts, icon sets and the menu reader's language
+  data (about 190 MB of the image) are now layers of their own that come out the same on every build. An update
+  downloads them again only when one of them actually changed; most updates are about 60 MB instead of about
+  250 MB.
 - **The plans, in the open:** [ROADMAP.md](ROADMAP.md) is what's planned next (1.5.3, 1.6.0 and later ideas), and
   [ROADMAP-HISTORY.md](ROADMAP-HISTORY.md) keeps how each earlier release was planned, as it was written. The
   separate PLAN files are in it now.
