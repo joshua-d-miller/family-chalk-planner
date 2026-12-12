@@ -115,8 +115,12 @@ async function main() {
   const panels = await ws<Record<string, { url_path: string; config?: { ingress?: string } }>>(ha.token, {
     type: 'get_panels'
   });
-  const panel = Object.values(panels).find(p => p.config?.ingress === app.slug);
-  if (!panel) throw new Error('the app has no sidebar entry');
+  // the app's slug is somewhere in its panel's config (its shape has changed between versions)
+  const panel = Object.values(panels).find(
+    p => p.url_path === app.slug || JSON.stringify(p.config || {}).includes(app.slug)
+  );
+  if (!panel) throw new Error('the app has no sidebar entry; the panels: ' + JSON.stringify(panels, null, 1));
+  log(`its sidebar entry: /${panel.url_path}`);
   const inPanel = async (path: string, name: string) => {
     await page.goto(`${HA}/${panel.url_path}`);
     const frame = await boardFrame(page);
