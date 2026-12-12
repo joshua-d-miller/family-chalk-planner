@@ -23,6 +23,9 @@ Small fixes, then the posts asking people to try the board.
   "Only Home Assistant admins see the admin console"; it should say Home Assistant can't be reached. And the
   sidebar page is blank, with no reason given, when Home Assistant's proxy comes from an address the board
   doesn't expect.
+- **Smaller updates for Docker and the Home Assistant app:** the image is 729 MB, and the fonts and icon sets
+  come down again with every update. In a layer of their own, an update skips them unless they changed. The
+  first install stays as it is.
 - **Every test shows in a release.** Today a release runs only the quick server tests; the browser, Home
   Assistant and Docker tests run on pull requests. The release runs all of them first, each in the run's
   sidebar, and publishes nothing unless they pass.
@@ -41,9 +44,6 @@ Small fixes, then the posts asking people to try the board.
   motion sensors). Open: whether an alert interrupts the board or waits in a corner; and whether Docker
   installs can use it too, with a Home Assistant token.
 - **Chores that rotate:** the dishes go to a different kid each week, by themselves.
-- **A smaller update for Docker and the Home Assistant app:** the image is 729 MB, and the fonts and icon sets
-  come down again with every update. In a layer of their own, an update skips them unless they changed. The
-  first install stays as it is.
 - **More from the Home Assistant OS test:** update from the previous release with events, chores and drawings
   on the board, and check nothing is lost; and a Home Assistant user who isn't an admin.
 
