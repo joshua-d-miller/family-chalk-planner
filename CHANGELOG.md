@@ -4,7 +4,7 @@ What changed in each release. `deploy/update.sh` installs the newest release; th
 one also appear on the GitHub Releases page. Versions follow [semantic versioning](https://semver.org/)
 (while below 1.0, a new minor version can change how things work).
 
-## 1.5.3 — Before asking for testers (not released yet)
+## 1.5.3 — Before asking for testers
 - **Fixed:** going back during the first-time setup to change the username (or setting up in a second tab) left
   an unfinished admin in 👪 People for a few days. It couldn't sign in, but looked like a second admin. Now only
   the admin who finishes setup stays.
