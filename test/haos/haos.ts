@@ -130,7 +130,8 @@ async function main() {
   const inPanel = async (path: string, name: string) => {
     await page.goto(`${HA}/${panel.url_path}`);
     const frame = await boardFrame(page);
-    if (path !== '/') await frame.goto(frame.url().replace(/\/?$/, '') + path);
+    // from the board's root inside Ingress (/api/hassio_ingress/<token>), wherever the board went first
+    if (path !== '/') await frame.goto(frame.url().replace(/(\/api\/hassio_ingress\/[^/]+).*$/, '$1') + path);
     await page.waitForTimeout(3000);
     await check(`sidebar, as the owner: ${path}`, name, await frame.locator('body').innerText(), page);
     return frame;
