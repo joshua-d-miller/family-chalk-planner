@@ -5,7 +5,9 @@ one also appear on the GitHub Releases page. Versions follow [semantic versionin
 (while below 1.0, a new minor version can change how things work).
 
 ## 1.5.3 — Before asking for testers (not released yet)
-Nothing you do on the board changes yet.
+- **Fixed:** going back during the first-time setup to change the username (or setting up in a second tab) left
+  an unfinished admin in 👪 People for a few days. It couldn't sign in, but looked like a second admin. Now only
+  the admin who finishes setup stays.
 - **The plans, in the open:** [ROADMAP.md](ROADMAP.md) is what's planned next (1.5.3, 1.6.0 and later ideas), and
   [ROADMAP-HISTORY.md](ROADMAP-HISTORY.md) keeps how each earlier release was planned, as it was written. The
   separate PLAN files are in it now.
