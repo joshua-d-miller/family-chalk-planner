@@ -53,7 +53,28 @@ jobs:
             -drive file=haos.qcow2,if=virtio,format=qcow2 \
             -netdev user,id=n0,hostfwd=tcp:127.0.0.1:8123-:8123,hostfwd=tcp:127.0.0.1:3002-:3002 \
             -device virtio-net-pci,netdev=n0 \
-            -display none -serial file:serial.log -daemonize
+            -display none -daemonize \
+            -chardev socket,id=s0,path=serial.sock,server=on,wait=off,logfile=serial.log -serial chardev:s0
+      - name: Wait for Home Assistant (a first boot downloads it)
+        run: |
+          # what port 8123 answers, once a minute: the Supervisor's "preparing" page first, then Home Assistant
+          for i in $(seq 1 40); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 http://127.0.0.1:8123/api/onboarding || true)
+            echo "$(date +%T) /api/onboarding: $code"
+            [ "$code" = 200 ] && exit 0
+            sleep 60
+          done
+          exit 1
+      - name: Inside the VM (when Home Assistant didn't come up)
+        if: failure()
+        run: |
+          sudo apt-get install -yq socat >/dev/null
+          say() { printf '%s\r' "$1" | socat - UNIX-CONNECT:serial.sock; sleep "${2:-3}"; }
+          # the console's root login opens Home Assistant's CLI; "login" there is the OS's own shell
+          say root 5; say login 5
+          say 'docker ps -a' ; say 'journalctl -u hassos-supervisor --no-pager | tail -60' 5
+          say 'docker logs --tail 60 hassio_supervisor 2>&1' 5; say 'ip addr; cat /etc/resolv.conf; ping -c1 -W3 ghcr.io' 8
+          tail -200 serial.log
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - name: Install the app and look at every page
