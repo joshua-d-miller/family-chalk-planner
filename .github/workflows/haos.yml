@@ -1,0 +1,67 @@
+name: Home Assistant OS
+# The board as a family installs it on Home Assistant OS: the newest HAOS booted in a VM (GitHub's runners
+# can run one), onboarded, the app's repository added and the app installed through the real Supervisor,
+# then every page looked at (test/haos/haos.ts). About 15-25 minutes. Run it from the Actions tab.
+on:
+  workflow_dispatch:
+    inputs:
+      addon_repo:
+        description: The app's repository to install from
+        default: https://github.com/joshua-d-miller/family-chalk-planner-ha
+  # shortcut: runs on pushes to a claude/ branch while this is being tried; leave only workflow_dispatch (and
+  # the release) once it's settled
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/haos.yml', 'test/haos/**']
+permissions:
+  contents: read
+jobs:
+  haos:
+    name: The app on Home Assistant OS
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - name: Virtual machines (KVM) for this runner
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          sudo apt-get update -q && sudo apt-get install -yq --no-install-recommends qemu-system-x86 qemu-utils ovmf
+          ls -l /dev/kvm
+      - name: The newest Home Assistant OS
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(gh api repos/home-assistant/operating-system/releases/latest --jq .tag_name)
+          echo "Home Assistant OS $v"
+          curl -fsSL -o haos.qcow2.xz "https://github.com/home-assistant/operating-system/releases/download/$v/haos_ova-$v.qcow2.xz"
+          xz -d haos.qcow2.xz
+      - name: Boot it
+        run: |
+          cp /usr/share/OVMF/OVMF_VARS_4M.fd vars.fd
+          qemu-system-x86_64 -enable-kvm -cpu host -smp 2 -m 4096 \
+            -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
+            -drive if=pflash,format=raw,file=vars.fd \
+            -drive file=haos.qcow2,if=virtio,format=qcow2 \
+            -netdev user,id=n0,hostfwd=tcp:127.0.0.1:8123-:8123,hostfwd=tcp:127.0.0.1:3002-:3002 \
+            -device virtio-net-pci,netdev=n0 \
+            -display none -serial file:serial.log -daemonize
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Install the app and look at every page
+        env:
+          ADDON_REPO: ${{ inputs.addon_repo || 'https://github.com/joshua-d-miller/family-chalk-planner-ha' }}
+        run: node test/haos/haos.ts
+      - name: The VM's console
+        if: failure()
+        run: tail -100 serial.log || true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: haos-pages
+          path: test-results-haos/
+          retention-days: 14
