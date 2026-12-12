@@ -10,6 +10,9 @@ one also appear on the GitHub Releases page. Versions follow [semantic versionin
   the admin who finishes setup stays.
 - **Running Home Assistant?** The admin console's first-time setup now says so: install the board as Home
   Assistant's app instead, where Home Assistant's admins are the board's admins and there's no setup code.
+- **Fixed:** in the Home Assistant app, when the board couldn't reach Home Assistant, the admin console said
+  "Only Home Assistant admins see the admin console", even to its admins. Now it says Home Assistant can't be
+  reached right now, and to reload in a minute.
 - **The plans, in the open:** [ROADMAP.md](ROADMAP.md) is what's planned next (1.5.3, 1.6.0 and later ideas), and
   [ROADMAP-HISTORY.md](ROADMAP-HISTORY.md) keeps how each earlier release was planned, as it was written. The
   separate PLAN files are in it now.

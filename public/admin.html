@@ -1853,6 +1853,7 @@ button:disabled{opacity:.5;cursor:default}
       if (w.admin) return openConsole();
       $('subtitle').textContent = 'Home Assistant app';
       if (w.ha.inside) $('haOnlyText').textContent = 'Only Home Assistant admins see the admin console. ' + (w.ha.person ? w.ha.person.name + ', you' : 'You') + ' can use the board itself from Home Assistant’s sidebar.';
+      if (w.ha.unreachable) $('haOnlyText').textContent = 'The board can’t reach Home Assistant right now, so it can’t check whether you’re one of its admins. Reload this page in a minute; if it keeps happening, the app’s Log tab in Home Assistant says why.';
       return show('vHaOnly');
     }
     if (w.setup && w.firstRun) { $('subtitle').textContent = 'First-time setup'; return show('vSetup'); }

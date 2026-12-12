@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Tests | homeassistant.test.ts
 ===============================================================================
- Version:   1.4.0
+ Version:   1.5.3
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-14
- Updated:   2026-11-28
+ Updated:   2026-12-12
 
  Purpose:
      The board as the Home Assistant app, against a pretend Home Assistant
@@ -26,6 +26,9 @@
 
  1.4.0     2026-11-28   joshua    A screen's overnight screen off through a
                         claude    Home Assistant entity.
+
+ 1.5.3    2026-12-12   joshua    When Home Assistant can't say who its admins are, nobody new is an admin and the console says why.
+                        claude
 ===============================================================================
 */
 
@@ -113,6 +116,19 @@ test('Home Assistant admins are the board’s admins; others get the default (fa
   assert.equal(k.admin, false);
   assert.equal((await kid('/api/board-settings')).status, 403, 'not the console');
   assert.equal((await admin('/api/board-settings')).status, 200);
+});
+
+test('when Home Assistant can’t say who its admins are, nobody new is an admin and the console says why', async () => {
+  ha.state().peopleDown = true;
+  try {
+    const w = await (await as('u-new', 'Jo')('/api/whoami')).json();
+    assert.equal(w.admin, false, 'no admin rights without an answer');
+    assert.equal(w.ha.unreachable, true);
+  } finally {
+    ha.state().peopleDown = false;
+  }
+  const w = await (await as('u-new', 'Jo')('/api/whoami')).json();
+  assert.equal(w.ha.unreachable, undefined, 'answered again');
 });
 
 test('roles are set in the console; the default too', async () => {

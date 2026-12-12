@@ -1120,6 +1120,8 @@ const ES: Dict = {
   'Running Home Assistant? Install the board as its app instead (':
     '¿Usas Home Assistant? Instala el tablero como su aplicación (',
   how: 'cómo',
+  'The board can’t reach Home Assistant right now, so it can’t check whether you’re one of its admins. Reload this page in a minute; if it keeps happening, the app’s Log tab in Home Assistant says why.':
+    'El tablero no puede conectar con Home Assistant ahora mismo, así que no puede comprobar si eres uno de sus administradores. Vuelve a cargar esta página en un minuto; si sigue pasando, la pestaña Registro de la aplicación en Home Assistant dice por qué.',
   "): it's in Home Assistant's sidebar, Home Assistant's admins are the board's admins, and there's no setup code.":
     '): aparece en la barra lateral de Home Assistant, sus administradores son los del tablero y no hace falta código de configuración.',
   'Setup code': 'Código de configuración',
