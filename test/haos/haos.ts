@@ -131,7 +131,7 @@ async function main() {
   }
   if (!panel) throw new Error('the app has no sidebar entry; the panels: ' + JSON.stringify(panels, null, 1));
   log(`its sidebar entry: /${panel.url_path}`);
-  const inPanel = async (path: string, name: string, shows: RegExp) => {
+  const inPanel = async (path: string, name: string, shows: RegExp, control?: string) => {
     await page.goto(`${HA}/${panel.url_path}`);
     const frame = await boardFrame(page);
     // from the board's root inside Ingress (/api/hassio_ingress/<token>), wherever the board went first
@@ -139,11 +139,26 @@ async function main() {
       path === '/' ? null : await frame.goto(frame.url().replace(/(\/api\/hassio_ingress\/[^/]+).*$/, '$1') + path);
     await page.waitForTimeout(3000);
     const where = `sidebar, as the owner: ${path}`;
+    // a control only that page has (the board, say, shows the same month as the editing board)
+    if (
+      control &&
+      !(await frame
+        .locator(control)
+        .first()
+        .waitFor({ state: 'visible', timeout: 15000 })
+        .then(
+          () => true,
+          () => false
+        ))
+    )
+      problems.push(`${where} has no ${control}`);
     await check(where, name, await frame.locator('body').innerText(), page, shows, res?.status());
     return frame;
   };
-  const MONTH = /monday/i; // the board and the tablet: a month of days
-  const frame = await inPanel('/', 'panel-board', MONTH);
+  // Home Assistant's people edit: the sidebar opens the editing board, with its "+ Add event"
+  const MONTH = /monday/i;
+  const EDITING = '#addBtn';
+  const frame = await inPanel('/', 'panel-board', MONTH, EDITING);
   const who = await frame.evaluate(() => fetch('api/whoami').then(r => r.json()));
   log(
     'whoami in the sidebar: ' +
@@ -154,7 +169,7 @@ async function main() {
   const consoleText = await (await inPanel('/admin', 'panel-admin', /Admin console/)).locator('body').innerText();
   if (!/Signed in to Home Assistant as Alex/.test(consoleText))
     problems.push('the admin console did not open for the owner');
-  await inPanel('/edit', 'panel-edit', MONTH);
+  await inPanel('/edit', 'panel-edit', MONTH, EDITING);
 
   // on port 3002, as a wall screen opens it
   // (a wall screen gets the pairing code; the rest point to Home Assistant, where people sign in)
