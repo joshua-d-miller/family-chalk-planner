@@ -453,7 +453,10 @@ export function setup({
           `Chalk Planner: a page was opened through Home Assistant, but from ${from}, not Home Assistant's proxy (172.30.32.2), so it isn't trusted. Restarting the app usually fixes it; if not, please report it with this line.`
         );
       }
+      // shown in Home Assistant's frame (same address as Home Assistant), so not DENY; it's text only
+      res.removeHeader('X-Frame-Options');
       res
+        .set('Content-Security-Policy', "default-src 'none'; frame-ancestors 'self'")
         .status(502)
         .type('html')
         .send(

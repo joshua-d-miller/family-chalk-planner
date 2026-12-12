@@ -183,10 +183,14 @@ async function boardFrame(page: Page): Promise<Frame> {
 }
 
 async function check(where: string, name: string, text: string, page: Page) {
+  // a page that didn't load (blank, or a few words of an error) offers nothing, but isn't fine either
+  const blank = text.replace(/\s+/g, ' ').trim().length < 40;
   const bad = offersSetup(text);
-  await page.screenshot({ path: `${OUT}/${bad ? 'FOUND-' : ''}${name}.png` });
-  log(`${bad ? '✗ offers to create an admin' : '✓'}  ${where}  — ${text.replace(/\s+/g, ' ').slice(0, 100)}`);
+  await page.screenshot({ path: `${OUT}/${bad || blank ? 'FOUND-' : ''}${name}.png` });
+  const mark = bad ? '✗ offers to create an admin' : blank ? '✗ blank' : '✓';
+  log(`${mark}  ${where}  — ${text.replace(/\s+/g, ' ').slice(0, 100)}`);
   if (bad) problems.push(`${where} offers to create an admin`);
+  if (blank) problems.push(`${where} is blank`);
 }
 
 main().then(
