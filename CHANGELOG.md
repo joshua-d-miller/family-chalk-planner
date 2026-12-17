@@ -11,6 +11,8 @@ do on the board changes, and a board updated with `deploy/update.sh` has had 1.6
   emulation for the Raspberry Pi (arm64), where the build crashed.
 - **Fixed:** when a release stops partway, running its failed parts again finishes it, instead of failing
   because the tag and the release are already there.
+- The README starts with badges: the latest release, the build, Node.js, Docker, the Home Assistant app, the
+  license and the demo.
 
 ## 1.6.1 — Updates
 Nothing you do on the board changes.
