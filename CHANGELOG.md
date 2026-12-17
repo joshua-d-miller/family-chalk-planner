@@ -8,6 +8,8 @@ one also appear on the GitHub Releases page. Versions follow [semantic versionin
 Nothing you do on the board changes.
 - **Updated:** the libraries the board is built with, to their latest fixes: the fonts, the passkey library
   (`@simplewebauthn/server`), the request limit (`express-rate-limit`) and the tools that build and test it.
+- Dependabot's library updates now release themselves: each of its pull requests gets the next patch version
+  and a line here, so merging it is all there is to do.
 
 ## 1.6.0 — The paper planner
 - **New: 📆 6 month outlook** (by Colby Way). This month and the next five on one screen, or four months, each a

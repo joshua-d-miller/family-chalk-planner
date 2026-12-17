@@ -1,0 +1,47 @@
+name: Dependabot release
+# Dependabot's library updates (npm) release themselves: on each of its pull requests this adds a commit
+# that raises the patch version (1.6.1 → 1.6.2, counted from main's) and puts a "## x.y.z — Updates" section
+# at the top of CHANGELOG.md, so merging the pull request releases it through release.yml like any other.
+# Nothing is added when the pull request already raises the version, or when CHANGELOG.md starts with
+# "## Coming in …": a release is being prepared already and the updates go out with it. Updates to these
+# workflows (github-actions) change nothing on a board, so they release nothing.
+# Once this commit is on it, Dependabot stops rebasing the pull request by itself; if two are open and one
+# is merged, comment "@dependabot recreate" on the other and it gets the next version.
+# (A commit pushed with the workflow's own token starts no CI run of its own; the Release workflow runs every
+# test before it releases anything.)
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: write
+jobs:
+  bump:
+    name: Next patch version
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && startsWith(github.head_ref, 'dependabot/npm_and_yarn/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.head_ref }}
+      - name: Raise the version and add the notes
+        env:
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
+        run: |
+          git fetch -q --depth=1 origin "$BASE"
+          base="$(git show FETCH_HEAD:package.json | node -p 'JSON.parse(require("fs").readFileSync(0)).version')"
+          head="$(node -p 'require("./package.json").version')"
+          [ "$base" = "$head" ] || { echo "This pull request already moves the version ($base → $head)."; exit 0; }
+          grep -m1 '^## ' CHANGELOG.md | grep -q '^## Coming in' && { echo "A release is being prepared already."; exit 0; }
+          npm version patch --no-git-tag-version --ignore-scripts >/dev/null
+          v="$(node -p 'require("./package.json").version')"
+          V="$v" node -e '
+            const fs = require("fs");
+            const s = fs.readFileSync("CHANGELOG.md", "utf8"), i = s.indexOf("\n## ") + 1;
+            const notes = `## ${process.env.V} — Updates\nNothing you do on the board changes.\n` +
+              "- **Updated:** the libraries the board is built with, to their latest fixes.\n\n";
+            fs.writeFileSync("CHANGELOG.md", s.slice(0, i) + notes + s.slice(i));'
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" \
+            commit -qam "$v" -m "The libraries the board is built with, to their latest fixes."
+          git push -q origin "HEAD:refs/heads/$HEAD"
+          echo "Raised the version to $v."
