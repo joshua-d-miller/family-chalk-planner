@@ -1,0 +1,32 @@
+name: Badges
+# The README's "docker pulls" badge: once a day this reads the image's total downloads from its package page
+# (ghcr.io has no API for them) and saves it as a shields.io endpoint file, docker-pulls.json, on the branch
+# "badges" (one commit, replaced each time). The count is every pull of ghcr.io/<owner>/family-chalk-planner:
+# Docker and Home Assistant installs and updates, plus a few test pulls per release (haos.yml).
+# If the page changes and the count can't be found, the run fails and the badge keeps its last count.
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  docker-pulls:
+    name: Docker pulls
+    runs-on: ubuntu-latest
+    steps:
+      - name: Count and save
+        env:
+          PAGE: https://github.com/${{ github.repository }}/pkgs/container/${{ github.event.repository.name }}
+        run: |
+          # the page shows "Total downloads" then the exact count as <h3 title="12345">12.3K</h3>
+          n="$(curl -sfL "$PAGE" | tr -d '\n' | grep -oP 'Total downloads[^"]*"\K\d+' | head -1)"
+          [ -n "$n" ] || { echo "No download count on $PAGE"; exit 1; }
+          echo "$n pulls"
+          d="$(mktemp -d)"; cd "$d"
+          N="$n" node -e '
+            const n = +process.env.N, message = Intl.NumberFormat("en", { notation: "compact" }).format(n).toLowerCase();
+            console.log(JSON.stringify({ schemaVersion: 1, label: "docker pulls", message, color: "blue" }));' > docker-pulls.json
+          git init -q -b badges && git add -A
+          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" commit -qm "Docker pulls: $n"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/badges
