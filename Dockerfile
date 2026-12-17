@@ -1,8 +1,10 @@
 # Family Chalk Planner in a container.  docker compose up -d   (see docs/docker.md)
 # Everything the board keeps (database, settings key, uploads, caches, nightly backups) lives in /data.
 
-# The screens (React) are built here, in a stage of their own: the image itself has no build tools
-FROM node:26-bookworm-slim AS screens
+# The screens (React) are built here, in a stage of their own: the image itself has no build tools.
+# They're the same files on every platform, so they're built once, on the builder's own platform: never
+# under emulation (an arm64 build under QEMU crashed in npm ci with "Illegal instruction")
+FROM --platform=$BUILDPLATFORM node:26-bookworm-slim AS screens
 WORKDIR /build
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund --loglevel=error
