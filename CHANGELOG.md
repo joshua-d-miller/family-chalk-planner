@@ -4,6 +4,11 @@ What changed in each release. `deploy/update.sh` installs the newest release; th
 one also appear on the GitHub Releases page. Versions follow [semantic versioning](https://semver.org/)
 (while below 1.0, a new minor version can change how things work).
 
+## 1.6.1 — Updates
+Nothing you do on the board changes.
+- **Updated:** the libraries the board is built with, to their latest fixes: the fonts, the passkey library
+  (`@simplewebauthn/server`), the request limit (`express-rate-limit`) and the tools that build and test it.
+
 ## 1.6.0 — The paper planner
 - **New: 📆 6 month outlook** (by Colby Way). This month and the next five on one screen, or four months, each a
   small calendar with its events. Tap a month to see it larger; add or change events from there. Its ⚙️ picks how
