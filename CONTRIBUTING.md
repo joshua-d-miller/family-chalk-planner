@@ -161,6 +161,8 @@ boards pick it up with `deploy/update.sh`. Then it installs that image as the Ho
 Home Assistant OS (`.github/workflows/haos.yml`); only if that passes is it tagged `ha-vx.y.z`, which the Home
 Assistant app waits for. A merge that keeps the same version releases nothing.
 (Tagging a commit `vx.y.z` by hand and pushing the tag still works too.)
+Dependabot's library updates do this by themselves: `.github/workflows/dependabot-release.yml` adds the next
+patch version and its `CHANGELOG.md` section to each of its pull requests, so merging one releases it.
 
 ## Reporting security problems
 Please don't open a public issue — see [SECURITY.md](SECURITY.md).
