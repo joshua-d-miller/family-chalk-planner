@@ -77,6 +77,7 @@ jobs:
       - name: Tag this merge ${{ needs.version.outputs.tag }}
         run: |
           [ "$GITHUB_REF_TYPE" = tag ] || [ "${{ needs.version.outputs.tagged }}" = true ] && exit 0
+          git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null && exit 0  # tagged by an earlier attempt of this run
           git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" tag -a "$TAG" -m "$TAG"
           git push -q origin "refs/tags/$TAG"
       - name: Publish the built screens (tag screens-${{ needs.version.outputs.tag }})
@@ -96,8 +97,9 @@ jobs:
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
-        # (with the browser demo, for the project's site: docs/demo-on-the-site.md)
-        run: gh release create "$TAG" demo.zip --title "$TAG" --notes-file notes.md --verify-tag
+        # (with the browser demo, for the project's site: docs/demo-on-the-site.md; skipped when an earlier
+        # attempt of this run published it, so "Re-run failed jobs" can finish the image)
+        run: gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" demo.zip --title "$TAG" --notes-file notes.md --verify-tag
       # Docker's actions are pinned to the exact commit (the comment is the version it was), so a moved
       # tag can never change what runs with the token that publishes the image. GitHub's own actions
       # (actions/*, github/*) keep their version tags. Dependabot updates both.
