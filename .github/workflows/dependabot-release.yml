@@ -7,22 +7,25 @@ name: Dependabot release
 # workflows (github-actions) change nothing on a board, so they release nothing.
 # Once this commit is on it, Dependabot stops rebasing the pull request by itself; if two are open and one
 # is merged, comment "@dependabot recreate" on the other and it gets the next version.
+# It pushes on top of the commit it checked out, so a branch that moved meanwhile is left alone.
 # (A commit pushed with the workflow's own token starts no CI run of its own; the Release workflow runs every
 # test before it releases anything.)
 on:
   pull_request:
     types: [opened, synchronize, reopened]
 permissions:
-  contents: write
+  contents: read
 jobs:
   bump:
     name: Next patch version
     if: github.event.pull_request.user.login == 'dependabot[bot]' && startsWith(github.head_ref, 'dependabot/npm_and_yarn/')
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.head_ref }}
+          ref: ${{ github.event.pull_request.head.sha }}
       - name: Raise the version and add the notes
         env:
           BASE: ${{ github.base_ref }}
@@ -33,10 +36,15 @@ jobs:
           head="$(node -p 'require("./package.json").version')"
           [ "$base" = "$head" ] || { echo "This pull request already moves the version ($base → $head)."; exit 0; }
           grep -m1 '^## ' CHANGELOG.md | grep -q '^## Coming in' && { echo "A release is being prepared already."; exit 0; }
-          npm version patch --no-git-tag-version --ignore-scripts >/dev/null
-          v="$(node -p 'require("./package.json").version')"
+          # Only read and written as data (no npm, nothing from the pull request runs with this token)
+          v="$(B="$base" node -p 'process.env.B.replace(/\d+$/, n => +n + 1)')"
           V="$v" node -e '
-            const fs = require("fs");
+            const fs = require("fs"), set = (f, edit) => {
+              const j = JSON.parse(fs.readFileSync(f, "utf8")); edit(j);
+              fs.writeFileSync(f, JSON.stringify(j, null, 2) + "\n");
+            };
+            set("package.json", j => { j.version = process.env.V; });
+            set("package-lock.json", j => { j.version = j.packages[""].version = process.env.V; });
             const s = fs.readFileSync("CHANGELOG.md", "utf8"), i = s.indexOf("\n## ") + 1;
             const notes = `## ${process.env.V} — Updates\nNothing you do on the board changes.\n` +
               "- **Updated:** the libraries the board is built with, to their latest fixes.\n\n";
