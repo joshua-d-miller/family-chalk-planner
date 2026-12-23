@@ -80,7 +80,7 @@
 
  1.7.0    2026-12-23   joshua    Home Assistant from any install; switching
                         claude    to its calendars and back. The shopping
-                                  list.
+                                  list. Packed lunches.
 ===============================================================================
 */
 
@@ -656,6 +656,22 @@ const ES: Dict = {
   'Change it': 'Cambiarlo',
   'Add to the pantry': 'Agregar a la despensa',
   'Shopping list': 'Lista de la compra',
+  'Packed lunches': 'Almuerzos para llevar',
+  'Which day?': '¿Qué día?',
+  'Pack {0}’s lunch': 'Preparar el almuerzo de {0}',
+  'Change {0}’s lunch': 'Cambiar el almuerzo de {0}',
+  '{0}’s lunch: {1}': 'Almuerzo de {0}: {1}',
+  '{0}’s lunch, {1}': 'Almuerzo de {0}, {1}',
+  '{0} is packing it': '{0} lo prepara',
+  'to pack': 'por preparar',
+  packed: 'preparado',
+  'What goes in it': 'Qué lleva',
+  'PB&J, apple, crackers': 'sándwich, manzana, galletas',
+  'Who’s packing it': 'Quién lo prepara',
+  'Whoever gets to it': 'Quien llegue primero',
+  'Whose lunch?': '¿De quién es el almuerzo?',
+  'Who’s packing it?': '¿Quién lo prepara?',
+  'That lunch isn’t on the board': 'Ese almuerzo no está en el tablero',
   'The shopping list': 'La lista de la compra',
   'milk…': 'leche…',
   'Clear the ticked ones': 'Quitar las marcadas',

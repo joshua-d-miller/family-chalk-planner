@@ -62,7 +62,7 @@ didn't write.
   with its name; planning it offers to add them, leaving out what 🥫 Pantry says is in the house; ticking one at
   the store can put it in the pantry. With Home Assistant, a to-do list it has *is* the list (Assist and its app
   add to it), read as `server/ha-todos.ts` does; without it, the board keeps its own. Never two copies.
-- **2. 🎒 Packed lunches.** Per kid and school day, beside the school menu; their items go on the shopping list.
+- *(done)* **2. 🎒 Packed lunches.** Per kid and school day, beside the school menu; their items go on the shopping list.
   Nobody is given one unless someone chooses to: it shows as "to pack" in every rundown, and whoever gets to it
   ticks it packed.
 - **3. 🙋 Who's taking what, and 📋 My rundown.** No organizer role: any grown-up gives an event to anyone, or

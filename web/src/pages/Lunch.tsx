@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | Pages | Lunch.tsx
 ===============================================================================
- Version:   1.5.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-12-05
- Updated:   2026-12-05
+ Updated:   2026-12-23
 
  Purpose:
      🍎 School lunch: this month's menus, the ones this screen shows. A PDF
@@ -21,10 +21,14 @@
  -------   ----------   -------   --------------------------------------------
  1.5.0    2026-12-05   joshua    New file.
                         claude
+
+ 1.7.0    2026-12-23   joshua    🎒 Packed lunches, beside the menus.
+                        claude
 ===============================================================================
 */
 
 import { useLunchDays, useShownMenus } from '../lib/lunch.ts';
+import { PackedLunches } from './Packed.tsx';
 import { useToday } from '../lib/today.ts';
 import { RANK } from '../lib/who.ts';
 import type { Who } from '../lib/who.ts';
@@ -34,8 +38,12 @@ import './lists.css';
 
 export function Lunch({ who }: { who: Who | null }) {
   const menus = useShownMenus();
-  const ym = useToday().data?.ym || null;
+  const td = useToday().data;
+  const ym = td?.ym || null;
   const days = useLunchDays(ym);
+  // 🎒 a week of packed lunches can run into next month
+  const nextYm = ym ? new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5, 7), 1)).toISOString().slice(0, 7) : null;
+  const nextDays = useLunchDays(nextYm);
   const can = (who?.rank || 0) >= RANK.family;
   const dayName = (ds: string) =>
     new Date(ds + 'T12:00:00').toLocaleDateString(locale() || 'en-US', {
@@ -45,6 +53,7 @@ export function Lunch({ who }: { who: Who | null }) {
     });
   return (
     <Page id="lunch" title="School lunch" who={who}>
+      {td && <PackedLunches today={td.today} can={can} menus={menus} menuDays={[...days, ...nextDays]} />}
       {!menus.length && (
         <div className="empty">
           {can ? 'No lunch menus yet — add one in ⚙️ Settings → 🍎 School lunch.' : 'No lunch menus yet.'}

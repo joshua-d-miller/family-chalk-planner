@@ -130,6 +130,13 @@ Each school day's lunch on its day: "🍽️ Walking Taco · Cheese Quesadilla",
 whole menu box (sides and all). **🍎 School lunch** (in the menu, once a menu is added) shows this month's menus;
 a PDF menu as the page the school sent.
 
+**🎒 Packed lunches** are at the top of that page (it's in the menu once a kid is added in 🧹 Chores → **✎ Change the list**, school menu or not):
+the next five school days, a line for each kid with their school menu beside it. **🎒** packs one: what goes in
+it ("PB&J, apple, crackers") and, only if you want, **Who's packing it**. Nobody is given one unless someone
+chooses: until then it's "to pack" for whoever gets to it. Tap it to tick it packed. **🛒 Add to the shopping
+list** puts what's in the ones still to pack on the shopping list, leaving out what's there already and what 🥫
+Pantry has. A grown-up taken off the board leaves their lunches to nobody.
+
 Add a menu in **⚙️ Settings → 🍎 School lunch → + Add a menu**: the school's name, whose school it is (from
 🧹 Chores), a color, and the menu itself, then **Save**. Up to 8 menus, so kids at different schools each have
 theirs.

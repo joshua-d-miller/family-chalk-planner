@@ -21,8 +21,8 @@
  1.5.0     2026-12-07   joshua    New file.
                         claude
 
- 1.7.0    2026-12-23   joshua    A shopping list, and the meals'
-                        claude    ingredients.
+ 1.7.0    2026-12-23   joshua    A shopping list, the meals' ingredients
+                        claude    and packed lunches.
 ===============================================================================
 */
 
@@ -185,6 +185,16 @@ export async function seedFamily(board: DemoBoard, today: string): Promise<void>
     items: ['Chicken', 'Carrots', 'Celery', 'Egg noodles']
   });
   for (const name of ['Bananas', 'Coffee', 'Tortillas']) await post('/api/shopping/item', { name });
+  // 🎒 the next school day's packed lunches: Lily's, with Dad packing it; Sam's, to pack by whoever gets to it
+  let school = today;
+  while ([0, 6].includes(new Date(school + 'T12:00:00Z').getUTCDay())) school = addDays(school, 1);
+  await post('/api/packed', {
+    kid: 'lily',
+    date: school,
+    items: ['Turkey wrap', 'Grapes', 'Cheese stick'],
+    who: 'dad'
+  });
+  await post('/api/packed', { kid: 'sam', date: school, items: ['PB&J', 'Apple', 'Pretzels'] });
   await post('/api/chalknotes', { text: 'Sam: great job on your spelling test! ⭐' });
   // a sticker Lily drew (a rocket), kept on her tablet
   await post('/api/kids/drawings', {
