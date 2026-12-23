@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Server | homeassistant.ts
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-14
- Updated:   2026-12-15
+ Updated:   2026-12-23
 
  Purpose:
      Talking to Home Assistant, when the board runs as its app: who its
@@ -38,8 +38,13 @@
 
  1.6.0    2026-12-15   joshua    Any change of state, and every entity's state
                         claude    (Home Assistant alerts).
+
+ 1.7.0    2026-12-23   joshua    Which Home Assistant: the app's own, or an
+                        claude    address and token typed in the console.
 ===============================================================================
 */
+
+import { checkedAddress } from './address.ts';
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
 // --------- //
@@ -113,7 +118,7 @@ export function makeHomeAssistant({
       body: init.body === undefined ? undefined : JSON.stringify(init.body),
       signal: AbortSignal.timeout(20000)
     });
-    if (r.status === 401) throw new Error('Home Assistant didn’t accept the app’s token');
+    if (r.status === 401) throw new Error('Home Assistant didn’t accept the token');
     if (!r.ok)
       throw new Error(`Home Assistant answered ${r.status}${p.startsWith('/calendars/') ? ' for that calendar' : ''}`);
     return (await r.json()) as T;
@@ -152,8 +157,7 @@ export function makeHomeAssistant({
           return;
         }
         if (m.type === 'auth_required') sock.send(JSON.stringify({ type: 'auth', access_token: token }));
-        else if (m.type === 'auth_invalid')
-          done(() => reject(new Error('Home Assistant didn’t accept the app’s token')));
+        else if (m.type === 'auth_invalid') done(() => reject(new Error('Home Assistant didn’t accept the token')));
         else if (m.type === 'auth_ok') sock.send(JSON.stringify({ id: 1, ...msg }));
         else if (m.type === 'result')
           done(() =>
@@ -375,3 +379,31 @@ export function makeHomeAssistant({
   };
 }
 export type HomeAssistant = ReturnType<typeof makeHomeAssistant>;
+
+// ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
+// ------------------------------- //
+// | Which Home Assistant, if any | //
+// ------------------------------- //
+// The app's own, through the Supervisor (its token wins); else the address //
+// and long-lived token typed in the admin console (⚙️ Board → Home         //
+// Assistant), checked like every address the board fetches from; a home   //
+// address is fine. Typed with a trailing / or /api, it's the same place.   //
+export function haConnection(
+  env: NodeJS.ProcessEnv
+): { ha: HomeAssistant; app: boolean; api: string; ws: string } | null {
+  if (env.SUPERVISOR_TOKEN) {
+    const api = env.HA_API_URL || 'http://supervisor/core/api',
+      ws = env.HA_WS_URL || 'ws://supervisor/core/websocket';
+    return { ha: makeHomeAssistant({ token: env.SUPERVISOR_TOKEN, api, ws }), app: true, api, ws };
+  }
+  if (!env.HA_URL || !env.HA_TOKEN) return null;
+  const base = checkedAddress(
+    env.HA_URL.trim()
+      .replace(/\/+$/, '')
+      .replace(/\/api$/, '')
+  );
+  if (!base) return null;
+  const api = base.replace(/\/$/, '') + '/api',
+    ws = api.replace(/^http/, 'ws') + '/websocket';
+  return { ha: makeHomeAssistant({ token: env.HA_TOKEN, api, ws }), app: false, api, ws };
+}

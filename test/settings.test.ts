@@ -2,9 +2,9 @@
 ===============================================================================
  Family Chalk Planner | Tests | settings.test.ts
 ===============================================================================
- Version:   1.5.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Claude
- Updated:   2026-12-07
+ Updated:   2026-12-23
 
  Purpose:
      Admin console → ⚙️ Board: settings saved in the database override
@@ -30,6 +30,9 @@
 
                                   Its own ports (two test files shared some,
                                   and could talk to each other's board).
+
+ 1.7.0    2026-12-23   joshua    Home Assistant's address and token are
+                        claude    settings; the token is a secret.
 ===============================================================================
 */
 
@@ -145,6 +148,8 @@ test('an old .env is moved into the database on the first start; secrets are nev
   assert.equal(d.fields.CALDAV_PASSWORD.set, true);
   assert.equal(d.fields.CALDAV_PASSWORD.value, undefined);
   assert.equal(d.fields.CALDAV_USER.value, 'u', 'private values are shown to the admin');
+  assert.ok('HA_URL' in d.fields, 'Home Assistant’s address, for a board that isn’t its app');
+  assert.equal(d.fields.HA_TOKEN.set, false, 'its token is a secret: only whether one is set');
   const db = new DatabaseSync(path.join(data, 'chalkboard.db'), { readOnly: true });
   const raw = JSON.parse((db.prepare("SELECT data FROM kv WHERE key = 'settings'").get() as { data: string }).data);
   db.close();

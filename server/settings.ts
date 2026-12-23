@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Server | settings.ts
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-06
- Updated:   2026-12-15
+ Updated:   2026-12-23
 
  Purpose:
      Board settings: all kept in the database and changed in the admin
@@ -71,6 +71,9 @@
 
  1.6.0    2026-12-15   joshua    HA_ALERTS: Home Assistant alerts.
                         claude
+
+ 1.7.0    2026-12-23   joshua    Home Assistant's address and token, for a
+                        claude    board that isn't its app.
 ===============================================================================
 */
 
@@ -160,6 +163,9 @@ export const FIELDS: Record<string, Field> = {
           isName(c.text, 80)
       )
   },
+  // Home Assistant for a board that isn't its app: its address and a long-lived token (server/homeassistant.ts)
+  HA_URL: { type: 'url' },
+  HA_TOKEN: { type: 'secret' },
   CALDAV_URL: { type: 'url' },
   CALDAV_USER: { type: 'text', max: 200, private: true },
   CALDAV_PASSWORD: { type: 'secret' },

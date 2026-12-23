@@ -1,0 +1,83 @@
+/*
+===============================================================================
+ Family Chalk Planner | Tests | ha-connection.test.ts
+===============================================================================
+ Version:   1.7.0
+ Author:    Joshua D. Miller, Claude
+ Created:   2026-12-23
+ Updated:   2026-12-23
+
+ Purpose:
+     Which Home Assistant the board talks to: the app's own (Supervisor)
+     token first, else the address and long-lived token typed in the
+     admin console, tidied and checked like every address the board
+     fetches from; and what it says when Home Assistant refuses the token.
+
+ Used by:
+     npm test
+===============================================================================
+ CHANGELOG
+===============================================================================
+ Version   Date         Author    Description
+ -------   ----------   -------   --------------------------------------------
+ 1.7.0     2026-12-23   joshua    New file.
+                        claude
+===============================================================================
+*/
+
+import test from 'node:test';
+import assert from 'node:assert';
+import { haConnection } from '../server/homeassistant.ts';
+import * as mockHa from './mock-homeassistant.ts';
+
+const HA = 5977;
+
+test('the app’s own token wins', () => {
+  const c = haConnection({ SUPERVISOR_TOKEN: 't', HA_URL: 'http://10.0.0.5:8123', HA_TOKEN: 'x' });
+  assert.equal(c?.app, true);
+  assert.equal(c?.api, 'http://supervisor/core/api');
+});
+
+test('a typed address and token', async () => {
+  const ha = await mockHa.start(HA);
+  try {
+    const c = haConnection({ HA_URL: `http://127.0.0.1:${HA}`, HA_TOKEN: 'test' });
+    assert.equal(c?.app, false);
+    assert.equal(c?.api, `http://127.0.0.1:${HA}/api`);
+    assert.ok((await c!.ha.todoLists()).some(l => l.id === 'todo.chores'));
+  } finally {
+    ha.server.close();
+  }
+});
+
+test('tidies the address', () => {
+  for (const u of ['http://h:8123/', 'http://h:8123/api', 'http://h:8123/api/', 'http://h:8123']) {
+    const c = haConnection({ HA_URL: u, HA_TOKEN: 'x' });
+    assert.equal(c?.api, 'http://h:8123/api', u);
+    assert.equal(c?.ws, 'ws://h:8123/api/websocket', u);
+  }
+});
+
+test('https gives wss', () => {
+  assert.equal(haConnection({ HA_URL: 'https://h', HA_TOKEN: 'x' })?.ws, 'wss://h/api/websocket');
+});
+
+test('refuses addresses the board never fetches', () => {
+  for (const u of ['http://user:pw@h:8123', 'http://169.254.169.254', 'ftp://h', ''])
+    assert.equal(haConnection({ HA_URL: u, HA_TOKEN: 'x' }), null, u);
+});
+
+test('nothing set, or an address without a token', () => {
+  assert.equal(haConnection({}), null);
+  assert.equal(haConnection({ HA_URL: 'http://h:8123' }), null);
+});
+
+test('a refused token says so', async () => {
+  const ha = await mockHa.start(HA);
+  try {
+    const c = haConnection({ HA_URL: `http://127.0.0.1:${HA}`, HA_TOKEN: 'wrong' });
+    await assert.rejects(c!.ha.todoLists(), { message: 'Home Assistant didn’t accept the token' });
+  } finally {
+    ha.server.close();
+  }
+});
