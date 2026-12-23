@@ -56,7 +56,8 @@ didn't write.
   its address and a long-lived token (admin console → ⚙️ Board), and gets what the app's connection gives: its
   calendars, to-do lists, alerts, motion and turning screens off. Signing in with Home Assistant stays the app's
   (it needs Ingress). The address goes through the board's address check; the token is sealed like its other keys.
-  It can be connected after the fact: Home Assistant's calendars can take over from the board's own.
+  It can be connected after the fact: where Home Assistant has the same calendars (matched by their events),
+  an admin can switch to its copies; the board's own connection is kept, switched off, with ↩︎ Switch back.
 - **1. 🛒 Shopping list.** Shared and live on every screen and phone. A meal can have its ingredients, remembered
   with its name; planning it offers to add them, leaving out what 🥫 Pantry says is in the house; ticking one at
   the store can put it in the pantry. With Home Assistant, a to-do list it has *is* the list (Assist and its app
