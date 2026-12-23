@@ -217,24 +217,30 @@ export function setup({
     res.json({ items });
   });
 
-  // the meal plan's (not the ones ticked off as eaten), less what the pantry has
+  // names for the list, less what the pantry has (the meal plan's, packed lunches': server/packed.ts)
+  async function shop(names: string[]) {
+    const pantry = (db.prepare('SELECT name FROM pantry').all() as { name: string }[]).map(p => p.name);
+    const want: string[] = [];
+    const inPantry: string[] = [];
+    for (const n of names) {
+      if (want.some(w => same(w, n)) || inPantry.some(w => same(w, n))) continue;
+      (pantry.some(p => same(p, n)) ? inPantry : want).push(n);
+    }
+    const r = await addAll(want);
+    return { ...r, inPantry, ...(await changed()) };
+  }
+
+  // the meal plan's (not the ones ticked off as eaten)
   app.post(
     '/api/shopping/from-meals',
     guard(async () => {
       const meals = (db.prepare('SELECT title FROM meals WHERE done = 0').all() as { title: string }[]).map(
         m => m.title
       );
-      const pantry = (db.prepare('SELECT name FROM pantry').all() as { name: string }[]).map(p => p.name);
-      const want: string[] = [];
-      const inPantry: string[] = [];
-      for (const n of meals.flatMap(ingredientsOf)) {
-        if (want.some(w => same(w, n)) || inPantry.some(w => same(w, n))) continue;
-        (pantry.some(p => same(p, n)) ? inPantry : want).push(n);
-      }
-      const r = await addAll(want);
-      return { ...r, inPantry, ...(await changed()) };
+      return shop(meals.flatMap(ingredientsOf));
     })
   );
+  return { shop, guard, refuse };
 }
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //

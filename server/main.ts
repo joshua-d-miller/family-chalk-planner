@@ -116,6 +116,9 @@
 
  1.7.0    2026-12-23   joshua    The shopping list.
                         claude
+
+ 1.7.0    2026-12-23   joshua    Packed lunches.
+                        claude
 ===============================================================================
 */
 
@@ -156,6 +159,7 @@ import * as screenPower from './screenpower.ts';
 import * as motion from './motion.ts';
 import * as pantry from './pantry.ts';
 import * as shopping from './shopping.ts';
+import * as packed from './packed.ts';
 import * as media from './media.ts';
 import { haConnection } from './homeassistant.ts';
 import { pairsWithHa } from './calendar/match.ts';
@@ -526,7 +530,7 @@ motion.setup({
 });
 const inPantry = pantry.setup({ app, db, today: clock.today, broadcast });
 const haShop = ha && cfg.haShoppingList ? shopping.haStore(ha, cfg.haShoppingList) : null;
-shopping.setup({
+const shop = shopping.setup({
   app,
   db,
   store: haShop || shopping.boardStore(db),
@@ -534,6 +538,7 @@ shopping.setup({
   toPantry: inPantry.add,
   broadcast
 });
+packed.setup({ app, db, shop, broadcast });
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
 // -------------------------- //

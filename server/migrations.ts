@@ -49,6 +49,9 @@
 
  1.7.0    2026-12-23   joshua    The shopping list and meals' ingredients.
                         claude
+
+ 1.7.0    2026-12-23   joshua    Packed lunches.
+                        claude
 ===============================================================================
 */
 
@@ -214,6 +217,16 @@ export const STEPS: Step[] = [
         CREATE TABLE shopping (id TEXT PRIMARY KEY, name TEXT NOT NULL, done INTEGER NOT NULL DEFAULT 0,
           sort INTEGER NOT NULL);
         CREATE TABLE meal_ingredients (meal TEXT PRIMARY KEY COLLATE NOCASE, items TEXT NOT NULL);
+      `);
+    }
+  },
+  {
+    // 1.7.0: 🎒 packed lunches, per kid per school day (server/packed.ts)
+    name: 'packed lunches',
+    run(db) {
+      db.exec(`
+        CREATE TABLE packed (kid TEXT NOT NULL, date TEXT NOT NULL, items TEXT NOT NULL,
+          packed INTEGER NOT NULL DEFAULT 0, who TEXT, PRIMARY KEY (kid, date));
       `);
     }
   }

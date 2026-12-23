@@ -185,6 +185,9 @@
 
  1.7.0    2026-12-23   joshua    The shopping list.
                         claude
+
+ 1.7.0    2026-12-23   joshua    Packed lunches.
+                        claude
 ===============================================================================
 */
 
@@ -806,6 +809,9 @@ export function setup(
     '/shopping/clear',
     '/shopping/from-meals',
     '/meals/ingredients',
+    '/packed', // 🎒 packed lunches (server/packed.ts)
+    '/packed/check',
+    '/packed/shop',
     '/right-pages',
     '/favorites', // a view-only screen (the wall) has no strip, so it never sends any
     '/notesbottom', // (the wall's is set in the admin console)

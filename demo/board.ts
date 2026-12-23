@@ -30,6 +30,9 @@
 
  1.7.0    2026-12-23   joshua    The shopping list.
                         claude
+
+ 1.7.0    2026-12-23   joshua    Packed lunches.
+                        claude
 ===============================================================================
 */
 
@@ -75,6 +78,7 @@ import * as screenPower from '../server/screenpower.ts';
 import * as motion from '../server/motion.ts';
 import * as pantry from '../server/pantry.ts';
 import * as shopping from '../server/shopping.ts';
+import * as packed from '../server/packed.ts';
 import * as media from '../server/media.ts';
 import * as haTodos from '../server/ha-todos.ts';
 import * as haAlerts from '../server/haalerts.ts';
@@ -327,7 +331,15 @@ function assemble(opts: StartOptions, live: Live, stillAllowed: (req: Req) => bo
   });
   motion.setup({ app, kv, ha, deviceOf: req => who.deviceOf(req), broadcast, wakeNow: power.wakeNow });
   const inPantry = pantry.setup({ app, db, today: clock.today, broadcast });
-  shopping.setup({ app, db, store: shopping.boardStore(db), ha: false, toPantry: inPantry.add, broadcast });
+  const shop = shopping.setup({
+    app,
+    db,
+    store: shopping.boardStore(db),
+    ha: false,
+    toPantry: inPantry.add,
+    broadcast
+  });
+  packed.setup({ app, db, shop, broadcast });
   if (kv.get('monthinboard') === undefined || kv.get('monthinboard') === null)
     kv.set('monthinboard', db.prepare('SELECT 1 FROM users LIMIT 1').get() ? 'off' : 'on');
   favorites.setup({
