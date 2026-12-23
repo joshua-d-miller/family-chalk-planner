@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Server | screenpower.ts
 ===============================================================================
- Version:   1.5.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-30
- Updated:   2026-12-06
+ Updated:   2026-12-23
 
  Purpose:
      Turning a screen off for real in its overnight hours ("Turn the
@@ -39,6 +39,9 @@
 
  1.5.0     2026-12-06   joshua    A screen that's off, turned on now when its
                         claude    motion sensor sees someone.
+
+ 1.7.0    2026-12-23   joshua    Says the board isn't connected to Home
+                        claude    Assistant (not "isn't the app").
 ===============================================================================
 */
 
@@ -166,7 +169,7 @@ export function setup({
   // -------------------------------------- //
   async function turn(p: Power, off: boolean) {
     if (p.how === 'ha') {
-      if (!ha) throw new Error('The board isn’t the Home Assistant app');
+      if (!ha) throw new Error('The board isn’t connected to Home Assistant');
       await ha.service('homeassistant', off ? 'turn_off' : 'turn_on', { entity_id: p.entity });
       return;
     }

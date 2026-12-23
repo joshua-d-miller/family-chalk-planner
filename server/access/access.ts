@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Server | Access | access.ts
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Jon Schiavi, Claude
  Created:   2026-11-06
- Updated:   2026-12-15
+ Updated:   2026-12-23
 
  Purpose:
      Who may do what.
@@ -179,6 +179,9 @@
 
  1.6.0    2026-12-15   joshua    /minimal is a family screen's own.
                         claude
+
+ 1.7.0    2026-12-23   joshua    Home Assistant's people and their roles stay
+                        claude    the app's, on a board connected by token too.
 ===============================================================================
 */
 
@@ -971,7 +974,7 @@ export function setup(
   // login, the role each has on the board (its admins are always admins),  //
   // and the role for anyone not set yet.                                    //
   app.get('/api/ha/people', async (_req, res) => {
-    if (!ha) return res.status(404).json({ error: 'Only as the Home Assistant app' });
+    if (!ha || !haApp()) return res.status(404).json({ error: 'Only as the Home Assistant app' });
     try {
       const roles = haRoles();
       res.json({
@@ -988,7 +991,7 @@ export function setup(
     }
   });
   app.post('/api/ha/people', (req, res) => {
-    if (!ha) return res.status(404).json({ error: 'Only as the Home Assistant app' });
+    if (!ha || !haApp()) return res.status(404).json({ error: 'Only as the Home Assistant app' });
     const b = req.body || {};
     const ok = (r: unknown): r is HaRole => typeof r === 'string' && r in RANK;
     if (b.default !== undefined) {

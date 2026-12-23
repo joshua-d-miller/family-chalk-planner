@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Demo | board.ts
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-12-07
- Updated:   2026-12-15
+ Updated:   2026-12-23
 
  Purpose:
      The board put together for the demo, the way server/main.ts puts it
@@ -23,6 +23,9 @@
                         claude
 
  1.6.0    2026-12-15   joshua    Home Assistant alerts (none in the demo).
+                        claude
+
+ 1.7.0    2026-12-23   joshua    Says it isn't connected to Home Assistant.
                         claude
 ===============================================================================
 */
@@ -375,7 +378,8 @@ function assemble(opts: StartOptions, live: Live, stillAllowed: (req: Req) => bo
     problems: () => Object.fromEntries(calendar.problems),
     proxySeen: who.proxySeen,
     keyInfo,
-    audit: who.audit
+    audit: who.audit,
+    connected: false // the demo has no Home Assistant
   });
   updates.setup({ app, db, dataDir: DATA_DIR, version: VERSION, updater: 'demo', audit: who.audit });
   live.serve(app, { version: () => VERSION, stillAllowed });

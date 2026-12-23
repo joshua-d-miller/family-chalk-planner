@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Server | main.ts (the start)
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-06
- Updated:   2026-12-15
+ Updated:   2026-12-23
 
  Purpose:
      Family Chalk Planner: a chalkboard-style family wall calendar. This
@@ -110,6 +110,9 @@
 
  1.6.0    2026-12-15   joshua    Home Assistant alerts.
                         claude
+
+ 1.7.0    2026-12-23   joshua    Home Assistant on a board that isn't its app
+                        claude    (an address and token), not only as the app.
 ===============================================================================
 */
 
@@ -150,7 +153,8 @@ import * as screenPower from './screenpower.ts';
 import * as motion from './motion.ts';
 import * as pantry from './pantry.ts';
 import * as media from './media.ts';
-import { makeHomeAssistant } from './homeassistant.ts';
+import { haConnection } from './homeassistant.ts';
+import { haApp } from './access/ingress.ts';
 import * as haTodos from './ha-todos.ts';
 import * as haAlerts from './haalerts.ts';
 import * as webclip from './webclip.ts';
@@ -289,19 +293,14 @@ app.use(
 // (server/access/). Registered first: its rules run before every other      //
 // route.                                                                    //
 // The Home Assistant app: Home Assistant's people, calendars and to-do lists, through its Supervisor
-const ha = ENV.SUPERVISOR_TOKEN
-  ? makeHomeAssistant({
-      token: ENV.SUPERVISOR_TOKEN,
-      ...(ENV.HA_API_URL ? { api: ENV.HA_API_URL } : {}),
-      ...(ENV.HA_WS_URL ? { ws: ENV.HA_WS_URL } : {})
-    })
-  : null;
+// (or, on a board that isn't the app, with the address and token typed in the console)
+const ha = haConnection(ENV)?.ha ?? null;
 const who = access.setup(app, { db, kv, dataDir: DATA_DIR, env: ENV, title: cfg.title, broadcast, ha });
 limitKeyOf = who.limitKeyOf;
 if (process.argv.includes('--reset-admin')) {
   // deploy/reset-admin.sh
   const code = who.resetAll();
-  if (ha)
+  if (haApp())
     // the app: Home Assistant's admins are the board's admins, so there's no setup code to use
     console.log('Removed every paired screen. Pair them again from the admin console (in Home Assistant’s sidebar).');
   else {
@@ -625,7 +624,8 @@ registerSettingsRoutes(app, {
   }),
   proxySeen: who.proxySeen,
   keyInfo,
-  audit: who.audit
+  audit: who.audit,
+  connected: !!ha
 });
 updates.setup({ app, db, dataDir: DATA_DIR, version: VERSION, updater: ENV.UPDATER, audit: who.audit });
 live.serve(app, { version: site.boardVersion, stillAllowed: req => who.stillAllowed(req) });

@@ -1,0 +1,129 @@
+/*
+===============================================================================
+ Family Chalk Planner | Tests | ha-docker.test.ts
+===============================================================================
+ Version:   1.7.0
+ Author:    Joshua D. Miller, Claude
+ Created:   2026-12-23
+ Updated:   2026-12-23
+
+ Purpose:
+     A board that isn't the Home Assistant app (Docker, or installed by
+     hand), connected with Home Assistant's address and a long-lived
+     token: its calendars, to-do lists and alerts work as in the app, but
+     its sign-in stays the board's own (Home Assistant's Ingress headers
+     sign nobody in), and the board starts even when Home Assistant
+     can't be reached. (The app itself: test/homeassistant.test.ts.)
+
+ Used by:
+     npm test
+===============================================================================
+ CHANGELOG
+===============================================================================
+ Version   Date         Author    Description
+ -------   ----------   -------   --------------------------------------------
+ 1.7.0     2026-12-23   joshua    New file.
+                        claude
+===============================================================================
+*/
+
+import test from 'node:test';
+import assert from 'node:assert';
+import { startServer, makeAdmin, client } from './helpers.ts';
+import * as mockHa from './mock-homeassistant.ts';
+
+const PORT = 3978,
+  HA = 5978;
+const base = `http://127.0.0.1:${PORT}`;
+let board: Awaited<ReturnType<typeof startServer>>,
+  ha: Awaited<ReturnType<typeof mockHa.start>>,
+  admin: ReturnType<typeof client>,
+  firstRun: boolean;
+
+test.before(async () => {
+  ha = await mockHa.start(HA);
+  board = await startServer(PORT, {
+    HOLIDAYS: 'none',
+    HA_URL: `http://127.0.0.1:${HA}/`,
+    HA_TOKEN: 'test',
+    HA_INGRESS_FROM: '127.0.0.1',
+    CALENDAR_PROVIDER: 'homeassistant',
+    HA_CALENDARS: JSON.stringify([
+      { id: 'calendar.family', name: 'Family', color: '#9CC9E6', main: true },
+      { id: 'calendar.work', name: 'Work', color: '#E8A35C' }
+    ]),
+    HA_TODO_LISTS: JSON.stringify([{ id: 'todo.chores', name: 'Chores' }]),
+    HA_ALERTS: JSON.stringify([{ entity: 'cover.garage_door', state: 'open', text: '🚗 The garage is open' }])
+  });
+  if (!board.up) throw new Error('the board did not start:\n' + board.output());
+  firstRun = (await (await fetch(base + '/api/whoami')).json()).firstRun;
+  admin = client(base, (await makeAdmin(base, board.data)).cookie);
+});
+test.after(async () => {
+  await board?.stop();
+  ha?.server.close();
+});
+
+const waitFor = async (ok: () => Promise<boolean>) => {
+  for (let i = 0; i < 50; i++) {
+    if (await ok()) return;
+    await new Promise(r => setTimeout(r, 100));
+  }
+  assert.fail('it never happened');
+};
+
+test('the board’s own sign-in is still on', () => {
+  assert.equal(firstRun, true, 'a fresh board asks for its first admin, as any board not the app does');
+});
+
+test('board settings say it’s connected, not the app', async () => {
+  const d = await (await admin.api('/api/board-settings')).json();
+  assert.equal(d.homeAssistant, true);
+  assert.equal(d.haApp, false);
+});
+
+test('Home Assistant’s calendars are the board’s', async () => {
+  const m = await (await admin.api('/api/month?ym=2026-10')).json();
+  const soccer = m.events.find((e: { title: string }) => e.title === 'Soccer');
+  assert.equal(soccer?.start, '2026-10-10');
+  assert.equal(m.events.find((e: { title: string }) => e.title === 'Team offsite')?.cal, 'Work');
+});
+
+test('to-do lists are on the Chores page', async () => {
+  const v = await (await admin.api('/api/chores/ha')).json();
+  assert.deepEqual(v.lists[0].items[0], { uid: 't-trash', title: 'Take out the trash', done: false });
+});
+
+test('alerts show while the garage is open', async () => {
+  const alerts = async () =>
+    (await (await admin.api('/api/haalerts')).json()).alerts.map((a: { text: string }) => a.text);
+  ha.change('cover.garage_door', 'open');
+  await waitFor(async () => (await alerts()).length === 1);
+  ha.change('cover.garage_door', 'closed');
+  await waitFor(async () => (await alerts()).length === 0);
+});
+
+test('Ingress headers sign nobody in', async () => {
+  const w = await (
+    await fetch(base + '/api/whoami', {
+      headers: {
+        'X-Ingress-Path': '/api/hassio_ingress/x',
+        'X-Remote-User-Id': 'u-admin',
+        'X-Remote-User-Display-Name': 'Alex'
+      }
+    })
+  ).json();
+  assert.equal(w.user, null);
+  assert.equal(w.admin, false);
+  assert.equal((await admin.api('/api/ha/people')).status, 404, 'Home Assistant’s people are only the app’s');
+});
+
+test('starts with Home Assistant unreachable', async () => {
+  const b = await startServer(PORT + 1, { HA_URL: 'http://127.0.0.1:1', HA_TOKEN: 'test', HOLIDAYS: 'none' });
+  try {
+    assert.ok(b.up, b.output());
+    assert.equal((await fetch(`http://127.0.0.1:${PORT + 1}/api/whoami`)).status, 200);
+  } finally {
+    await b.stop();
+  }
+});

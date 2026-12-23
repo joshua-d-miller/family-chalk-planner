@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Server | config.ts
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-06
- Updated:   2026-12-15
+ Updated:   2026-12-23
 
  Purpose:
      The board's settings, read once at start-up: the environment (.env),
@@ -44,6 +44,9 @@
 
  1.6.0    2026-12-15   joshua    HA_ALERTS.
                         claude
+
+ 1.7.0    2026-12-23   joshua    Home Assistant's calendars on a board
+                        claude    connected with an address and token.
 ===============================================================================
 */
 
@@ -86,7 +89,7 @@ export function readConfig(env: NodeJS.ProcessEnv, appDir: string, dataDir: stri
   const provider =
     asked === 'google'
       ? ('google' as const)
-      : asked === 'homeassistant' && env.SUPERVISOR_TOKEN
+      : asked === 'homeassistant' && (env.SUPERVISOR_TOKEN || (env.HA_URL && env.HA_TOKEN))
         ? ('homeassistant' as const)
         : ('caldav' as const);
   const faceDir = env.FACE_DIR || path.join(appDir, 'face');

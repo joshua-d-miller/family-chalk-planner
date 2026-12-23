@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Server | settings-routes.ts
 ===============================================================================
- Version:   0.13.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-06
- Updated:   2026-11-06
+ Updated:   2026-12-23
 
  Purpose:
      Admin console → ⚙️ Board: the settings that used to need .env (the
@@ -30,11 +30,15 @@
 
                                   Server and tests are all TypeScript (ES
                                   modules).
+
+ 1.7.0    2026-12-23   joshua    Says whether the board is connected to Home
+                        claude    Assistant, and whether it is the app.
 ===============================================================================
 */
 
 import type { Express, Request } from 'express';
 import { caldavCalendars } from './calendar/source.ts';
+import { haApp } from './access/ingress.ts';
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
 // -------------- //
@@ -49,7 +53,8 @@ export function registerSettingsRoutes(
     problems,
     proxySeen,
     keyInfo,
-    audit
+    audit,
+    connected
   }: {
     settings: {
       view: () => Record<string, unknown>;
@@ -63,6 +68,7 @@ export function registerSettingsRoutes(
     proxySeen: () => unknown;
     keyInfo: () => unknown;
     audit: (req: Request, what: string, info: Record<string, string>) => void;
+    connected: boolean; // to Home Assistant: as its app, or with an address and token
   }
 ) {
   // --------------------------- //
@@ -86,7 +92,8 @@ export function registerSettingsRoutes(
       proxySeen: proxySeen(),
       key: keyInfo(),
       here: `${req.protocol}://${req.get('host')}`,
-      homeAssistant: !!env.SUPERVISOR_TOKEN, // the Home Assistant app: its calendars can be picked
+      homeAssistant: connected, // its calendars, to-do lists and alerts can be picked
+      haApp: haApp(), // the board is the Home Assistant app (its sign-in, its people's roles)
       timezones: typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone') : []
     });
   });
