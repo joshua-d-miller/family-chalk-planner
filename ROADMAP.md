@@ -41,15 +41,64 @@ Small fixes, then the posts asking people to try the board.
 ## 1.6.0 — Planner touches, Home Assistant alerts and rotating chores
 Done: alerts in the Notes column (they wait, never interrupt), chores that rotate, the chore chart, writing in the
 month, the 6 month outlook, and an update test from a full 1.5 database. Still open:
-- **More Home Assistant alerts:** a doorbell's snapshot (a camera picture through the app), and whether Docker
-  installs can use alerts too, with a Home Assistant token.
+- **More Home Assistant alerts:** a doorbell's snapshot (a camera picture through the app). (Docker installs
+  with a Home Assistant token: 1.7.0.)
 - **More from the Home Assistant OS test:** update the app itself from the previous release on a real HAOS with
   events, chores and drawings on the board; and a Home Assistant user who isn't an admin, there.
+
+## 1.7.0 — Sharing the load
+Any grown-up can organize, and each one sees what's theirs; a shopping list that writes itself; more for the kids.
+Decided with Josh, 2026-12-20 to 12-23. Built in this order, each part on its own and tested before the next.
+Nothing new shows on the month unless someone turns it on; nothing is written into the family's calendar that they
+didn't write.
+
+- **0. 🏠 Home Assistant from any install.** A board in Docker or installed by hand connects to Home Assistant with
+  its address and a long-lived token (admin console → ⚙️ Board), and gets what the app's connection gives: its
+  calendars, to-do lists, alerts, motion and turning screens off. Signing in with Home Assistant stays the app's
+  (it needs Ingress). The address goes through the board's address check; the token is sealed like its other keys.
+  It can be connected after the fact: Home Assistant's calendars can take over from the board's own.
+- **1. 🛒 Shopping list.** Shared and live on every screen and phone. A meal can have its ingredients, remembered
+  with its name; planning it offers to add them, leaving out what 🥫 Pantry says is in the house; ticking one at
+  the store can put it in the pantry. With Home Assistant, a to-do list it has *is* the list (Assist and its app
+  add to it), read as `server/ha-todos.ts` does; without it, the board keeps its own. Never two copies.
+- **2. 🎒 Packed lunches.** Per kid and school day, beside the school menu; their items go on the shopping list.
+  Nobody is given one unless someone chooses to: it shows as "to pack" in every rundown, and whoever gets to it
+  ticks it packed.
+- **3. 🙋 Who's taking what, and 📋 My rundown.** No organizer role: any grown-up gives an event to anyone, or
+  takes it. A swipe in a phone's list, a tap on the face on a tablet, and a **Who's taking it?** button for a
+  keyboard; who may follows the board's ranks (not the wall, not a kid's 🌟 My day). Giving out is optional: an
+  event nobody took is normal. The event keeps its own color with the taker's face on it; a repeating one asks
+  "just this one, or every time?". Kept on the board (calendar, UID and occurrence date), never written into the
+  event, so read-only calendar links work too. Each grown-up says "I'm…" once in My account. The rundown: on a
+  phone, Minimal's List with **Mine | Everyone**; on a tablet, a page, a tab per grown-up; theirs first, the rest
+  lighter. Being told: a Home Assistant notification to each grown-up's phone (picked in ⚙️ Board), "tomorrow" as
+  one evening message (6pm, changeable, never overnight); without Home Assistant, "new" in the rundown. Someone
+  taken off the family list: what was theirs goes back to nobody. 🖨️ Print the month shows the faces too.
+- **4. ⚠️ Clashes, 🦷 due for, "Just the month".** A clash is one person with two timed events at once, marked on
+  the day and in the rundowns, never a pop-up. Due for: check-ups that come round (the dentist every 6 months),
+  a line in Reminders when none is on the calendar; nothing booked by itself. One button turns off the month's
+  Notes column for a screen.
+- **5. 🧒 For the kids.** A practice timer with a kid's name fills their jar; a reading log shelf; a sticker
+  earned for a 7-day routine streak; a joke or question of the day (a Notes page, English and Spanish, offline).
+- **6. 🎀 The board decorates itself** (off unless turned on): the week before a holiday its border preset and
+  doodles go up, and come down after; birthdays if picked. This turns around the 1.5.0 rule that nothing is
+  placed by itself, only for families who turn it on: kept apart from the family's art, marked as the board's,
+  taken down for one holiday with a tap, never replacing a border they set; a holiday with no decorations of its
+  own is skipped.
+- **Every part:** the demo keeps up (sample data and its routes in `test/demo-routes.test.ts`); Spanish words,
+  tests in Chromium, Firefox and WebKit, the user guide and a changelog line.
+- **Left out for now:** two households (sharing between two boards); 🏈 Sports (see Later).
 
 ## Later
 Ideas, not yet planned:
 
 - "Dinner tonight" shown big, from the meal plan.
+- 🏈 Sports: the teams a family follows, with times, TV networks, venues and live scores, on a page of its own.
+  Waiting on a source the project may use. ESPN's scoreboard data has everything but no license (its terms are
+  for personal use and forbid automated collection); Home Assistant's TeamTracker add-on reads it, but a family
+  installs that themselves, so a board reading its sensors never asks ESPN; teams' own calendar links give the
+  schedule (the network only when listed, no scores); licensed services cost too much; MLB's data is one league.
+  Most likely: teams' calendar links for everyone, TeamTracker for live scores. Team logos never ship with it.
 - A day, 3-day or agenda view for phones and small screens.
 - A shopping list beside the meal plan, shared with a Home Assistant to-do list.
 - Rewards for full jars: a jar cashed in for a movie night or a treat.
