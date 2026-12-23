@@ -17,6 +17,9 @@
      POST   /api/board-settings
      POST   /api/board-settings/caldav-test
      GET    /api/board-settings/geocode
+     GET    /api/board-settings/ha-switch
+     POST   /api/board-settings/ha-switch
+     POST   /api/board-settings/ha-switch-back
 
  Used by:
      server/main.ts
@@ -33,6 +36,9 @@
 
  1.7.0    2026-12-23   joshua    Says whether the board is connected to Home
                         claude    Assistant, and whether it is the app.
+
+                                  Switching to Home Assistant's calendars, the
+                                  old one kept, and switching back.
 ===============================================================================
 */
 
@@ -54,7 +60,8 @@ export function registerSettingsRoutes(
     proxySeen,
     keyInfo,
     audit,
-    connected
+    connected,
+    calendarSwitch
   }: {
     settings: {
       view: () => Record<string, unknown>;
@@ -69,6 +76,12 @@ export function registerSettingsRoutes(
     keyInfo: () => unknown;
     audit: (req: Request, what: string, info: Record<string, string>) => void;
     connected: boolean; // to Home Assistant: as its app, or with an address and token
+    // switching to Home Assistant's calendars and back (server/calendar/match.ts); null in the demo
+    calendarSwitch: {
+      provider: string; // the board's calendar now: 'caldav' | 'google' | 'homeassistant'
+      pairs: (() => Promise<{ board: string; name: string; ha: string | null; haName: string | null }[]>) | null;
+      kv: { get: <T>(k: string) => T | null; set: (k: string, v: unknown) => void };
+    } | null;
   }
 ) {
   // --------------------------- //
@@ -105,6 +118,48 @@ export function registerSettingsRoutes(
     audit(req, 'settings.changed', { target: 'board settings', detail: r.changed.join(', ') }); // names only, never values
     res.json({ ok: true, restarting: true, changed: r.changed });
     restartSoon('new settings');
+  });
+
+  // ------------------------------------------------- //
+  // | Home Assistant's calendars, the old one kept | //
+  // ------------------------------------------------- //
+  // A board connected to Home Assistant after the fact can read its        //
+  // calendars instead of its own account's. The account's settings (and   //
+  // password) stay as they were, switched off, and calendarBefore says    //
+  // what to switch back to. Calendar links are never touched.             //
+  type Before = { provider: string; at: string };
+  app.get('/api/board-settings/ha-switch', async (_req, res) => {
+    if (!calendarSwitch) return res.status(404).json({ error: 'Not on this board' });
+    const before = calendarSwitch.kv.get<Before>('calendarBefore');
+    const { provider, pairs } = calendarSwitch;
+    try {
+      res.json({ provider, before, pairs: provider !== 'homeassistant' && pairs ? await pairs() : [] });
+    } catch (e) {
+      res.status(502).json({ error: (e as Error).message });
+    }
+  });
+  app.post('/api/board-settings/ha-switch', (req, res) => {
+    if (!calendarSwitch?.pairs || calendarSwitch.provider === 'homeassistant')
+      return res.status(409).json({ error: 'The board already reads Home Assistant’s calendars, or isn’t connected' });
+    const r = settings.save({
+      CALENDAR_PROVIDER: 'homeassistant',
+      HA_CALENDARS: JSON.stringify((req.body || {}).calendars ?? null)
+    });
+    if ('errors' in r) return res.status(400).json({ error: 'Some settings need fixing', errors: r.errors });
+    calendarSwitch.kv.set('calendarBefore', { provider: calendarSwitch.provider, at: new Date().toISOString() });
+    audit(req, 'settings.changed', { target: 'board settings', detail: 'calendars: Home Assistant’s' });
+    res.json({ ok: true, restarting: true });
+    restartSoon('Home Assistant’s calendars');
+  });
+  app.post('/api/board-settings/ha-switch-back', (req, res) => {
+    const before = calendarSwitch?.kv.get<Before>('calendarBefore');
+    if (!calendarSwitch || !before) return res.status(409).json({ error: 'Nothing to switch back to' });
+    const r = settings.save({ CALENDAR_PROVIDER: before.provider });
+    if ('errors' in r) return res.status(400).json({ error: 'Some settings need fixing', errors: r.errors });
+    calendarSwitch.kv.set('calendarBefore', null);
+    audit(req, 'settings.changed', { target: 'board settings', detail: `calendars: back to ${before.provider}` });
+    res.json({ ok: true, restarting: true });
+    restartSoon('the board’s own calendar again');
   });
 
   // --------------------- //

@@ -127,3 +127,67 @@ test('starts with Home Assistant unreachable', async () => {
     await b.stop();
   }
 });
+
+// ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
+// ----------------------------------------------------------- //
+// | Connected after the fact: Home Assistant's calendars    | //
+// | take over, the board's own kept to switch back          | //
+// ----------------------------------------------------------- //
+test('switching to Home Assistant’s calendars keeps the old one, to switch back', async () => {
+  const P = PORT + 2,
+    at = `http://127.0.0.1:${P}`;
+  // a board on its own CalDAV calendar ("Family"), which it can't reach just now, so it pairs by name
+  let b = await startServer(P, {
+    HOLIDAYS: 'none',
+    HA_URL: `http://127.0.0.1:${HA}`,
+    HA_TOKEN: 'test',
+    CALDAV_URL: 'http://127.0.0.1:1/',
+    CALDAV_USER: 'u',
+    CALDAV_PASSWORD: 'app-password',
+    CALDAV_CALENDAR: 'Family'
+  });
+  const { DatabaseSync } = await import('node:sqlite');
+  const path = await import('node:path');
+  const saved = () => {
+    const db = new DatabaseSync(path.join(b.data, 'chalkboard.db'), { readOnly: true });
+    const get = (k: string) =>
+      (db.prepare('SELECT data FROM kv WHERE key = ?').get(k) as { data: string } | undefined)?.data;
+    const r = { settings: JSON.parse(get('settings') || '{}'), before: get('calendarBefore') };
+    db.close();
+    return r;
+  };
+  try {
+    assert.ok(b.up, b.output());
+    assert.ok([401, 403].includes((await fetch(at + '/api/board-settings/ha-switch')).status), 'admins only');
+    const a = client(at, (await makeAdmin(at, b.data)).cookie);
+    const offer = await (await a.api('/api/board-settings/ha-switch')).json();
+    assert.equal(offer.provider, 'caldav');
+    assert.deepEqual(
+      offer.pairs.map((p: { board: string; ha: string | null }) => [p.board, p.ha]),
+      [['main', 'calendar.family']]
+    );
+    const r = await a.post('/api/board-settings/ha-switch', {
+      calendars: [{ id: 'calendar.family', name: 'Family', color: '#9CC9E6', main: true }]
+    });
+    assert.equal(r.status, 200, await r.clone().text());
+    assert.equal((await r.json()).restarting, true);
+    await b.exited;
+    let s = saved();
+    assert.equal(s.settings.CALENDAR_PROVIDER, 'homeassistant');
+    assert.match(s.settings.CALDAV_PASSWORD, /^k1:/, 'the old calendar’s password is kept, sealed');
+    assert.equal(JSON.parse(s.before!).provider, 'caldav');
+
+    b = await startServer(P, {}, b.data);
+    assert.ok(b.up, b.output());
+    const now = await (await a.api('/api/board-settings/ha-switch')).json();
+    assert.equal(now.provider, 'homeassistant');
+    assert.equal(now.before.provider, 'caldav', 'the console offers ↩︎ Switch back');
+    assert.equal((await a.post('/api/board-settings/ha-switch-back', {})).status, 200);
+    await b.exited;
+    s = saved();
+    assert.equal(s.settings.CALENDAR_PROVIDER, 'caldav');
+    assert.equal(JSON.parse(s.before ?? 'null'), null, 'nothing left to switch back to');
+  } finally {
+    await b.stop();
+  }
+});

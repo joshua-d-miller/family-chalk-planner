@@ -379,7 +379,8 @@ function assemble(opts: StartOptions, live: Live, stillAllowed: (req: Req) => bo
     proxySeen: who.proxySeen,
     keyInfo,
     audit: who.audit,
-    connected: false // the demo has no Home Assistant
+    connected: false, // the demo has no Home Assistant
+    calendarSwitch: null
   });
   updates.setup({ app, db, dataDir: DATA_DIR, version: VERSION, updater: 'demo', audit: who.audit });
   live.serve(app, { version: () => VERSION, stillAllowed });

@@ -154,6 +154,7 @@ import * as motion from './motion.ts';
 import * as pantry from './pantry.ts';
 import * as media from './media.ts';
 import { haConnection } from './homeassistant.ts';
+import { pairsWithHa } from './calendar/match.ts';
 import { haApp } from './access/ingress.ts';
 import * as haTodos from './ha-todos.ts';
 import * as haAlerts from './haalerts.ts';
@@ -625,7 +626,25 @@ registerSettingsRoutes(app, {
   proxySeen: who.proxySeen,
   keyInfo,
   audit: who.audit,
-  connected: !!ha
+  connected: !!ha,
+  calendarSwitch: {
+    provider: cfg.calendar.provider,
+    kv,
+    pairs: ha
+      ? () => {
+          const ym = clock.today().slice(0, 7),
+            [y, m] = ym.split('-').map(Number);
+          const next = m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`;
+          return pairsWithHa({
+            ha,
+            eventsForMonth: calendar.eventsForMonth,
+            months: [ym, next],
+            main: cfg.calendar.calendarName || 'Calendar',
+            others: cfg.calendar.extraCalendars.map(c => c.name)
+          });
+        }
+      : null
+  }
 });
 updates.setup({ app, db, dataDir: DATA_DIR, version: VERSION, updater: ENV.UPDATER, audit: who.audit });
 live.serve(app, { version: site.boardVersion, stillAllowed: req => who.stillAllowed(req) });
