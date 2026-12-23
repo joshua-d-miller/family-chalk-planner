@@ -75,6 +75,16 @@ didn't write.
   lighter. Being told: a Home Assistant notification to each grown-up's phone (picked in ⚙️ Board), "tomorrow" as
   one evening message (6pm, changeable, never overnight); without Home Assistant, "new" in the rundown. Someone
   taken off the family list: what was theirs goes back to nobody. 🖨️ Print the month shows the faces too.
+- **3b. Closing the gaps from parts 0–2** (added 2026-12-23), built after part 3:
+  1. Switching to Home Assistant's calendars matches events in the board's time zone, whatever zone Home
+     Assistant is set to.
+  2. 🛒 on the strip and in the Notes column, as 🥫 Pantry has.
+  3. How much of each thing ("2 lb"), optional; Home Assistant's list keeps it as the item's description.
+  4. The list grouped by aisle; the board remembers each thing's aisle by its name.
+  5. 🎒 "To pack" in every grown-up's rundown, and a lunch given to someone in theirs (built with part 3).
+  6. Same as last time: a kid's last packed lunch in one tap.
+  7. Days off school (a holiday, a day the school menu has no lunch, or one marked "no school") aren't listed for
+     packing.
 - **4. ⚠️ Clashes, 🦷 due for, "Just the month".** A clash is one person with two timed events at once, marked on
   the day and in the rundowns, never a pop-up. Due for: check-ups that come round (the dentist every 6 months),
   a line in Reminders when none is on the calendar; nothing booked by itself. One button turns off the month's
