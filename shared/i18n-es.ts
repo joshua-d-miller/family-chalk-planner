@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Shared | i18n-es.ts
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-21
- Updated:   2026-12-15
+ Updated:   2026-12-23
 
  Purpose:
      The board in Spanish: each piece of English on the screens and in the
@@ -77,6 +77,9 @@
 
  1.6.0    2026-12-15   joshua    ▤ Minimal.
                         claude
+
+ 1.7.0    2026-12-23   joshua    Home Assistant from any install; switching
+                        claude    to its calendars and back.
 ===============================================================================
 */
 
@@ -1361,6 +1364,21 @@ const ES: Dict = {
   'Client secret': 'Secreto del cliente',
   'Sign-in return address (optional, HTTPS setups only — see the guide)':
     'Dirección de regreso del inicio de sesión (opcional, solo con HTTPS: consulta la guía)',
+  'Connect the board to your Home Assistant for its calendars, to-do lists, alerts, motion sensors and turning screens off. Signing in stays the board’s own. In Home Assistant: your profile → Security →':
+    'Conecta el tablero a tu Home Assistant para sus calendarios, listas de pendientes, alertas, sensores de movimiento y apagar las pantallas. Para entrar se sigue usando la cuenta del tablero. En Home Assistant: tu perfil → Seguridad →',
+  'Long-lived access tokens': 'Tokens de acceso de larga duración',
+  '→ Create token, and paste it here.': '→ Crear token, y pégalo aquí.',
+  'Home Assistant address': 'Dirección de Home Assistant',
+  'Long-lived access token': 'Token de acceso de larga duración',
+  'Home Assistant has these calendars too': 'Home Assistant también tiene estos calendarios',
+  '{0}: not in Home Assistant, so it won’t show until you add it there':
+    '{0}: no está en Home Assistant, así que no se verá hasta que lo añadas allí',
+  'Your own calendar account is kept, switched off, so you can switch back. Calendar links stay as they are.':
+    'Tu propia cuenta de calendario se guarda, apagada, para que puedas volver a ella. Los enlaces de calendario quedan como están.',
+  'Use Home Assistant’s calendars': 'Usar los calendarios de Home Assistant',
+  'The board reads Home Assistant’s calendars. Your own calendar account is kept, switched off.':
+    'El tablero lee los calendarios de Home Assistant. Tu propia cuenta de calendario se guarda, apagada.',
+  '↩︎ Switch back': '↩︎ Volver al de antes',
   'Home Assistant to-do lists': 'Listas de pendientes de Home Assistant',
   'Shown on the Chores page under the board’s own chores, and ticked off from there (Shopping List, Local To-do, Google Tasks…). Home Assistant keeps them.':
     'Se muestran en la página de Tareas, debajo de las tareas del tablero, y se marcan desde ahí (Lista de compras, Pendientes locales, Google Tasks…). Home Assistant las guarda.',

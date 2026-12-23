@@ -328,6 +328,16 @@ button:disabled{opacity:.5;cursor:default}
           <label for="bfGred">Sign-in return address (optional, HTTPS setups only — see the guide)</label><input id="bfGred" data-k="GOOGLE_REDIRECT_URI" autocomplete="off" spellcheck="false" placeholder="https://board.example/oauth/google/callback">
         </div>
       </div>
+      <div class="card" id="bfHaCard" hidden>
+        <h2>🏠 Home Assistant</h2>
+        <p class="dim">Connect the board to your Home Assistant for its calendars, to-do lists, alerts, motion sensors and turning screens off. Signing in stays the board’s own. In Home Assistant: your profile → Security → <b>Long-lived access tokens</b> → Create token, and paste it here.</p>
+        <div class="row">
+          <div><label for="bfHaUrl">Home Assistant address</label><input id="bfHaUrl" data-k="HA_URL" autocomplete="off" spellcheck="false" placeholder="http://homeassistant.local:8123"></div>
+          <div><label for="bfHaToken">Long-lived access token</label><input id="bfHaToken" type="password" data-k="HA_TOKEN" autocomplete="new-password"></div>
+        </div>
+        <div id="bfHaSwitch" hidden></div>
+        <div class="err" id="bfHaErr"></div>
+      </div>
       <div class="card" id="bfTodoCard" hidden>
         <h2>Home Assistant to-do lists</h2>
         <p class="dim">Shown on the Chores page under the board’s own chores, and ticked off from there (Shopping List, Local To-do, Google Tasks…). Home Assistant keeps them.</p>
@@ -814,6 +824,8 @@ button:disabled{opacity:.5;cursor:default}
       haAvail = null; drawHa();
       $('bfTodoCard').hidden = !d.homeAssistant; todoAvail = null; drawTodos();
       $('bfAlertCard').hidden = !d.homeAssistant; alertAvail = null; drawAlerts();
+      $('bfHaCard').hidden = !!d.haApp;
+      drawHaSwitch(d.homeAssistant && !d.haApp);
       bfSetProv(bfDefaultProv());
       bfPhotoShow();
       if ($('bfPick').value === 'picked') bfPickLoad().catch(function () {});
@@ -975,6 +987,36 @@ button:disabled{opacity:.5;cursor:default}
     ['keydown', 'paste', 'drop', 'cut'].forEach(function (ev) { inp.addEventListener(ev, function () { inp.dataset.typed = '1'; }); });
   });
   $('bfSave').addEventListener('click', function () { saveBoard().catch(function () {}); });
+
+  // ---- connected after the fact: Home Assistant's copies of the board's calendars, and switching back ----
+  function drawHaSwitch(on) {
+    var box = $('bfHaSwitch'); box.innerHTML = ''; box.hidden = !on; $('bfHaErr').textContent = '';
+    if (!on) return;
+    api('api/board-settings/ha-switch').then(function (r) {
+      var restarted = function () { $('bfHaErr').innerHTML = ''; $('bfHaErr').appendChild(el('span', 'ok', 'Saved. Restarting the board…')); setTimeout(loadBoard, 6000); };
+      if (r.before) {
+        box.appendChild(el('p', 'dim', 'The board reads Home Assistant’s calendars. Your own calendar account is kept, switched off.'));
+        var back = el('button', '', '↩︎ Switch back'); back.id = 'bfHaBack';
+        back.addEventListener('click', function () { busy(back, api('api/board-settings/ha-switch-back', {})).then(restarted, function (e) { $('bfHaErr').textContent = e.message; }); });
+        box.appendChild(back);
+        return;
+      }
+      var found = r.pairs.filter(function (p) { return p.ha; });
+      if (!found.length) return;
+      box.appendChild(el('h3', '', 'Home Assistant has these calendars too'));
+      var list = el('ul', 'dim');
+      r.pairs.forEach(function (p) { list.appendChild(el('li', '', p.ha ? p.name + ' → ' + p.haName : p.name + ': not in Home Assistant, so it won’t show until you add it there')); });
+      box.appendChild(list);
+      box.appendChild(el('p', 'dim', 'Your own calendar account is kept, switched off, so you can switch back. Calendar links stay as they are.'));
+      var use = el('button', 'go', 'Use Home Assistant’s calendars'); use.id = 'bfHaUse';
+      use.addEventListener('click', function () {
+        var hasMain = found.some(function (p) { return p.board === 'main'; });
+        var cals = found.map(function (p, i) { return { id: p.ha, name: p.haName, color: PALETTE[i % PALETTE.length], main: hasMain ? p.board === 'main' : i === 0 }; });
+        busy(use, api('api/board-settings/ha-switch', { calendars: cals })).then(restarted, function (e) { $('bfHaErr').textContent = e.message; });
+      });
+      box.appendChild(use);
+    }).catch(function (e) { $('bfHaErr').textContent = e.message; });
+  }
   // save ⚙️ Board's fields; resolves once the board is running with them (or nothing changed)
   function saveBoard() {
     return new Promise(function (done, failed) {
