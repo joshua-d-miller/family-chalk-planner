@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Server | Calendar | ical.ts
 ===============================================================================
- Version:   0.13.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-06
- Updated:   2026-11-06
+ Updated:   2026-12-23
 
  Purpose:
      iCalendar (the format CalDAV servers and calendar links use): reading
@@ -25,6 +25,9 @@
  -------   ----------   -------   --------------------------------------------
  0.13.0    2026-11-06   joshua    The calendar in its own TypeScript modules
                         claude    (server/calendar/).
+
+ 1.7.0    2026-12-23   joshua    Each event's UID, and a repeating one's own
+                        claude    date (who's taking it).
 ===============================================================================
 */
 
@@ -70,6 +73,8 @@ export interface BoardEvent {
   cal?: string; // another calendar's name
   calColor?: string;
   readOnly?: boolean;
+  uid?: string; // who's taking it is kept by these (shared/taking.ts)
+  occ?: string; // a repeating one: this one's own date (YYYY-MM-DD, as first planned, so moving it keeps it)
 }
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
@@ -169,6 +174,10 @@ export function makeIcal(clock: Clock) {
           const be = toBoardEvent(det.item.summary || title, det.startDate, det.endDate);
           if (ref) be.ref = { ...ref, rid: det.recurrenceId.toICALString() };
           be.recurring = true;
+          be.uid = ev.uid;
+          be.occ = det.recurrenceId.isDate
+            ? dateOf(det.recurrenceId)
+            : clock.zoned(det.recurrenceId.toJSDate()).dateStr;
           out.push(be);
         }
       } else {
@@ -176,6 +185,7 @@ export function makeIcal(clock: Clock) {
         const be = toBoardEvent(title, ev.startDate, ev.endDate);
         if (ref) be.ref = { ...ref, rid: null };
         be.recurring = false;
+        if (ev.uid) be.uid = ev.uid;
         out.push(be);
       }
     }

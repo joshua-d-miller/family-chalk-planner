@@ -188,6 +188,9 @@
 
  1.7.0    2026-12-23   joshua    Packed lunches.
                         claude
+
+ 1.7.0    2026-12-23   joshua    Who's taking what.
+                        claude
 ===============================================================================
 */
 
@@ -812,6 +815,7 @@ export function setup(
     '/packed', // 🎒 packed lunches (server/packed.ts)
     '/packed/check',
     '/packed/shop',
+    '/taking', // 🙋 who's taking an event (server/taking.ts)
     '/right-pages',
     '/favorites', // a view-only screen (the wall) has no strip, so it never sends any
     '/notesbottom', // (the wall's is set in the admin console)

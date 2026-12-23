@@ -35,7 +35,7 @@
 
 import type { Express } from 'express';
 import type { DatabaseSync } from 'node:sqlite';
-import { addDays, isDate } from './dates.ts';
+import { addDays, isRealDay as isDay } from './dates.ts';
 import { same } from './shopping.ts';
 import type * as shopping from './shopping.ts';
 
@@ -53,9 +53,6 @@ const item = (v: unknown) =>
     .trim()
     .slice(0, 80);
 const MAX_DAYS = 31;
-// a real day (isDate() only checks its shape: 2027-13-01 looks like one)
-const isDay = (v: unknown): v is string =>
-  isDate(v) && !isNaN(Date.parse(v + 'T00:00:00Z')) && new Date(v + 'T00:00:00Z').toISOString().startsWith(v);
 
 export function setup({
   app,

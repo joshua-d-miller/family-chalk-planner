@@ -52,6 +52,9 @@
 
  1.7.0    2026-12-23   joshua    Packed lunches.
                         claude
+
+ 1.7.0    2026-12-23   joshua    Who's taking what.
+                        claude
 ===============================================================================
 */
 
@@ -227,6 +230,16 @@ export const STEPS: Step[] = [
       db.exec(`
         CREATE TABLE packed (kid TEXT NOT NULL, date TEXT NOT NULL, items TEXT NOT NULL,
           packed INTEGER NOT NULL DEFAULT 0, who TEXT, PRIMARY KEY (kid, date));
+      `);
+    }
+  },
+  {
+    // 1.7.0: 🙋 who's taking each event (server/taking.ts), and who each signed-in person is ("I'm…")
+    name: 'who is taking what',
+    run(db) {
+      db.exec(`
+        CREATE TABLE taking (key TEXT PRIMARY KEY, who TEXT NOT NULL, by TEXT, at INTEGER NOT NULL);
+        CREATE TABLE me (account TEXT PRIMARY KEY, person TEXT NOT NULL);
       `);
     }
   }

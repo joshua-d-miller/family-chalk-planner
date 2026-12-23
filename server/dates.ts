@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Server | dates.ts
 ===============================================================================
- Version:   0.13.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-06
- Updated:   2026-11-07
+ Updated:   2026-12-23
 
  Purpose:
      Dates and times as the board shows them: everything is in the board's
@@ -37,6 +37,9 @@
 
                                   Daylight saving and time zone tests; the
                                   newest libraries and CI actions.
+
+ 1.7.0    2026-12-23   joshua    isRealDay(): a day that's on the calendar.
+                        claude
 ===============================================================================
 */
 
@@ -216,5 +219,8 @@ export type Clock = ReturnType<typeof makeClock>;
 // What screens send: a month 'YYYY-MM' or a day 'YYYY-MM-DD'                //
 export const isYm = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(s);
 export const isDate = (s: unknown): s is string => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s);
+// a day that's on the calendar (isDate() only checks its shape: 2027-13-01 looks like one)
+export const isRealDay = (s: unknown): s is string =>
+  isDate(s) && !isNaN(Date.parse(s + 'T00:00:00Z')) && new Date(s + 'T00:00:00Z').toISOString().startsWith(s);
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //

@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Server | Calendar | source.ts
 ===============================================================================
- Version:   1.2.8
+ Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-06
- Updated:   2026-11-24
+ Updated:   2026-12-23
 
  Purpose:
      The family's calendar: any CalDAV server (iCloud, Nextcloud,
@@ -55,6 +55,9 @@
 
                                   A calendar problem goes into the log
                                   without line breaks (oneLine()).
+
+ 1.7.0    2026-12-23   joshua    Home Assistant's events: their UID and a
+                        claude    repeating one's own date.
 ===============================================================================
 */
 
@@ -392,6 +395,12 @@ export function createCalendarSource(
       };
     }
     be.recurring = !!(e.rrule || e.recurrence_id);
+    if (e.uid) be.uid = e.uid;
+    // shortcut: a timed RECURRENCE-ID ("20270111T210000Z") is read as its date as written, not in the board's
+    // time zone; fine unless Home Assistant's calendar is in a zone far from the board's
+    const rid = /^(\d{4})(\d{2})(\d{2})/.exec(e.recurrence_id || '');
+    if (rid) be.occ = `${rid[1]}-${rid[2]}-${rid[3]}`;
+    else if (be.recurring) be.occ = be.start;
     // it can be changed from the board if its calendar can change events, or (one that doesn't repeat)
     // delete and add them, which is how a change is made there
     const canChange = !!cal && (cal.canUpdate || (!be.recurring && cal.canCreate && cal.canDelete));
