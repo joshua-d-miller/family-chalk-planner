@@ -99,3 +99,15 @@ test('a certificate Home Assistant made itself: use its http:// address at home'
     'Couldn’t reach Home Assistant at that address'
   );
 });
+
+test('a typed address goes through the board’s safe fetch: a redirect to a metadata address is refused', async () => {
+  const http = await import('node:http');
+  const srv = http.createServer((_q, r) => r.writeHead(302, { Location: 'http://169.254.169.254/latest' }).end());
+  await new Promise<void>(ok => srv.listen(5991, '127.0.0.1', ok));
+  try {
+    const c = haConnection({ HA_URL: `http://127.0.0.1:5991`, HA_TOKEN: 'x' });
+    await assert.rejects(c!.ha.todoLists(), { message: 'That isn’t an address the board fetches from' });
+  } finally {
+    srv.close();
+  }
+});

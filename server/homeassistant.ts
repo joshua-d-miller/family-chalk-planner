@@ -44,7 +44,7 @@
 ===============================================================================
 */
 
-import { checkedAddress } from './address.ts';
+import { checkedAddress, safeFetch } from './address.ts';
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
 // --------- //
@@ -102,22 +102,25 @@ const CREATE = 1,
 export function makeHomeAssistant({
   token,
   api = 'http://supervisor/core/api',
-  ws = 'ws://supervisor/core/websocket'
+  ws = 'ws://supervisor/core/websocket',
+  safe = false
 }: {
   token: string;
   api?: string;
   ws?: string;
+  safe?: boolean; // an address an admin typed: through safeFetch() (where its name leads, every redirect)
 }) {
   // ---------- //
   // | REST | //
   // ---------- //
   async function rest<T>(p: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
-    const r = await fetch(api + p, {
+    const req = {
       method: init.method || 'GET',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       body: init.body === undefined ? undefined : JSON.stringify(init.body),
       signal: AbortSignal.timeout(20000)
-    });
+    };
+    const r = safe ? await safeFetch(api + p, req) : await fetch(api + p, req);
     if (r.status === 401) throw new Error('Home Assistant didn’t accept the token');
     if (!r.ok)
       throw new Error(`Home Assistant answered ${r.status}${p.startsWith('/calendars/') ? ' for that calendar' : ''}`);
@@ -419,5 +422,5 @@ export function haConnection(
   if (!base) return null;
   const api = base.replace(/\/$/, '') + '/api',
     ws = api.replace(/^http/, 'ws') + '/websocket';
-  return { ha: makeHomeAssistant({ token: env.HA_TOKEN, api, ws }), app: false, api, ws };
+  return { ha: makeHomeAssistant({ token: env.HA_TOKEN, api, ws, safe: true }), app: false, api, ws };
 }
