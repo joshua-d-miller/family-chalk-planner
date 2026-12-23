@@ -47,6 +47,9 @@
 
  1.7.0    2026-12-23   joshua    Home Assistant's calendars on a board
                         claude    connected with an address and token.
+
+ 1.7.0    2026-12-23   joshua    The shopping list's Home Assistant list.
+                        claude
 ===============================================================================
 */
 
@@ -96,6 +99,7 @@ export function readConfig(env: NodeJS.ProcessEnv, appDir: string, dataDir: stri
   const cfg = {
     port: num(env.PORT, 3002),
     haTodoLists: jsonList<{ id: string; name: string }>(env.HA_TODO_LISTS), // the Home Assistant app: on the Chores page
+    haShoppingList: /^todo\.[a-z0-9_]{1,200}$/.test(env.HA_SHOPPING_LIST || '') ? env.HA_SHOPPING_LIST! : '', // 🛒
     haAlerts: jsonList<{ entity: string; state: string; text: string }>(env.HA_ALERTS), // the app: alerts on the board
     bind: env.BIND || '0.0.0.0',
     backupDir: env.BACKUP_DIR || path.join(dataDir, 'backup'), // snapshots, the key, and uploads (media/)

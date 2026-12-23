@@ -41,6 +41,9 @@
 
  1.7.0    2026-12-23   joshua    Its version (/api/config), for Check
                         claude    connections.
+
+ 1.7.0    2026-12-23   joshua    Adding to a to-do list and clearing its
+                        claude    ticked items.
 ===============================================================================
 */
 
@@ -221,6 +224,24 @@ export function start(port: number) {
       req.on('data', d => (body += d));
       req.on('end', () => {
         st.calls.push(`${power[1]} ${JSON.parse(body || '{}').entity_id}`);
+        json(200, []);
+      });
+      return;
+    }
+    if (/^\/api\/services\/todo\/(add_item|remove_completed_items)$/.test(url.pathname) && req.method === 'POST') {
+      let body = '';
+      req.on('data', d => (body += d));
+      req.on('end', () => {
+        const b = JSON.parse(body || '{}');
+        const list = st.todos[b.entity_id];
+        if (!list) return json(400, { message: 'Entity not found' });
+        if (url.pathname.endsWith('add_item'))
+          list.items.push({
+            uid: 't-' + Math.random().toString(36).slice(2, 10),
+            summary: b.item,
+            status: 'needs_action'
+          });
+        else list.items = list.items.filter(i => i.status !== 'completed');
         json(200, []);
       });
       return;

@@ -525,7 +525,15 @@ motion.setup({
   ...(ENV.HA_RECONNECT_MS ? { reconnectMs: +ENV.HA_RECONNECT_MS } : {})
 });
 const inPantry = pantry.setup({ app, db, today: clock.today, broadcast });
-shopping.setup({ app, db, store: shopping.boardStore(db), ha: false, toPantry: inPantry.add, broadcast });
+const haShop = ha && cfg.haShoppingList ? shopping.haStore(ha, cfg.haShoppingList) : null;
+shopping.setup({
+  app,
+  db,
+  store: haShop || shopping.boardStore(db),
+  ha: !!haShop,
+  toPantry: inPantry.add,
+  broadcast
+});
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
 // -------------------------- //

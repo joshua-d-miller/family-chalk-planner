@@ -39,6 +39,7 @@
 import crypto from 'node:crypto';
 import type { Express } from 'express';
 import type { DatabaseSync } from 'node:sqlite';
+import type { HomeAssistant } from './homeassistant.ts';
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
 // ----------------------------- //
@@ -84,6 +85,19 @@ export function boardStore(db: DatabaseSync): ShopStore {
     add: async n => void q.add.run('s' + crypto.randomBytes(5).toString('hex'), n),
     check: async (id, done) => void q.check.run(done ? 1 : 0, id),
     clear: async () => void q.clear.run()
+  };
+}
+
+// ------------------------------------------------------- //
+// | Home Assistant's to-do list (it keeps it: no copy here) | //
+// ------------------------------------------------------- //
+export function haStore(ha: HomeAssistant, entity: string): ShopStore {
+  return {
+    items: async () =>
+      (await ha.todoItems(entity)).map(i => ({ id: i.uid, name: i.summary, done: i.status === 'completed' })),
+    add: async n => void (await ha.addTodo(entity, n)),
+    check: async (id, done) => void (await ha.setTodo(entity, id, done)),
+    clear: async () => void (await ha.clearTodos(entity))
   };
 }
 

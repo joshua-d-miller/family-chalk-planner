@@ -41,6 +41,9 @@
 
  1.7.0    2026-12-23   joshua    Which Home Assistant: the app's own, or an
                         claude    address and token typed in the console.
+
+ 1.7.0    2026-12-23   joshua    Adding to a to-do list and clearing its
+                        claude    ticked items (the shopping list).
 ===============================================================================
 */
 
@@ -262,6 +265,11 @@ export function makeHomeAssistant({
       method: 'POST',
       body: { entity_id: entity, item: uid, status: done ? 'completed' : 'needs_action' }
     });
+  // the 🛒 shopping list (server/shopping.ts)
+  const addTodo = (entity: string, summary: string) =>
+    rest('/services/todo/add_item', { method: 'POST', body: { entity_id: entity, item: summary } });
+  const clearTodos = (entity: string) =>
+    rest('/services/todo/remove_completed_items', { method: 'POST', body: { entity_id: entity } });
 
   // ---------------------------------- //
   // | Motion sensors, as they turn on | //
@@ -381,7 +389,9 @@ export function makeHomeAssistant({
     deleteEvent,
     todoLists,
     todoItems,
-    setTodo
+    setTodo,
+    addTodo,
+    clearTodos
   };
 }
 export type HomeAssistant = ReturnType<typeof makeHomeAssistant>;

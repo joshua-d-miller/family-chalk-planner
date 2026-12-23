@@ -96,3 +96,56 @@ test('a screen that only views can’t change the list', async () => {
   const anon = client(at, '');
   assert.notEqual((await anon.post('/api/shopping/item', { name: 'Eggs' })).status, 200);
 });
+
+// ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
+// ------------------------------------------------------------- //
+// | With Home Assistant: its to-do list is the list, not a copy | //
+// ------------------------------------------------------------- //
+test('Home Assistant’s list is the list: read, add, tick, clear — kept there, not on the board', async () => {
+  const mockHa = await import('./mock-homeassistant.ts');
+  const ha = await mockHa.start(5969);
+  ha.state().todos['todo.shopping_list'] = {
+    name: 'Shopping List',
+    items: [{ uid: 't-eggs', summary: 'Eggs', status: 'needs_action' }]
+  };
+  const P = 3970,
+    at2 = `http://127.0.0.1:${P}`;
+  const b = await startServer(P, {
+    HOLIDAYS: 'none',
+    HA_URL: 'http://127.0.0.1:5969',
+    HA_TOKEN: 'test',
+    HA_SHOPPING_LIST: 'todo.shopping_list'
+  });
+  try {
+    const a = client(at2, (await makeAdmin(at2, b.data)).cookie);
+    const get = async () => (await (await a.api('/api/shopping')).json()) as { items: Item[]; ha: boolean };
+    assert.deepEqual(await get(), { items: [{ id: 't-eggs', name: 'Eggs', done: false }], ha: true });
+    await a.post('/api/shopping/item', { name: 'eggs' }); // there already
+    await a.post('/api/shopping/item', { name: 'Bread' });
+    const kept = ha.state().todos['todo.shopping_list'].items;
+    assert.deepEqual(
+      kept.map(i => i.summary),
+      ['Eggs', 'Bread']
+    );
+    assert.equal((await a.post('/api/shopping/check', { id: 't-eggs', done: true, pantry: true })).status, 200);
+    assert.equal(kept[0].status, 'completed');
+    const pantry = await (await a.api('/api/pantry')).json();
+    assert.ok(pantry.items.some((p: { name: string }) => p.name === 'Eggs'));
+    await a.post('/api/shopping/clear', {});
+    assert.deepEqual(
+      ha.state().todos['todo.shopping_list'].items.map(i => i.summary),
+      ['Bread']
+    );
+    const db = new (await import('node:sqlite')).DatabaseSync(b.data + '/chalkboard.db');
+    assert.equal((db.prepare('SELECT COUNT(*) AS n FROM shopping').get() as { n: number }).n, 0, 'no copy');
+    db.close();
+    // Home Assistant away: said plainly
+    ha.server.close();
+    ha.server.closeAllConnections();
+    const r = await a.api('/api/shopping');
+    assert.equal(r.status, 502);
+  } finally {
+    await b.stop();
+    ha.server.close();
+  }
+});

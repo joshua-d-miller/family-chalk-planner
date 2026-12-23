@@ -74,6 +74,9 @@
 
  1.7.0    2026-12-23   joshua    Home Assistant's address and token, for a
                         claude    board that isn't its app.
+
+ 1.7.0    2026-12-23   joshua    The Home Assistant to-do list that is the
+                        claude    shopping list.
 ===============================================================================
 */
 
@@ -150,6 +153,8 @@ export const FIELDS: Record<string, Field> = {
     check: v =>
       jsonList(v, c => typeof c.id === 'string' && /^todo\.[a-z0-9_]{1,200}$/.test(c.id) && isName(c.name, 100))
   },
+  // 🛒 the shopping list is this Home Assistant to-do list (todo.…); empty: the board keeps its own
+  HA_SHOPPING_LIST: { type: 'text', max: 210 },
   // the Home Assistant app: alerts on the board while an entity is in a state: [{ entity, state, text }]
   HA_ALERTS: {
     type: 'json',
