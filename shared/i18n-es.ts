@@ -1158,7 +1158,12 @@ const ES: Dict = {
   'Home Assistant didn’t take it:': 'Home Assistant no lo aceptó:',
   'Only in the Home Assistant app': 'Solo en la app de Home Assistant',
   'Home Assistant didn’t answer:': 'Home Assistant no respondió:',
-  'Home Assistant didn’t accept the app’s token': 'Home Assistant no aceptó el token de la app',
+  'Home Assistant didn’t accept the token': 'Home Assistant no aceptó el token',
+  'Connected (Home Assistant {0})': 'Conectado (Home Assistant {0})',
+  'Home Assistant’s certificate isn’t trusted: use its http:// address on your home network':
+    'El certificado de Home Assistant no es de confianza: usa su dirección http:// en la red de tu casa',
+  'Couldn’t reach Home Assistant at that address': 'No se pudo llegar a Home Assistant en esa dirección',
+  'The board isn’t connected to Home Assistant': 'El tablero no está conectado a Home Assistant',
   'Home Assistant answered {0}{1}': 'Home Assistant respondió {0}{1}',
   'Home Assistant didn’t answer': 'Home Assistant no respondió',
   'Couldn’t reach Home Assistant': 'No se pudo llegar a Home Assistant',

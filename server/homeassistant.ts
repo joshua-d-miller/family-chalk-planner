@@ -361,7 +361,10 @@ export function makeHomeAssistant({
   // a service call: { domain: 'homeassistant', name: 'turn_off', data: { entity_id } }
   const service = (domain: string, name: string, data: Record<string, unknown>) =>
     rest(`/services/${domain}/${name}`, { method: 'POST', body: data });
+  // its version, for Check connections
+  const config = () => rest<{ version: string }>('/config');
   return {
+    config,
     service,
     watchOn,
     binarySensors,
@@ -379,6 +382,17 @@ export function makeHomeAssistant({
   };
 }
 export type HomeAssistant = ReturnType<typeof makeHomeAssistant>;
+
+// What went wrong talking to Home Assistant, in plain words (Check connections): a certificate it made itself
+// (https:// at home) isn't one the board can trust, so its http:// address is the one to use there.
+const CERT = ['SELF_SIGNED_CERT_IN_CHAIN', 'DEPTH_ZERO_SELF_SIGNED_CERT', 'UNABLE_TO_VERIFY_LEAF_SIGNATURE'];
+export function haProblem(e: Error): string {
+  const code = (e.cause as { code?: string } | undefined)?.code || '';
+  if (CERT.includes(code))
+    return 'Home Assistant’s certificate isn’t trusted: use its http:// address on your home network';
+  if (e.message === 'fetch failed') return 'Couldn’t reach Home Assistant at that address';
+  return e.message;
+}
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
 // ------------------------------- //

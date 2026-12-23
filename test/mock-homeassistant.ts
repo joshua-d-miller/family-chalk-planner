@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Tests | mock-homeassistant.ts
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-14
- Updated:   2026-12-15
+ Updated:   2026-12-23
 
  Purpose:
      A pretend Home Assistant, as the board sees it through the
@@ -38,6 +38,9 @@
 
  1.6.0    2026-12-15   joshua    Entities that change state, for alerts.
                         claude
+
+ 1.7.0    2026-12-23   joshua    Its version (/api/config), for Check
+                        claude    connections.
 ===============================================================================
 */
 
@@ -176,6 +179,7 @@ export function start(port: number) {
     const json = (code: number, o: unknown) =>
       res.writeHead(code, { 'Content-Type': 'application/json' }).end(JSON.stringify(o));
     if (!authed(req.headers.authorization)) return json(401, { message: 'Unauthorized' });
+    if (url.pathname === '/api/config') return json(200, { version: '2026.12.0', time_zone: 'America/New_York' });
     if (url.pathname === '/api/states') {
       return json(200, [
         ...Object.entries(st.calendars).map(([id, c]) => ({

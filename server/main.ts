@@ -592,7 +592,8 @@ registerCheck({
     return !!(c.user && c.password && c.calendarName);
   },
   photos: photoChecks.check,
-  outage
+  outage,
+  ha
 });
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //

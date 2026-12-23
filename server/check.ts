@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Server | check.ts
 ===============================================================================
- Version:   1.1.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-17
- Updated:   2026-11-17
+ Updated:   2026-12-23
 
  Purpose:
      Check connections (admin console → ⚙️ Board): is everything the board
@@ -34,6 +34,9 @@
  -------   ----------   -------   --------------------------------------------
  1.1.0    2026-11-17   joshua    New file.
                         claude
+
+ 1.7.0    2026-12-23   joshua    Home Assistant, when the board is connected
+                        claude    to it.
 ===============================================================================
 */
 
@@ -41,6 +44,8 @@ import type { Express } from 'express';
 import { addDays } from './dates.ts';
 import type { Clock } from './dates.ts';
 import type { CalendarSource } from './calendar/source.ts';
+import { haProblem } from './homeassistant.ts';
+import type { HomeAssistant } from './homeassistant.ts';
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
 // ------------------ //
@@ -63,7 +68,8 @@ export function registerCheck({
   clock,
   calendarSetUp,
   photos,
-  outage
+  outage,
+  ha
 }: {
   app: Express;
   source: CalendarSource;
@@ -71,6 +77,7 @@ export function registerCheck({
   calendarSetUp: () => boolean;
   photos: () => Promise<Check>; // server/photos/photos.ts: reads the album now
   outage: () => Promise<string | null>; // server/outages.ts
+  ha: HomeAssistant | null; // when the board is connected to Home Assistant
 }) {
   app.post('/api/board-settings/check', async (req, res) => {
     const write = (req.body || {}).write === true;
@@ -126,8 +133,22 @@ export function registerCheck({
       out.push({ name: 'Photos', ok: false, detail: (e as Error).message });
     }
 
+    // ------------------ //
+    // | Home Assistant | //
+    // ------------------ //
+    if (ha)
+      try {
+        out.push({
+          name: 'Home Assistant',
+          ok: true,
+          detail: `Connected (Home Assistant ${(await ha.config()).version})`
+        });
+      } catch (e) {
+        out.push({ name: 'Home Assistant', ok: false, detail: haProblem(e as Error) });
+      }
+
     // a calendar problem: does Apple or Google say why?
-    const failing = out.some(c => c.ok === false && c.name !== 'Photos');
+    const failing = out.some(c => c.ok === false && c.name !== 'Photos' && c.name !== 'Home Assistant');
     res.json({ checks: out, outage: failing ? await outage() : null });
   });
 }

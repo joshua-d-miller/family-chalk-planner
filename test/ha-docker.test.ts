@@ -191,3 +191,32 @@ test('switching to Home Assistant’s calendars keeps the old one, to switch bac
     await b.stop();
   }
 });
+
+// ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
+// ---------------------------------------- //
+// | Check connections: Home Assistant too | //
+// ---------------------------------------- //
+const haLine = async (who: ReturnType<typeof client>) =>
+  (await (await who.post('/api/board-settings/check', {})).json()).checks.find(
+    (c: { name: string }) => c.name === 'Home Assistant'
+  );
+
+test('Check connections says the board reaches Home Assistant, and which version', async () => {
+  const line = await haLine(admin);
+  assert.equal(line?.ok, true);
+  assert.match(line.detail, /Connected \(Home Assistant 2026\.12\.0\)/);
+});
+
+test('Check connections says when Home Assistant refuses the token', async () => {
+  const P = PORT + 3,
+    at = `http://127.0.0.1:${P}`;
+  const b = await startServer(P, { HOLIDAYS: 'none', HA_URL: `http://127.0.0.1:${HA}`, HA_TOKEN: 'revoked' });
+  try {
+    const a = client(at, (await makeAdmin(at, b.data)).cookie);
+    const line = await haLine(a);
+    assert.equal(line?.ok, false);
+    assert.equal(line.detail, 'Home Assistant didn’t accept the token');
+  } finally {
+    await b.stop();
+  }
+});

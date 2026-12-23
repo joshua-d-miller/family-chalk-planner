@@ -369,7 +369,8 @@ function assemble(opts: StartOptions, live: Live, stillAllowed: (req: Req) => bo
       return !!(c.user && c.password && c.calendarName);
     },
     photos: photoChecks.check,
-    outage
+    outage,
+    ha: null
   });
   registerSettingsRoutes(app, {
     settings: boardSettings,

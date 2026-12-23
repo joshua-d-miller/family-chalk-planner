@@ -27,7 +27,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert';
-import { haConnection } from '../server/homeassistant.ts';
+import { haConnection, haProblem } from '../server/homeassistant.ts';
 import * as mockHa from './mock-homeassistant.ts';
 
 const HA = 5977;
@@ -80,4 +80,22 @@ test('a refused token says so', async () => {
   } finally {
     ha.server.close();
   }
+});
+
+test('a certificate Home Assistant made itself: use its http:// address at home', () => {
+  for (const code of ['SELF_SIGNED_CERT_IN_CHAIN', 'DEPTH_ZERO_SELF_SIGNED_CERT', 'UNABLE_TO_VERIFY_LEAF_SIGNATURE']) {
+    const e = new TypeError('fetch failed', { cause: Object.assign(new Error('x'), { code }) });
+    assert.equal(
+      haProblem(e),
+      'Home Assistant’s certificate isn’t trusted: use its http:// address on your home network'
+    );
+  }
+  assert.equal(
+    haProblem(new Error('Home Assistant didn’t accept the token')),
+    'Home Assistant didn’t accept the token'
+  );
+  assert.equal(
+    haProblem(new TypeError('fetch failed', { cause: Object.assign(new Error('x'), { code: 'ECONNREFUSED' }) })),
+    'Couldn’t reach Home Assistant at that address'
+  );
 });
