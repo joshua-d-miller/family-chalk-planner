@@ -182,6 +182,9 @@
 
  1.7.0    2026-12-23   joshua    Home Assistant's people and their roles stay
                         claude    the app's, on a board connected by token too.
+
+ 1.7.0    2026-12-23   joshua    The shopping list.
+                        claude
 ===============================================================================
 */
 
@@ -798,6 +801,11 @@ export function setup(
     '/pantry',
     '/pantry/item',
     '/pantry/item/delete',
+    '/shopping/item', // 🛒 the shopping list (server/shopping.ts)
+    '/shopping/check',
+    '/shopping/clear',
+    '/shopping/from-meals',
+    '/meals/ingredients',
     '/right-pages',
     '/favorites', // a view-only screen (the wall) has no strip, so it never sends any
     '/notesbottom', // (the wall's is set in the admin console)

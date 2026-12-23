@@ -113,6 +113,9 @@
 
  1.7.0    2026-12-23   joshua    Home Assistant on a board that isn't its app
                         claude    (an address and token), not only as the app.
+
+ 1.7.0    2026-12-23   joshua    The shopping list.
+                        claude
 ===============================================================================
 */
 
@@ -152,6 +155,7 @@ import * as chalkNotes from './chalknotes.ts';
 import * as screenPower from './screenpower.ts';
 import * as motion from './motion.ts';
 import * as pantry from './pantry.ts';
+import * as shopping from './shopping.ts';
 import * as media from './media.ts';
 import { haConnection } from './homeassistant.ts';
 import { pairsWithHa } from './calendar/match.ts';
@@ -520,7 +524,8 @@ motion.setup({
   wakeNow: power.wakeNow,
   ...(ENV.HA_RECONNECT_MS ? { reconnectMs: +ENV.HA_RECONNECT_MS } : {})
 });
-pantry.setup({ app, db, today: clock.today, broadcast });
+const inPantry = pantry.setup({ app, db, today: clock.today, broadcast });
+shopping.setup({ app, db, store: shopping.boardStore(db), ha: false, toPantry: inPantry.add, broadcast });
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
 // -------------------------- //

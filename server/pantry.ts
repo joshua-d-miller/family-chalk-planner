@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Server | pantry.ts
 ===============================================================================
- Version:   0.13.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-07
- Updated:   2026-11-07
+ Updated:   2026-12-23
 
  Purpose:
      Pantry: what food is in the house and where (pantry, fridge, freezer,
@@ -28,6 +28,9 @@
  0.13.0    2026-11-07   joshua    Reminders, timers, the pantry and the right-
                         colby     hand column's pages (server).
                         claude
+
+ 1.7.0    2026-12-23   joshua    What's bought on the shopping list goes in
+                        claude    the pantry.
 ===============================================================================
 */
 
@@ -131,6 +134,15 @@ export function setup({
     if (isId(id)) q.del.run(id);
     res.json(changed());
   });
+
+  // bought (🛒 the shopping list, server/shopping.ts): in the pantry today, or the one there bought again
+  return {
+    add(name: string) {
+      const had = (q.all.all() as unknown as PantryItem[]).find(i => i.name.toLowerCase() === name.toLowerCase());
+      put(cleanPantryItem(had ? { ...had, date: today() } : { name, loc: 'pantry' }, today()));
+      changed();
+    }
+  };
 }
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //

@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Server | migrations.ts
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-07
- Updated:   2026-12-15
+ Updated:   2026-12-23
 
  Purpose:
      Numbered changes to the database, run once each at start-up, in
@@ -46,6 +46,9 @@
 
  1.6.0    2026-12-15   joshua    The days each daily chore was done (chore
                         claude    chart).
+
+ 1.7.0    2026-12-23   joshua    The shopping list and meals' ingredients.
+                        claude
 ===============================================================================
 */
 
@@ -201,6 +204,17 @@ export const STEPS: Step[] = [
       db.exec(
         'CREATE TABLE chore_days (person TEXT NOT NULL, chore TEXT NOT NULL, day TEXT NOT NULL, PRIMARY KEY (person, chore, day))'
       );
+    }
+  },
+  {
+    // 1.7.0: the board's own shopping list, and each meal's ingredients (by the meal's name)
+    name: 'shopping list',
+    run(db) {
+      db.exec(`
+        CREATE TABLE shopping (id TEXT PRIMARY KEY, name TEXT NOT NULL, done INTEGER NOT NULL DEFAULT 0,
+          sort INTEGER NOT NULL);
+        CREATE TABLE meal_ingredients (meal TEXT PRIMARY KEY COLLATE NOCASE, items TEXT NOT NULL);
+      `);
     }
   }
 ];
