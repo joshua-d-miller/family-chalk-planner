@@ -79,7 +79,8 @@
                         claude
 
  1.7.0    2026-12-23   joshua    Home Assistant from any install; switching
-                        claude    to its calendars and back.
+                        claude    to its calendars and back. The shopping
+                                  list.
 ===============================================================================
 */
 
@@ -654,6 +655,26 @@ const ES: Dict = {
   '{0} days ago': 'hace {0} días',
   'Change it': 'Cambiarlo',
   'Add to the pantry': 'Agregar a la despensa',
+  'Shopping list': 'Lista de la compra',
+  'The shopping list': 'La lista de la compra',
+  'milk…': 'leche…',
+  'Clear the ticked ones': 'Quitar las marcadas',
+  'Kept in Home Assistant’s list.': 'Se guarda en la lista de Home Assistant.',
+  'Nothing on the list.': 'No hay nada en la lista.',
+  'Put what I tick in the pantry': 'Poner en la despensa lo que marque',
+  'Add to the shopping list': 'Agregar a la lista de la compra',
+  'Added {0}': 'Agregado: {0}',
+  'Nothing new to add': 'Nada nuevo que agregar',
+  'In the pantry: {0}': 'En la despensa: {0}',
+  'On the list already: {0}': 'Ya en la lista: {0}',
+  'Ingredients (for the shopping list)': 'Ingredientes (para la lista de la compra)',
+  'tortillas, cheese, beef': 'tortillas, queso, carne',
+  'That isn’t on the list': 'Eso no está en la lista',
+  'Up to {0} things on the shopping list': 'Hasta {0} cosas en la lista de la compra',
+  'Which meal?': '¿Qué comida?',
+  'The board’s own list': 'La lista del propio tablero',
+  'A Home Assistant list picked here is the board’s shopping list: Home Assistant keeps it, and the board keeps no copy.':
+    'Una lista de Home Assistant elegida aquí es la lista de la compra del tablero: Home Assistant la guarda y el tablero no guarda ninguna copia.',
   Where: 'Dónde',
   'How much': 'Cuánto',
   '2 cans': '2 latas',

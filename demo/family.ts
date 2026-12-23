@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Demo | family.ts
 ===============================================================================
- Version:   1.5.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-12-07
- Updated:   2026-12-07
+ Updated:   2026-12-23
 
  Purpose:
      The sample family (the Millers: Mom, Dad, Lily and Sam), put on a new
@@ -20,6 +20,9 @@
  -------   ----------   -------   --------------------------------------------
  1.5.0     2026-12-07   joshua    New file.
                         claude
+
+ 1.7.0    2026-12-23   joshua    A shopping list, and the meals'
+                        claude    ingredients.
 ===============================================================================
 */
 
@@ -175,6 +178,13 @@ export async function seedFamily(board: DemoBoard, today: string): Promise<void>
     { name: 'Peas', loc: 'freezer' }
   ])
     await post('/api/pantry/item', { item });
+  // 🛒 what the tacos and the soup need, and what's on the list already
+  await post('/api/meals/ingredients', { meal: 'Tacos', items: ['Tortillas', 'Ground beef', 'Cheese', 'Salsa'] });
+  await post('/api/meals/ingredients', {
+    meal: 'Chicken soup',
+    items: ['Chicken', 'Carrots', 'Celery', 'Egg noodles']
+  });
+  for (const name of ['Bananas', 'Coffee', 'Tortillas']) await post('/api/shopping/item', { name });
   await post('/api/chalknotes', { text: 'Sam: great job on your spelling test! ⭐' });
   // a sticker Lily drew (a rocket), kept on her tablet
   await post('/api/kids/drawings', {

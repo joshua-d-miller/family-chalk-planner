@@ -58,7 +58,7 @@ didn't write.
   (it needs Ingress). The address goes through the board's address check; the token is sealed like its other keys.
   It can be connected after the fact: where Home Assistant has the same calendars (matched by their events),
   an admin can switch to its copies; the board's own connection is kept, switched off, with ↩︎ Switch back.
-- **1. 🛒 Shopping list.** Shared and live on every screen and phone. A meal can have its ingredients, remembered
+- *(done)* **1. 🛒 Shopping list.** Shared and live on every screen and phone. A meal can have its ingredients, remembered
   with its name; planning it offers to add them, leaving out what 🥫 Pantry says is in the house; ticking one at
   the store can put it in the pantry. With Home Assistant, a to-do list it has *is* the list (Assist and its app
   add to it), read as `server/ha-todos.ts` does; without it, the board keeps its own. Never two copies.

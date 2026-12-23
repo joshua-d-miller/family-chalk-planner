@@ -111,6 +111,20 @@ When a stamp, clipart, words or a drawing blanks out events, the board asks once
 ### Meal Plan
 - Tap **Meal Plan** in Notes. Add meals (Enter adds the next line), tick ones that are done (they get crossed out), **Clear all** for a new week. A long list shrinks to fit, then ends with "+N more".
 
+### 🛒 Shopping list
+**🛒 Shopping list** (in the ☰ menu) is one list for the whole family, live on every screen and phone. Type what's
+needed and **+ Add**; something already on it isn't added twice. Tick things off at the store, and **Clear the ticked
+ones** when you're home. With **🥫 Put what I tick in the pantry** on (each screen remembers its own choice),
+what you tick goes in the pantry too, dated today.
+
+- **From the meal plan:** each meal can have its **🧾 Ingredients** (in the meal's ✎ sheet: "tortillas, cheese,
+  beef"). The board remembers them by the meal's name, so the next time tacos are planned they're there already.
+  **🛒 Add to the shopping list** on the meal plan adds the ingredients of the meals not ticked off yet. It leaves out
+  what's on the list already and what 🥫 Pantry says is in the house, and says which.
+- **With Home Assistant:** pick one of its to-do lists (Shopping List, Local To-do, Google Tasks…) in the admin
+  console → ⚙️ Board → **🛒 The shopping list**. That list *is* the board's: Home Assistant keeps it, so what's added
+  with Assist or its app shows on the board (within a minute) and the other way around. The board keeps no copy.
+
 ### 🍎 School lunch
 Each school day's lunch on its day: "🍽️ Walking Taco · Cheese Quesadilla", in the menu's color. Tap the day for the
 whole menu box (sides and all). **🍎 School lunch** (in the menu, once a menu is added) shows this month's menus;

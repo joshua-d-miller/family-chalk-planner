@@ -99,7 +99,9 @@ export function Shopping({ who }: { who: Who | null }) {
             <span className="box" aria-hidden="true">
               {i.done ? '✓' : ''}
             </span>
-            <span className="t">{i.name}</span>
+            <span className="t" translate="no">
+              {i.name}
+            </span>
           </button>
         ))}
       </section>

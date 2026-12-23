@@ -12,6 +12,10 @@ one also appear on the GitHub Releases page. Versions follow [semantic versionin
 - **New: switch to Home Assistant's calendars, and back.** A board that already reads iCloud or Google, connected
   to a Home Assistant with the same calendars, offers to use Home Assistant's copies (found by their events, whatever
   they're called there). Your own account is kept, switched off, with **↩︎ Switch back**.
+- **New: 🛒 Shopping list.** One list for the family, on every screen and phone. Each meal remembers its
+  ingredients by name, and the meal plan adds them to the list, leaving out what's there and what 🥫 Pantry has.
+  What's ticked off at the store can go in the pantry. With Home Assistant, one of its to-do lists is the list
+  (never two copies).
 
 ## 1.6.2 — The Docker image and the Home Assistant app
 1.6.1 for Docker and Home Assistant: their image for 1.6.1 failed to build, so they stayed on 1.6.0. Nothing you

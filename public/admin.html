@@ -345,6 +345,8 @@ button:disabled{opacity:.5;cursor:default}
         <div class="list" id="bfTodos"></div>
         <div class="err" id="bfTodoErr"></div>
         <input type="hidden" id="bfTodoVal" data-k="HA_TODO_LISTS">
+        <div style="margin-top:12px"><label for="bfShop">🛒 The shopping list</label><select id="bfShop" data-k="HA_SHOPPING_LIST"><option value="">The board’s own list</option></select></div>
+        <p class="dim">A Home Assistant list picked here is the board’s shopping list: Home Assistant keeps it, and the board keeps no copy.</p>
       </div>
       <div class="card" id="bfAlertCard" hidden>
         <h2>Home Assistant alerts</h2>
@@ -761,6 +763,13 @@ button:disabled{opacity:.5;cursor:default}
       });
       line.appendChild(cb); line.appendChild(nm); it.appendChild(line); box.appendChild(it);
     });
+    // 🛒 the shopping list: any of them (the one picked before stays listed)
+    var shop = $('bfShop'), was = shop.value;
+    while (shop.options.length > 1) shop.remove(1);
+    var lists = (todoAvail || []).slice();
+    if (was && !lists.some(function (l) { return l.id === was; })) lists.push({ id: was, name: was });
+    lists.forEach(function (l) { shop.appendChild(new Option(l.name, l.id)); });
+    shop.value = was;
     if (!all.length) box.appendChild(el('div', 'dim', todoAvail ? 'Home Assistant has no to-do lists yet (Settings → Devices & services → Add integration → Local To-do).' : 'Press “List Home Assistant’s to-do lists” to choose.'));
   }
   $('bfTodoList').addEventListener('click', function () {
@@ -806,6 +815,8 @@ button:disabled{opacity:.5;cursor:default}
       }
       var ima = F.IMMICH_ALBUM && F.IMMICH_ALBUM.value, ims = $('bfImAlbum');   // an album picked before: keep it listed
       if (ima && !Array.prototype.some.call(ims.options, function (o) { return o.value === ima; })) ims.appendChild(new Option('Album: ' + ima, ima));
+      var shp = F.HA_SHOPPING_LIST && F.HA_SHOPPING_LIST.value;   // the shopping list picked before: keep it listed
+      if (shp && !Array.prototype.some.call($('bfShop').options, function (o) { return o.value === shp; })) $('bfShop').appendChild(new Option(shp, shp));
       Array.prototype.forEach.call(document.querySelectorAll('#tBoard [data-k]'), function (inp) {
         var f = F[inp.dataset.k]; if (!f) return;
         delete inp.dataset.typed;   // (what was typed is saved now: a password manager's fill later isn't typing)

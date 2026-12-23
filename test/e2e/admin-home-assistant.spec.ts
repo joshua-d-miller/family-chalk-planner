@@ -113,3 +113,31 @@ test('switched: the old calendar is kept, with ↩︎ Switch back', async ({ as 
   await page.locator('#bfHaBack').click();
   await expect.poll(() => back).toBe(true);
 });
+
+test('🛒 a Home Assistant to-do list picked as the shopping list', async ({ as }) => {
+  const page = await as('admin', { path: '/admin' });
+  await settingsAs(page, { homeAssistant: true });
+  await page.route('**/api/board-settings/ha-todos', r =>
+    r.fulfill({
+      json: {
+        lists: [
+          { id: 'todo.chores', name: 'Chores' },
+          { id: 'todo.shopping_list', name: 'Shopping List' }
+        ]
+      }
+    })
+  );
+  await openBoardTab(page);
+  await expect(page.locator('#bfShop')).toHaveValue('');
+  await page.locator('#bfTodoList').click();
+  await page.locator('#bfShop').selectOption({ label: 'Shopping List' });
+  let sent: Record<string, string> = {};
+  await page.route('**/api/board-settings', async r => {
+    if (r.request().method() !== 'POST') return r.fallback();
+    sent = r.request().postDataJSON().values;
+    await r.fulfill({ json: { ok: true, restarting: false } });
+  });
+  await page.locator('#bfSave').click();
+  await expect(page.locator('#bfErr')).toContainText('Nothing changed');
+  expect(sent.HA_SHOPPING_LIST).toBe('todo.shopping_list');
+});
