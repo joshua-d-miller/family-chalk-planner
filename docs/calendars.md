@@ -6,7 +6,7 @@ it is set in the admin console → **⚙️ Board**.
 
 | Your calendar | Add and change events from the board? | How |
 | --- | --- | --- |
-| **Home Assistant's calendars** (the Home Assistant app) | Yes, where Home Assistant allows it | [Pick them in ⚙️ Board](#home-assistant) |
+| **Home Assistant's calendars** (the Home Assistant app, or a board connected to Home Assistant) | Yes, where Home Assistant allows it | [Pick them in ⚙️ Board](#home-assistant) |
 | **iCloud** (iPhone, iPad, Mac) | Yes | [CalDAV with an app-specific password](#icloud) |
 | **Google Calendar** | Yes | [Google sign-in](google-calendar.md) (about 15 minutes, once) |
 | **Nextcloud, Fastmail, Synology, Radicale** and other CalDAV servers | Yes | [CalDAV](#other-caldav-calendars) |
@@ -18,12 +18,20 @@ Calendar links are read again every 15 minutes, so a change made elsewhere can t
 
 ## Home Assistant
 
-In the Home Assistant app the board can use the calendars Home Assistant already has (Local Calendar,
-Google Calendar, CalDAV, Outlook and the rest), so there's nothing to connect twice.
+In the Home Assistant app, or on a board connected to Home Assistant ([how](docker.md#connect-to-home-assistant-optional)),
+the board can use the calendars Home Assistant already has (Local Calendar, Google Calendar, CalDAV, Outlook and the
+rest), so there's nothing to connect twice.
 
 1. Admin console → **⚙️ Board → Calendar → 🏠 Home Assistant** (picked for you in the app).
 2. Tap **List Home Assistant's calendars**, tick the ones to show and give each a color.
 3. Tap **Make main** on the one new events should go to, then **Save and restart**.
+
+**Connected after the fact?** If the board already reads iCloud, Google or another CalDAV account and Home Assistant
+has the same calendars, ⚙️ Board → 🏠 Home Assistant lists them, matched by their events (so a Google calendar
+called "Family" on the board and "Smith family" in Home Assistant are found to be the same). **Use Home
+Assistant's calendars** switches the board to them. Your own account stays as it was, password and all, switched
+off, and **↩︎ Switch back** puts it back. A calendar Home Assistant doesn't have is listed, so you can add it there
+first; calendar links aren't touched.
 
 Each calendar can do on the board what Home Assistant lets it do. A calendar that can add and delete
 but not change events (Home Assistant's Google calendars) is changed by deleting the event and adding

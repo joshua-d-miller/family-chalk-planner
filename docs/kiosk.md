@@ -44,7 +44,7 @@ works with Home Assistant. It's what our own wall runs.
    🌙 Overnight), then pick how on the line under it, **📴 Screen off through**:
    - **FreeKiosk**: in FreeKiosk, **Advanced → Enable REST API** (and an API key, if you like), then type the
      tablet's address on your home network (`192.168.1.40`, or with its port if it isn't 8080) and the key.
-   - **Home Assistant** (when the board is the Home Assistant app): the screen's switch from step 5, such as
+   - **Home Assistant** (when the board is the Home Assistant app, or connected to Home Assistant): the screen's switch from step 5, such as
      `switch.kitchen_tablet_screen`.
 
    The board turns the screen off when the overnight hours start and on again when they end, even if the tablet
@@ -74,7 +74,7 @@ Where the motion comes from:
   interface) and Fully turning its screen on. *Not yet tried on a real tablet:* if the board doesn't wake on motion
   while its screen is off, also turn on Fully's own **Turn screen on on motion**: the board notices the screen coming
   on and wakes with it.
-- **A Home Assistant motion sensor** (the board as the Home Assistant app): pick the sensor. The board watches it,
+- **A Home Assistant motion sensor** (the board as the Home Assistant app, or connected to Home Assistant): pick the sensor. The board watches it,
   turns the screen on first if it's off for real (📴 Screen off through Home Assistant), then wakes the board.
 - **This screen's camera** (Chrome, or any browser with a camera): needs the board over **HTTPS** and the camera
   allowed. Tiny grey frames are compared on the screen itself, twice a second; no picture is kept or sent anywhere.

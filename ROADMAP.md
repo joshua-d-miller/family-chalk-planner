@@ -52,7 +52,7 @@ Decided with Josh, 2026-12-20 to 12-23. Built in this order, each part on its ow
 Nothing new shows on the month unless someone turns it on; nothing is written into the family's calendar that they
 didn't write.
 
-- **0. 🏠 Home Assistant from any install.** A board in Docker or installed by hand connects to Home Assistant with
+- *(done)* **0. 🏠 Home Assistant from any install.** A board in Docker or installed by hand connects to Home Assistant with
   its address and a long-lived token (admin console → ⚙️ Board), and gets what the app's connection gives: its
   calendars, to-do lists, alerts, motion and turning screens off. Signing in with Home Assistant stays the app's
   (it needs Ingress). The address goes through the board's address check; the token is sealed like its other keys.

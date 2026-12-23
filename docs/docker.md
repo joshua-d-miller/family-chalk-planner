@@ -24,6 +24,22 @@ Put the board behind your reverse proxy (Nginx Proxy Manager, Caddy, Traefik) wi
 No machine at home that's always on, or want to reach the board from outside without opening ports? See
 [cloud.md](cloud.md) (a Cloudflare Tunnel, on a home machine or a small cloud server).
 
+## Connect to Home Assistant (optional)
+Running Home Assistant too? The board can use its calendars, to-do lists, alerts, motion sensors and switches,
+as the [Home Assistant app](https://github.com/joshua-d-miller/family-chalk-planner-ha) does. This works for a board
+in Docker or one installed by hand.
+1. In Home Assistant: your profile (bottom left) → **Security** → **Long-lived access tokens** → **Create token**.
+   Copy it: Home Assistant shows it only once.
+2. Admin console → **⚙️ Board → 🏠 Home Assistant**: its address on your home network (for example
+   `http://homeassistant.local:8123` or `http://192.168.1.20:8123`) and the token → **Save and restart**.
+3. **Check connections** shows "Connected (Home Assistant …)". An `https://` address with a certificate Home
+   Assistant made itself isn't trusted: use its `http://` address on your home network instead.
+
+Signing in stays the board's own: the people who use it still sign in with the board's accounts, not Home
+Assistant's. Already using iCloud or Google on the board, with the same calendars in Home Assistant? ⚙️ Board
+offers to switch to Home Assistant's copies, and keeps yours, switched off, with **↩︎ Switch back**
+([calendars.md](calendars.md#home-assistant)).
+
 ## Your data
 Everything the board keeps is in `./data`: the database, the key for passwords saved in the console (`secret.key`), uploaded GIFs and nightly backups (`data/backup`, 14 days). The admin console's ⚙️ Board → 💾 Backup downloads all of it as one file and restores one (the container starts the board again by itself). Or back up that folder: it has everything, including `secret.key` (also copied to `data/backup/`). That key only unlocks the saved calendar password, account name, album link and calendar links; if it's ever lost, nothing else is affected and ⚙️ Board asks you to type those again ([details](install.md#the-encryption-key-datasecretkey)). The container runs as user `1000:1000`; set `PUID`/`PGID` if `./data` should belong to someone else.
 

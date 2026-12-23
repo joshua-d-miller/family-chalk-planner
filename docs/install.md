@@ -34,6 +34,7 @@ Every setting is made in the **admin console → ⚙️ Board** (after you creat
 | Calendar | iCloud or another CalDAV server (address, username, **app-specific password**, then **Find my calendars**), or Google ([google-calendar.md](google-calendar.md)). **More calendars** from the same account, each with its own color. |
 | Calendar links | Read-only iCal links (school, sports teams), each with its own color. |
 | Photos | The share link of an iCloud or Google Photos shared album ([photos.md](photos.md)). |
+| 🏠 Home Assistant | Optional: its address and a long-lived access token, for its calendars, to-do lists, alerts, motion sensors and turning screens off ([how](docker.md#connect-to-home-assistant-optional)). |
 | On your network | The board's https address (passkeys, invite links), your reverse proxy's address, whether unpaired devices may view, release or main updates, the source-code link. |
 
 **Save and restart** applies them in a few seconds. Passwords, the Google client secret, the calendar account name, the album link and calendar links are encrypted in the database with a key kept outside it (`data/secret.key`, copied into the nightly backup); passwords are never shown again. Trash and recycling days and the Notes column are set on the tablet (⚙️ Settings).

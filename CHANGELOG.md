@@ -4,6 +4,15 @@ What changed in each release. `deploy/update.sh` installs the newest release; th
 one also appear on the GitHub Releases page. Versions follow [semantic versioning](https://semver.org/)
 (while below 1.0, a new minor version can change how things work).
 
+## 1.7.0 — Sharing the load (in progress)
+- **New: Home Assistant from any install.** A board in Docker or installed by hand connects to Home Assistant with
+  its address and a long-lived token (admin console → ⚙️ Board → 🏠 Home Assistant): its calendars, to-do lists,
+  alerts, motion sensors and turning screens off, as the Home Assistant app has. Signing in stays the board's own.
+  Check connections says whether it's reached, and why not.
+- **New: switch to Home Assistant's calendars, and back.** A board that already reads iCloud or Google, connected
+  to a Home Assistant with the same calendars, offers to use Home Assistant's copies (found by their events, whatever
+  they're called there). Your own account is kept, switched off, with **↩︎ Switch back**.
+
 ## 1.6.2 — The Docker image and the Home Assistant app
 1.6.1 for Docker and Home Assistant: their image for 1.6.1 failed to build, so they stayed on 1.6.0. Nothing you
 do on the board changes, and a board updated with `deploy/update.sh` has had 1.6.1 already.
