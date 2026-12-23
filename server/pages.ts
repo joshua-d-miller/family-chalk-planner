@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Server | pages.ts
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-06
- Updated:   2026-12-13
+ Updated:   2026-12-23
 
  Purpose:
      The pages themselves: the board page (wall, tablet and phone chores),
@@ -91,6 +91,9 @@
 
  1.6.0    2026-12-13   colby     📆 The 6 month outlook (Colby Way's) at
                         joshua    /outlook.
+                        claude
+
+ 1.7.0    2026-12-23   joshua    🛒 The shopping list's page.
                         claude
 ===============================================================================
 */
@@ -196,6 +199,7 @@ export const APP_PAGES = [
   'reminders',
   'timers',
   'pantry',
+  'shopping',
   'jars',
   'albums',
   'stickers',

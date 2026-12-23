@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | Pages | Meals.tsx
 ===============================================================================
- Version:   1.2.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-07
- Updated:   2026-11-21
+ Updated:   2026-12-23
 
  Purpose:
      The meal plan, by day of the week (from Colby Way's board), plus
@@ -25,12 +25,15 @@
 
  1.2.0    2026-11-21   joshua    "Discard your changes?" when it's closed
                         claude    with changes.
+
+ 1.7.0    2026-12-23   joshua    Each meal's ingredients, and 🛒 adding the
+                        claude    plan's to the shopping list.
 ===============================================================================
 */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { Meal, MealDay, Meals as MealsData } from '../../../shared/lists.ts';
-import { post } from '../lib/api.ts';
+import { get, post } from '../lib/api.ts';
 import { useLive } from '../lib/live.ts';
 import { DAY_KEYS, DAY_NAMES, dowOf, useToday, weekOrder } from '../lib/today.ts';
 import { RANK } from '../lib/who.ts';
@@ -54,11 +57,31 @@ export function Meals({ who }: { who: Who | null }) {
   const todayKey = today ? DAY_KEYS[dowOf(today.today)] : '';
   const days: MealDay[] = [...weekOrder(today?.weekStart || 0).map(i => DAY_KEYS[i]), ''];
 
-  async function save(m: Partial<Meal>) {
+  const [shopped, setShopped] = useState('');
+  async function save(m: Partial<Meal>, ingredients?: string[]) {
     setErr('');
     try {
       live.set(await post<MealsData>('api/meals/item', { meal: m }));
+      if (ingredients) await post('api/meals/ingredients', { meal: m.t, items: ingredients });
       setEdit(null);
+    } catch (e) {
+      setErr((e as Error).message);
+    }
+  }
+  // 🛒 the meals' ingredients on the shopping list, less what's there and what the pantry has
+  async function shop() {
+    setErr('');
+    try {
+      const r = await post<{ added: string[]; already: string[]; inPantry: string[] }>('api/shopping/from-meals', {});
+      setShopped(
+        [
+          r.added.length ? `🛒 Added ${r.added.join(', ')}` : '🛒 Nothing new to add',
+          r.inPantry.length && `🥫 In the pantry: ${r.inPantry.join(', ')}`,
+          r.already.length && `On the list already: ${r.already.join(', ')}`
+        ]
+          .filter(Boolean)
+          .join(' · ')
+      );
     } catch (e) {
       setErr((e as Error).message);
     }
@@ -75,13 +98,21 @@ export function Meals({ who }: { who: Who | null }) {
       who={who}
       tools={
         can && (
-          <Btn kind="go" onClick={() => setEdit({ t: '', day: todayKey as MealDay, done: false })}>
-            + Meal
-          </Btn>
+          <>
+            {items.some(m => !m.done) && <Btn onClick={shop}>🛒 Add to the shopping list</Btn>}
+            <Btn kind="go" onClick={() => setEdit({ t: '', day: todayKey as MealDay, done: false })}>
+              + Meal
+            </Btn>
+          </>
         )
       }
     >
       <div className="err">{!edit && err}</div>
+      {shopped && (
+        <p className="dim" role="status">
+          {shopped}
+        </p>
+      )}
       {live.data && !items.length && <div className="empty">Nothing planned yet{can ? ' — tap + Meal.' : '.'}</div>}
       <div className="daygrid">
         {days.map(day => {
@@ -157,17 +188,30 @@ function MealSheet({
   days: MealDay[];
   err: string;
   onClose: () => void;
-  onSave: (m: Partial<Meal>) => void;
+  onSave: (m: Partial<Meal>, ingredients?: string[]) => void;
   onDelete?: () => void;
 }) {
   const [m, setM] = useState(meal);
-  const changed = useChanged(m); // (✕ with changes: "Discard your changes?")
+  // its ingredients, remembered by the meal's name (server/shopping.ts)
+  const [ings, setIngs] = useState('');
+  const [had, setHad] = useState('');
+  useEffect(() => {
+    if (!meal.t) return;
+    get<{ items: string[] }>('api/meals/ingredients?meal=' + encodeURIComponent(meal.t)).then(
+      r => {
+        setIngs(r.items.join(', '));
+        setHad(r.items.join(', '));
+      },
+      () => {}
+    );
+  }, [meal.t]);
+  const changed = useChanged({ m, ings: ings === had }); // (✕ with changes: "Discard your changes?")
   return (
     <Sheet title={meal.id ? 'Change the meal' : 'Plan a meal'} onClose={onClose} dirty={changed}>
       <form
         onSubmit={e => {
           e.preventDefault();
-          onSave(m);
+          onSave(m, ings === had && m.t === meal.t ? undefined : ings.split(/[,\n]/));
         }}
         style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
       >
@@ -176,6 +220,13 @@ function MealSheet({
           value={m.t || ''}
           maxLength={60}
           onChange={e => setM({ ...m, t: e.target.value })}
+        />
+        <Field
+          label="🧾 Ingredients (for the shopping list)"
+          value={ings}
+          maxLength={1000}
+          placeholder="tortillas, cheese, beef"
+          onChange={e => setIngs(e.target.value)}
         />
         <Pick label="Day" value={m.day || ''} onChange={e => setM({ ...m, day: e.target.value as MealDay })}>
           {days.map(d => (

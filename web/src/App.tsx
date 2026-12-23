@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | App.tsx
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-07
- Updated:   2026-12-13
+ Updated:   2026-12-23
 
  Purpose:
      Which page this is, and whether this screen may see it (else: sign
@@ -79,6 +79,9 @@
  1.6.0    2026-12-13   colby     📆 The 6 month outlook (Colby Way's).
                         joshua
                         claude
+
+ 1.7.0    2026-12-23   joshua    🛒 The shopping list.
+                        claude
 ===============================================================================
 */
 
@@ -116,6 +119,7 @@ const LATER = {
   meals: later(() => import('./pages/Meals.tsx').then(m => m.Meals)),
   lunch: later(() => import('./pages/Lunch.tsx').then(m => m.Lunch)),
   pantry: later(() => import('./pages/Pantry.tsx').then(m => m.Pantry)),
+  shopping: later(() => import('./pages/Shopping.tsx').then(m => m.Shopping)),
   reminders: later(() => import('./pages/Reminders.tsx').then(m => m.Reminders)),
   timers: later(() => import('./pages/Timers.tsx').then(m => m.Timers)),
   albums: later(() => import('./pages/Albums.tsx').then(m => m.Albums)),
