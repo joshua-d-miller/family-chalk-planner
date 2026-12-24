@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | Board | MinimalPanel.tsx
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-12-15
- Updated:   2026-12-15
+ Updated:   2026-12-23
 
  Purpose:
      ▤ Minimal (an idea from Jon Schiavi): what's under the month on a
@@ -24,9 +24,14 @@
  -------   ----------   -------   --------------------------------------------
  1.6.0    2026-12-15   joshua    New file.
                         claude
+
+ 1.7.0    2026-12-23   joshua    🙋 Faces on events, and a swipe to give one
+                        claude    out.
 ===============================================================================
 */
 
+import { useRef, useState } from 'react';
+import { FaceDot, TakeSheet, useTaking } from './Taking.tsx';
 import type { ChoresView } from '../../../shared/chores.ts';
 import { locale } from '../../../shared/i18n.ts';
 import type { Meals } from '../../../shared/lists.ts';
@@ -47,6 +52,7 @@ export const eventsOn = (events: BoardEvent[], ds: string) =>
     .sort((a, b) => Number(!a.allDay) - Number(!b.allDay) || (a.hm || '').localeCompare(b.hm || ''));
 
 type Props = {
+  taking?: ReturnType<typeof useTaking>; // 🙋 (one lookup for the whole list)
   events: BoardEvent[];
   today: string;
   bg: number; // the board's background, for readable colors
@@ -56,6 +62,10 @@ type Props = {
 
 function DayList({ ds, label, p }: { ds: string; label: string; p: Props }) {
   const list = eventsOn(p.events, ds);
+  // 🙋 a swipe to the left on an event: who's taking it (its card has the button too)
+  const [take, setTake] = useState<BoardEvent | null>(null);
+  const swipe = useRef<{ x: number; y: number; done?: boolean } | null>(null);
+  const can = (e: BoardEvent) => !!(p.taking?.canGive && e.uid);
   return (
     <section className="mday">
       <h3 className="chalk" onClick={p.onDay && (() => p.onDay!(ds))}>
@@ -66,22 +76,40 @@ function DayList({ ds, label, p }: { ds: string; label: string; p: Props }) {
         {list.map((e, i) => {
           const c = e.color || e.calColor;
           return (
-            <li key={i} onClick={p.onEvent && (() => p.onEvent!(e))}>
+            <li
+              key={i}
+              onPointerDown={ev => (swipe.current = { x: ev.clientX, y: ev.clientY })}
+              onPointerUp={ev => {
+                const s = swipe.current;
+                if (s && can(e) && s.x - ev.clientX > 50 && Math.abs(ev.clientY - s.y) < 30) {
+                  ev.stopPropagation(); // the event's, not a swipe to the next page
+                  s.done = true;
+                  setTake(e);
+                }
+              }}
+              onClick={() => {
+                if (swipe.current?.done) return void (swipe.current = null); // (that was a swipe)
+                p.onEvent?.(e);
+              }}
+            >
               <span className="mt">{e.allDay || e.holiday ? '' : e.time}</span>
               <span className="mdot" style={{ background: c ? readable(c, p.bg) : 'currentColor' }} />
               <span className="mtt" translate={e.holiday ? undefined : 'no'}>
                 {e.holiday ? `${e.icon} ${e.title}` : e.title}
               </span>
+              {p.taking && <FaceDot face={p.taking.faceOf(e)} />}
             </li>
           );
         })}
       </ul>
+      {take && <TakeSheet ev={take} title={take.title} onClose={() => setTake(null)} />}
     </section>
   );
 }
 
 // the panel under (or beside) the month
-export function MinimalPanel(p: Props) {
+export function MinimalPanel(p0: Props) {
+  const p = { ...p0, taking: useTaking() };
   const chores = useLive<ChoresView>('api/chores', ['chores']);
   const meals = useLive<Meals>('api/meals', ['meals']).data?.items || [];
   const d = chores.data;
@@ -161,7 +189,8 @@ export function MinimalPanel(p: Props) {
 }
 
 // the phone's List: today, then the next 14 days that have something
-export function Agenda(p0: Props) {
+export function Agenda(p1: Props) {
+  const p0 = { ...p1, taking: useTaking() };
   // (the month's grid ends with its last week: the next month's, for the days after)
   const next = addDays(p0.today.slice(0, 8) + '28', 7).slice(0, 7);
   const more = useLive<{ events?: BoardEvent[] }>('api/month?ym=' + next, ['calendar']).data?.events || [];

@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | Board | Board.tsx
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-07
- Updated:   2026-12-15
+ Updated:   2026-12-23
 
  Purpose:
      The board: the month, the art on it, and the right-hand column, on
@@ -210,9 +210,13 @@
  1.6.0    2026-12-15   joshua    ▤ Minimal (an idea from Jon Schiavi): the
                         claude    board at the screen's own size, the month and
                                   today; Plain's colors.
+
+ 1.7.0    2026-12-23   joshua    🙋 Who's taking each event, on it.
+                        claude
 ===============================================================================
 */
 
+import { useTaking } from './Taking.tsx';
 import { MonthDrawsIn } from './MonthDrawsIn.tsx';
 import { useMonthDrawsIn } from '../lib/monthDrawsIn.ts';
 import { Waiting } from './draw/KidsPack.tsx';
@@ -1150,6 +1154,7 @@ export function Board({
       setNote((e as Error).message);
     }
   }
+  const taking = useTaking(); // 🙋 whoever is taking each event: their face on it
   const onEvent = !edit
     ? undefined
     : writing
@@ -1363,6 +1368,7 @@ export function Board({
               evScale={EV_SCALE[tv.evS] ?? 1}
               handGrid={tv.grid === 'hand' ? { color: tv.lineC, res } : undefined}
               bins={extras?.bins || null}
+              faceOf={taking.faceOf}
               bg={evBg}
               today={{ shape: tv.todayS, color: tv.todayC }}
               border={mini.on ? null : border}
