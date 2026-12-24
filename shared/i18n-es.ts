@@ -2336,6 +2336,9 @@ const ES: Dict = {
   'Only your own shelf': 'Solo tu propio estante',
   'Whose book? (a kid on the family list)': '¿De quién es el libro? (un niño de la familia)',
   'What was the book called?': '¿Cómo se llamaba el libro?',
+  // 😄 the joke or question of the day
+  'Joke of the day': 'Chiste del día',
+  'Just for Fun': 'Para divertirse',
   'Due for': 'Toca cita',
   'is due': 'ya toca',
   'is due (last {0})': 'ya toca (la última: {0})',

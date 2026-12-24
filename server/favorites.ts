@@ -171,8 +171,8 @@
  1.6.0    2026-12-15   joshua    minimal: ▤ Minimal's layout and look, per
                         claude    screen.
 
- 1.7.0    2026-12-23   joshua    🛒 The shopping list.
-                        claude    button.
+ 1.7.0    2026-12-23   joshua    🛒 The shopping list button.
+                        claude
 ===============================================================================
 */
 

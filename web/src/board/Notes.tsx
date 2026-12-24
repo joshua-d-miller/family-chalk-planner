@@ -88,7 +88,8 @@
                         claude
 
  1.7.0    2026-12-23   joshua    🛒 The shopping list page; 🦷 a check-up
-                        claude    that's due, in Reminders.
+                        claude    that's due, in Reminders; 😄 the joke of
+                                  the day.
 ===============================================================================
 */
 
@@ -100,6 +101,7 @@ import { post } from '../lib/api.ts';
 import type { ReactNode } from 'react';
 import type { ChoresView } from '../../../shared/chores.ts';
 import type { Jar, Meals, PantryItem, RemindersView } from '../../../shared/lists.ts';
+import { later } from '../lib/later.tsx';
 import { SectionHeading, useSectionNames } from '../lib/sectionNames.tsx';
 import { useScrolling } from '../lib/weekFrom.ts';
 import { entries } from '../pages/Chores.tsx';
@@ -473,6 +475,9 @@ export function PantryPage() {
     </div>
   );
 }
+// 😄 the joke or question of the day (its list loads only on a screen that shows it)
+const JokePage = later(() => import('./JokePage.tsx').then(m => m.JokePage));
+
 // 🛒 the shopping list: what's still to get
 // shortcut: a list Home Assistant keeps shows changes made there at the next change on the board (or a reload);
 // the 🛒 page itself checks every minute
@@ -773,6 +778,7 @@ export function Notes({
                 {p === 'chores' && <ChoresPage />}
                 {p === 'pantry' && <PantryPage />}
                 {p === 'shopping' && <ShoppingPage />}
+                {p === 'joke' && <JokePage />}
                 {p === 'reminders' && <RemindersPage time24={time24} />}
                 {p === 'timers' && <TimersPage />}
                 {p === 'monthnotes' && <MonthNotesPage ym={ym} edit={edit && !drawing} />}

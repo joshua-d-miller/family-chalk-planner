@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Tests | Browser | languages.spec.ts
 ===============================================================================
- Version:   1.5.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-21
- Updated:   2026-12-05
+ Updated:   2026-12-23
 
  Purpose:
      The board in Spanish: a screen picks its language (⚙️ Settings → This
@@ -31,6 +31,9 @@
 
  1.5.0    2026-12-05   joshua    The console lists every language.
                         claude    🍎 School lunch in Spanish too.
+
+ 1.7.0    2026-12-23   joshua    😄 The joke of the day, in Spanish.
+                        claude
 ===============================================================================
 */
 
@@ -156,4 +159,22 @@ test('the admin console in Spanish', async ({ as }) => {
   ]);
   await setLang(a, null, false);
   expect(a.errors).toEqual([]);
+});
+
+test('😄 the joke or question of the day: in the Notes column, in the screen’s language', async ({ as, board }) => {
+  await board.admin.post('/api/right-pages', { view: 'month', pages: ['info', 'joke'] });
+  try {
+    const f = await as('family', { context: { viewport: { width: 1920, height: 1080 } } });
+    const slot = f.locator('.nslot-joke');
+    await expect(slot).toContainText('Just for Fun');
+    const en = (await slot.locator('.jq').textContent()) || '';
+    expect(en).toMatch(/\?$/);
+    await setLang(f, 'es');
+    await expect(slot).toContainText('Para divertirse');
+    await expect(slot.locator('.jq')).toHaveText(/^(❓ )?¿/); // (a Spanish one, never the English one put through the dictionary)
+    await setLang(f, null);
+    expect(f.errors).toEqual([]);
+  } finally {
+    await board.admin.post('/api/right-pages', { view: 'month', pages: ['info', 'meals', 'jars'] });
+  }
 });

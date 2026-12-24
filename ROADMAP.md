@@ -89,7 +89,7 @@ didn't write.
   the day and in the rundowns, never a pop-up. Due for: check-ups that come round (the dentist every 6 months),
   a line in Reminders when none is on the calendar; nothing booked by itself. One button turns off the month's
   Notes column for a screen.
-- **5. 🧒 For the kids.** A practice timer with a kid's name fills their jar; a reading log shelf; a sticker
+- *(done)* **5. 🧒 For the kids.** A practice timer with a kid's name fills their jar; a reading log shelf; a sticker
   earned for a 7-day routine streak; a joke or question of the day (a Notes page, English and Spanish, offline).
 - **6. 🎀 The board decorates itself** (off unless turned on): the week before a holiday its border preset and
   doodles go up, and come down after; birthdays if picked. This turns around the 1.5.0 rule that nothing is

@@ -286,6 +286,9 @@ A checklist for the whole family that lives on the board, so the wall, the table
 - **⭐ Stickers they earn:** a morning or bedtime routine finished 7 days in a row (and 14, 21…) gives the kid a ⭐ star
   sticker of their own, "⭐ 7 days: Bedtime", in 🖍️ My stickers and their sticker library, ready to put on the board.
   Not while Kids' stickers is turned off.
+- **😄 Joke of the day** (a Notes column page: ⚙️ Settings → Notes column): a joke one day with its answer under it,
+  a question for the family the next ("What would you name a pet dragon?"). The same on every screen all day, in the
+  screen's language (the Spanish jokes are their own). Shipped with the board: nothing is fetched.
 - **Morning and bedtime routines:** in ✎ Change the list, a chore under **Every day** can be part of the **🌅 Morning** or **🌙 Bedtime** routine, **at** a time. A routine shows above the lists as its steps in order, the next one marked with a dashed line; the one for this time of day comes first. Each day it's all done counts toward a streak (“⭐ 5 mornings in a row”); a day not finished yet doesn't break it until the day is over.
 - **Pictures, for kids who can't read yet:** any chore can have a picture from ⭐ Pictures (**🖼 A picture**, then search). Pick a style, **Colorful** or **Chalk** (drawings in chalk white), and keep to it so a routine's steps match. It shows next to the chore, and big in a routine on a kid's tablet.
 - **Jars that fill themselves:** open a jar (✎) and pick whose it is under **Fills by itself**. Each chore that person finishes drops a piece in, and so does each whole routine (a step alone doesn't). Undoing it takes the piece back out. A chore shared by several people counts for the kid whose tablet ticked it, or for its only person.

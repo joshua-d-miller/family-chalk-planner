@@ -56,8 +56,8 @@
  1.6.0    2026-12-15   joshua    Keys a screen sends are checked against the
                         claude    board's own (CodeQL).
 
- 1.7.0    2026-12-23   joshua    🛒 The shopping list.
-                        claude    in the Notes column.
+ 1.7.0    2026-12-23   joshua    🛒 The shopping list in the Notes column;
+                        claude    😄 the joke of the day.
 ===============================================================================
 */
 
@@ -85,7 +85,8 @@ export const SECTIONS: Record<string, Section> = {
   upnext: { label: '📅 Up next', heading: 'Up Next' },
   today: { label: '☀️ Today', heading: 'Today' },
   timers: { label: '⏲️ Timers', heading: 'Timers' },
-  monthnotes: { label: '📝 This month', heading: 'This Month' }
+  monthnotes: { label: '📝 This month', heading: 'This Month' },
+  joke: { label: '😄 Joke of the day', heading: 'Just for Fun' }
 };
 
 // what can go under the week in Split View, in the order the lists show them
@@ -104,7 +105,8 @@ export const NOTES_KEYS = [
   'pantry',
   'shopping',
   'photos',
-  'monthnotes'
+  'monthnotes',
+  'joke'
 ] as const;
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //

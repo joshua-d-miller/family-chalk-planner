@@ -33,8 +33,8 @@
  1.6.0    2026-12-15   joshua    📝 This month, a page for the Notes column.
                         claude
 
- 1.7.0    2026-12-23   joshua    🛒 The shopping list.
-                        claude    page.
+ 1.7.0    2026-12-23   joshua    🛒 The shopping list page; 😄 the joke of
+                        claude    the day.
 ===============================================================================
 */
 
@@ -71,7 +71,8 @@ export const NOTES_PAGES: [string, string][] = [
   ['pantry', '🥫 Pantry'],
   ['shopping', '🛒 Shopping list'],
   ['photos', '📷 Photos'],
-  ['monthnotes', '📝 This month']
+  ['monthnotes', '📝 This month'],
+  ['joke', '😄 Joke of the day']
 ];
 export const DEFAULT_PAGES = ['info', 'meals', 'jars'];
 
