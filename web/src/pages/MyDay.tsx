@@ -24,7 +24,7 @@
  1.4.0     2026-11-28   joshua    New file.
                         claude
 
- 1.7.0    2026-12-23   joshua    📚 Their shelf of books read.
+ 1.7.0     2026-12-23   joshua    📚 Their shelf of books read.
                         claude
 ===============================================================================
 */

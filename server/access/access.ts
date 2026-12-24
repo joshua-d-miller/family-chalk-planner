@@ -180,19 +180,19 @@
  1.6.0    2026-12-15   joshua    /minimal is a family screen's own.
                         claude
 
- 1.7.0    2026-12-23   joshua    Home Assistant's people and their roles stay
+ 1.7.0     2026-12-23   joshua    Home Assistant's people and their roles stay
                         claude    the app's, on a board connected by token too.
 
- 1.7.0    2026-12-23   joshua    The shopping list.
+ 1.7.0     2026-12-23   joshua    The shopping list.
                         claude
 
- 1.7.0    2026-12-23   joshua    Packed lunches.
+ 1.7.0     2026-12-23   joshua    Packed lunches.
                         claude
 
- 1.7.0    2026-12-23   joshua    Who's taking what.
+ 1.7.0     2026-12-23   joshua    Who's taking what.
                         claude
 
- 1.7.0    2026-12-23   joshua    🛒 How much and aisles; 🦷 due for; 📚
+ 1.7.0     2026-12-23   joshua    🛒 How much and aisles; 🦷 due for; 📚
                         claude    the reading log (a kid's tablet its own,
                                   and its page); 🎀 a holiday taken down.
 ===============================================================================

@@ -32,7 +32,7 @@
                                   The reminders stay in the family's words in
                                   another language.
 
- 1.7.0    2026-12-23   joshua    🦷 Due for, under the reminders.
+ 1.7.0     2026-12-23   joshua    🦷 Due for, under the reminders.
                         claude
 ===============================================================================
 */

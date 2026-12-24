@@ -42,7 +42,7 @@
  1.6.0    2026-12-15   joshua    📋 Chart: today's box ticks.
                         claude
 
- 1.7.0    2026-12-23   joshua    A practice timer; the reading log.
+ 1.7.0     2026-12-23   joshua    A practice timer; the reading log.
                         claude
 ===============================================================================
 */

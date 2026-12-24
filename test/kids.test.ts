@@ -25,7 +25,7 @@
  1.6.0    2026-12-13   joshua    🎨 Our drawings, and a file from before them.
                         claude
 
- 1.7.0    2026-12-23   joshua    ⭐ A sticker earned for 7 days of a
+ 1.7.0     2026-12-23   joshua    ⭐ A sticker earned for 7 days of a
                         claude    routine.
 ===============================================================================
 */

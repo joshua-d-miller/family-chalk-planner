@@ -26,7 +26,7 @@
  0.13.0    2026-11-06   joshua    The calendar in its own TypeScript modules
                         claude    (server/calendar/).
 
- 1.7.0    2026-12-23   joshua    Each event's UID, and a repeating one's own
+ 1.7.0     2026-12-23   joshua    Each event's UID, and a repeating one's own
                         claude    date (who's taking it).
 ===============================================================================
 */

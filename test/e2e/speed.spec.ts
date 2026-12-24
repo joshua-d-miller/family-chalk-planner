@@ -22,7 +22,7 @@
  1.5.0     2026-12-06   joshua    The wall's budget is 490 KB, for wake on
                         claude    motion.
 
- 1.7.0    2026-12-23   joshua    500 KB: who's taking what and the shopping
+ 1.7.0     2026-12-23   joshua    500 KB: who's taking what and the shopping
                         claude    list on the wall.
 ===============================================================================
 */

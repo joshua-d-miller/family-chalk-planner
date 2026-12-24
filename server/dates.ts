@@ -38,7 +38,7 @@
                                   Daylight saving and time zone tests; the
                                   newest libraries and CI actions.
 
- 1.7.0    2026-12-23   joshua    isRealDay(): a day that's on the calendar.
+ 1.7.0     2026-12-23   joshua    isRealDay(): a day that's on the calendar.
                         claude
 ===============================================================================
 */

@@ -39,16 +39,16 @@
  1.6.0    2026-12-15   joshua    Any change of state, and every entity's state
                         claude    (Home Assistant alerts).
 
- 1.7.0    2026-12-23   joshua    Which Home Assistant: the app's own, or an
+ 1.7.0     2026-12-23   joshua    Which Home Assistant: the app's own, or an
                         claude    address and token typed in the console.
 
- 1.7.0    2026-12-23   joshua    Adding to a to-do list and clearing its
+ 1.7.0     2026-12-23   joshua    Adding to a to-do list and clearing its
                         claude    ticked items (the shopping list).
 
- 1.7.0    2026-12-23   joshua    🙋 notifyServices: the notify services.
+ 1.7.0     2026-12-23   joshua    🙋 notifyServices: the notify services.
                         claude
 
- 1.7.0    2026-12-23   joshua    🛒 How much: a to-do item's description.
+ 1.7.0     2026-12-23   joshua    🛒 How much: a to-do item's description.
                         claude
 ===============================================================================
 */

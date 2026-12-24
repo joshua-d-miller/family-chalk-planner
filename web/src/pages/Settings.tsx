@@ -109,10 +109,10 @@
  1.6.0    2026-12-15   joshua    This screen: ▤ Minimal's layout and look.
                         claude
 
- 1.7.0    2026-12-23   joshua    🙋 I'm…: who a signed-in person is.
+ 1.7.0     2026-12-23   joshua    🙋 I'm…: who a signed-in person is.
                         claude
 
- 1.7.0    2026-12-23   joshua    "Just the month" in This screen.
+ 1.7.0     2026-12-23   joshua    "Just the month" in This screen.
                         claude
 ===============================================================================
 */

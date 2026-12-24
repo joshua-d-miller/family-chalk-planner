@@ -80,7 +80,7 @@
  1.6.0    2026-12-15   joshua    Keys a screen sends are checked against the
                         claude    board's own (CodeQL).
 
- 1.7.0    2026-12-23   joshua    🛒 The shopping list page and 😄 the joke
+ 1.7.0     2026-12-23   joshua    🛒 The shopping list page and 😄 the joke
                         claude    of the day, in the Notes column.
 ===============================================================================
 */

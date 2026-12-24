@@ -46,7 +46,7 @@
  1.5.0    2026-12-05   joshua    The day list: a day's school lunch, its
                         claude    whole box.
 
- 1.7.0    2026-12-23   joshua    🙋 Who's taking each event, in the day's
+ 1.7.0     2026-12-23   joshua    🙋 Who's taking each event, in the day's
                         claude    sheet; a calendar link's given out there;
                                   ⚠️ clashes.
 ===============================================================================

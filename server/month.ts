@@ -58,7 +58,7 @@
  1.3.0    2026-11-28   joshua    A title's lettering (l), streaks (s) and
                         claude    ribbon banner (b).
 
- 1.7.0    2026-12-23   joshua    borderOff: a month the family left with no
+ 1.7.0     2026-12-23   joshua    borderOff: a month the family left with no
                         claude    border, so 🎀 the board leaves it too.
 ===============================================================================
 */

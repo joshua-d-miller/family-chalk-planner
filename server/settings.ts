@@ -72,13 +72,13 @@
  1.6.0    2026-12-15   joshua    HA_ALERTS: Home Assistant alerts.
                         claude
 
- 1.7.0    2026-12-23   joshua    Home Assistant's address and token, for a
+ 1.7.0     2026-12-23   joshua    Home Assistant's address and token, for a
                         claude    board that isn't its app.
 
- 1.7.0    2026-12-23   joshua    The Home Assistant to-do list that is the
+ 1.7.0     2026-12-23   joshua    The Home Assistant to-do list that is the
                         claude    shopping list.
 
- 1.7.0    2026-12-23   joshua    🙋 HA_NOTIFY and TOMORROW_AT: Home Assistant
+ 1.7.0     2026-12-23   joshua    🙋 HA_NOTIFY and TOMORROW_AT: Home Assistant
                         claude    notifications for who's taking what.
 ===============================================================================
 */

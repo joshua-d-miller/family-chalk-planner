@@ -25,16 +25,16 @@
  1.6.0    2026-12-15   joshua    Home Assistant alerts (none in the demo).
                         claude
 
- 1.7.0    2026-12-23   joshua    Says it isn't connected to Home Assistant.
+ 1.7.0     2026-12-23   joshua    Says it isn't connected to Home Assistant.
                         claude
 
- 1.7.0    2026-12-23   joshua    The shopping list.
+ 1.7.0     2026-12-23   joshua    The shopping list.
                         claude
 
- 1.7.0    2026-12-23   joshua    Packed lunches; who's taking what (and its
+ 1.7.0     2026-12-23   joshua    Packed lunches; who's taking what (and its
                         claude    messages to phones).
 
- 1.7.0    2026-12-23   joshua    🦷 Due for; a practice timer fills a jar;
+ 1.7.0     2026-12-23   joshua    🦷 Due for; a practice timer fills a jar;
                         claude    📚 the reading log; ⭐ stickers earned; 🎀
                                   the board decorating itself.
 ===============================================================================

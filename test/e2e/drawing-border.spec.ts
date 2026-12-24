@@ -37,7 +37,7 @@
  1.4.3    2026-12-01   joshua    Split View: no bulb on the spaces under the
                         claude    week.
 
- 1.7.0    2026-12-23   joshua    🎀 The board decorating itself.
+ 1.7.0     2026-12-23   joshua    🎀 The board decorating itself.
                         claude
 ===============================================================================
 */

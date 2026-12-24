@@ -53,7 +53,7 @@
  1.6.0    2026-12-15   joshua    🖨️ Print the month in the menu.
                         claude
 
- 1.7.0    2026-12-23   joshua    🛒 The shopping list; 📋 My rundown; 📚
+ 1.7.0     2026-12-23   joshua    🛒 The shopping list; 📋 My rundown; 📚
                         claude    Reading.
 ===============================================================================
 */

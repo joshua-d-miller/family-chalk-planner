@@ -32,7 +32,7 @@
                                   Settings (new screen), and an emoji font
                                   Chrome-based tablets can show.
 
- 1.7.0    2026-12-23   joshua    ?y= for another year's list (🎒 packed
+ 1.7.0     2026-12-23   joshua    ?y= for another year's list (🎒 packed
                         claude    lunches skip the days schools close).
 ===============================================================================
 */

@@ -25,10 +25,10 @@
  1.6.0    2026-12-15   joshua    New file.
                         claude
 
- 1.7.0    2026-12-23   joshua    🙋 Faces on events, and a swipe to give one
+ 1.7.0     2026-12-23   joshua    🙋 Faces on events, and a swipe to give one
                         claude    out; ⚠️ clashes.
 
- 1.7.0    2026-12-23   joshua    📋 Mine | Everyone on a phone's List.
+ 1.7.0     2026-12-23   joshua    📋 Mine | Everyone on a phone's List.
                         claude
 ===============================================================================
 */

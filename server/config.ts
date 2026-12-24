@@ -45,13 +45,13 @@
  1.6.0    2026-12-15   joshua    HA_ALERTS.
                         claude
 
- 1.7.0    2026-12-23   joshua    Home Assistant's calendars on a board
+ 1.7.0     2026-12-23   joshua    Home Assistant's calendars on a board
                         claude    connected with an address and token.
 
- 1.7.0    2026-12-23   joshua    The shopping list's Home Assistant list.
+ 1.7.0     2026-12-23   joshua    The shopping list's Home Assistant list.
                         claude
 
- 1.7.0    2026-12-23   joshua    🙋 haNotify, tomorrowAt.
+ 1.7.0     2026-12-23   joshua    🙋 haNotify, tomorrowAt.
                         claude
 ===============================================================================
 */

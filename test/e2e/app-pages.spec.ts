@@ -93,7 +93,7 @@
                                   📆 The outlook on a small tablet and a phone,
                                   each month in its own style.
 
- 1.7.0    2026-12-23   joshua    🙋 I'm… in Settings.
+ 1.7.0     2026-12-23   joshua    🙋 I'm… in Settings.
                         claude
 ===============================================================================
 */

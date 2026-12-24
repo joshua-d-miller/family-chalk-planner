@@ -47,16 +47,16 @@
  1.6.0    2026-12-15   joshua    The days each daily chore was done (chore
                         claude    chart).
 
- 1.7.0    2026-12-23   joshua    The shopping list and meals' ingredients.
+ 1.7.0     2026-12-23   joshua    The shopping list and meals' ingredients.
                         claude
 
- 1.7.0    2026-12-23   joshua    Packed lunches.
+ 1.7.0     2026-12-23   joshua    Packed lunches.
                         claude
 
- 1.7.0    2026-12-23   joshua    Who's taking what.
+ 1.7.0     2026-12-23   joshua    Who's taking what.
                         claude
 
- 1.7.0    2026-12-23   joshua    🛒 How much and aisles; 🦷 due for;
+ 1.7.0     2026-12-23   joshua    🛒 How much and aisles; 🦷 due for;
                         claude    practice timers; the reading log.
 ===============================================================================
 */

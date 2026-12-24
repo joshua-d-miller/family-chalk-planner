@@ -98,7 +98,7 @@
  1.6.0    2026-12-15   joshua    An event's title on it, for a pen line
                         claude    through it.
 
- 1.7.0    2026-12-23   joshua    🙋 The face of whoever is taking an event;
+ 1.7.0     2026-12-23   joshua    🙋 The face of whoever is taking an event;
                         claude    ⚠️ a clash; 🎀 the board's own pictures on
                                   a holiday.
 ===============================================================================

@@ -68,7 +68,7 @@
                                   December only, ↻ Keep for all months beside
                                   each part changed: that part carries over.
 
- 1.7.0    2026-12-23   joshua    🎀 The board decorates itself (All
+ 1.7.0     2026-12-23   joshua    🎀 The board decorates itself (All
                         claude    months).
 ===============================================================================
 */

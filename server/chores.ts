@@ -61,7 +61,7 @@
  1.6.0    2026-12-15   joshua    The days each daily chore was done this week,
                         claude    for the chore chart.
 
- 1.7.0    2026-12-23   joshua    ⭐ A routine 7 days in a row earns a sticker.
+ 1.7.0     2026-12-23   joshua    ⭐ A routine 7 days in a row earns a sticker.
                         claude
 ===============================================================================
 */

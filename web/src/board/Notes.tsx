@@ -87,7 +87,7 @@
  1.6.0    2026-12-15   joshua    Home Assistant alerts at the top.
                         claude
 
- 1.7.0    2026-12-23   joshua    🛒 The shopping list page; 🦷 a check-up
+ 1.7.0     2026-12-23   joshua    🛒 The shopping list page; 🦷 a check-up
                         claude    that's due, in Reminders; 😄 the joke of
                                   the day.
 ===============================================================================

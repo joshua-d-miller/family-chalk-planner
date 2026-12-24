@@ -78,7 +78,7 @@
  1.6.0    2026-12-15   joshua    ▤ Minimal.
                         claude
 
- 1.7.0    2026-12-23   joshua    Home Assistant from any install; switching
+ 1.7.0     2026-12-23   joshua    Home Assistant from any install; switching
                         claude    to its calendars and back. The shopping
                                   list. Packed lunches. Who's taking what; my
                                   rundown.

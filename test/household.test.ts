@@ -41,7 +41,7 @@
  1.4.0     2026-11-28   joshua    Quick buttons keep their order and refuse a
                         claude    seventh (drafted by CodeRabbit).
 
- 1.7.0    2026-12-23   joshua    A practice timer.
+ 1.7.0     2026-12-23   joshua    A practice timer.
                         claude
 ===============================================================================
 */

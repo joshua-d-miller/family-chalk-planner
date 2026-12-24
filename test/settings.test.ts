@@ -31,7 +31,7 @@
                                   Its own ports (two test files shared some,
                                   and could talk to each other's board).
 
- 1.7.0    2026-12-23   joshua    Home Assistant's address and token are
+ 1.7.0     2026-12-23   joshua    Home Assistant's address and token are
                         claude    settings; the token is a secret.
 ===============================================================================
 */

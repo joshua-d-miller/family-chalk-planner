@@ -211,7 +211,7 @@
                         claude    board at the screen's own size, the month and
                                   today; Plain's colors.
 
- 1.7.0    2026-12-23   joshua    🙋 Who's taking each event, on it; ⚠️
+ 1.7.0     2026-12-23   joshua    🙋 Who's taking each event, on it; ⚠️
                         claude    clashes; 🎀 the board decorating itself.
 ===============================================================================
 */

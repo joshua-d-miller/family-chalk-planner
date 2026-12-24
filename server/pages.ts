@@ -93,7 +93,7 @@
                         joshua    /outlook.
                         claude
 
- 1.7.0    2026-12-23   joshua    🛒 The shopping list's page; 📋 My
+ 1.7.0     2026-12-23   joshua    🛒 The shopping list's page; 📋 My
                         claude    rundown's; 📚 Reading (each with its app
                                   manifest).
 ===============================================================================

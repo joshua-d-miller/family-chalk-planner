@@ -21,7 +21,7 @@
  1.5.0     2026-12-07   joshua    New file.
                         claude
 
- 1.7.0    2026-12-23   joshua    A shopping list, the meals' ingredients
+ 1.7.0     2026-12-23   joshua    A shopping list, the meals' ingredients
                         claude    and packed lunches; 🦷 check-ups due; 📚
                                   books read; 🎀 the board decorating
                                   itself.

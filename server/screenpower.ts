@@ -40,7 +40,7 @@
  1.5.0     2026-12-06   joshua    A screen that's off, turned on now when its
                         claude    motion sensor sees someone.
 
- 1.7.0    2026-12-23   joshua    Says the board isn't connected to Home
+ 1.7.0     2026-12-23   joshua    Says the board isn't connected to Home
                         claude    Assistant (not "isn't the app").
 ===============================================================================
 */

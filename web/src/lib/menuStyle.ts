@@ -46,7 +46,7 @@
  1.6.0    2026-12-15   joshua    🗓️ Plan next week, a quick button.
                         claude
 
- 1.7.0    2026-12-23   joshua    🛒 The shopping list button.
+ 1.7.0     2026-12-23   joshua    🛒 The shopping list button.
                         claude
 ===============================================================================
 */

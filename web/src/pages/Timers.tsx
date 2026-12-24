@@ -35,7 +35,7 @@
                                   A timer starts from this moment's time, even
                                   after a while with nothing running.
 
- 1.7.0    2026-12-23   joshua    ⏲️ A practice timer, for a kid's jar.
+ 1.7.0     2026-12-23   joshua    ⏲️ A practice timer, for a kid's jar.
                         claude
 ===============================================================================
 */

@@ -32,7 +32,7 @@
 
                                   Tidied what GitHub code scanning flagged.
 
- 1.7.0    2026-12-23   joshua    Every ready-made border's pictures (🎀 the
+ 1.7.0     2026-12-23   joshua    Every ready-made border's pictures (🎀 the
                         claude    board puts them up by itself).
 ===============================================================================
 */

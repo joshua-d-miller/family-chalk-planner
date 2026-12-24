@@ -29,7 +29,7 @@
                         colby     hand column's pages (server).
                         claude
 
- 1.7.0    2026-12-23   joshua    What's bought on the shopping list goes in
+ 1.7.0     2026-12-23   joshua    What's bought on the shopping list goes in
                         claude    the pantry.
 ===============================================================================
 */

@@ -26,7 +26,7 @@
  1.2.0    2026-11-21   joshua    "Discard your changes?" when it's closed
                         claude    with changes.
 
- 1.7.0    2026-12-23   joshua    Each meal's ingredients, and 🛒 adding the
+ 1.7.0     2026-12-23   joshua    Each meal's ingredients, and 🛒 adding the
                         claude    plan's to the shopping list.
 ===============================================================================
 */

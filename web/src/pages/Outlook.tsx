@@ -40,7 +40,7 @@
  1.6.0    2026-12-15   joshua    🖨️ Print a month: on white paper in the
                         claude    board's fonts, with its notes.
 
- 1.7.0    2026-12-23   joshua    🙋 Who's taking each event, on the printed
+ 1.7.0     2026-12-23   joshua    🙋 Who's taking each event, on the printed
                         claude    month.
 ===============================================================================
 */

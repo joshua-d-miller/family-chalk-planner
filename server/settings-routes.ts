@@ -34,7 +34,7 @@
                                   Server and tests are all TypeScript (ES
                                   modules).
 
- 1.7.0    2026-12-23   joshua    Says whether the board is connected to Home
+ 1.7.0     2026-12-23   joshua    Says whether the board is connected to Home
                         claude    Assistant, and whether it is the app.
 
                                   Switching to Home Assistant's calendars, the

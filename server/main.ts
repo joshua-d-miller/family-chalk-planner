@@ -111,19 +111,19 @@
  1.6.0    2026-12-15   joshua    Home Assistant alerts.
                         claude
 
- 1.7.0    2026-12-23   joshua    Home Assistant on a board that isn't its app
+ 1.7.0     2026-12-23   joshua    Home Assistant on a board that isn't its app
                         claude    (an address and token), not only as the app.
 
- 1.7.0    2026-12-23   joshua    The shopping list.
+ 1.7.0     2026-12-23   joshua    The shopping list.
                         claude
 
- 1.7.0    2026-12-23   joshua    Packed lunches; who's taking what.
+ 1.7.0     2026-12-23   joshua    Packed lunches; who's taking what.
                         claude
 
- 1.7.0    2026-12-23   joshua    🙋 Home Assistant notifications for who's
+ 1.7.0     2026-12-23   joshua    🙋 Home Assistant notifications for who's
                         claude    taking what.
 
- 1.7.0    2026-12-23   joshua    🦷 Due for; a practice timer fills a jar;
+ 1.7.0     2026-12-23   joshua    🦷 Due for; a practice timer fills a jar;
                         claude    📚 the reading log; ⭐ stickers earned; 🎀
                                   the board decorating itself.
 ===============================================================================

@@ -39,16 +39,16 @@
  1.6.0    2026-12-15   joshua    Entities that change state, for alerts.
                         claude
 
- 1.7.0    2026-12-23   joshua    Its version (/api/config), for Check
+ 1.7.0     2026-12-23   joshua    Its version (/api/config), for Check
                         claude    connections.
 
- 1.7.0    2026-12-23   joshua    Adding to a to-do list and clearing its
+ 1.7.0     2026-12-23   joshua    Adding to a to-do list and clearing its
                         claude    ticked items.
 
- 1.7.0    2026-12-23   joshua    🙋 The notify services, and a message sent
+ 1.7.0     2026-12-23   joshua    🙋 The notify services, and a message sent
                         claude    to one.
 
- 1.7.0    2026-12-23   joshua    🛒 A to-do item's description (how much).
+ 1.7.0     2026-12-23   joshua    🛒 A to-do item's description (how much).
                         claude
 ===============================================================================
 */

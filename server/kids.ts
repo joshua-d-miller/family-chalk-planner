@@ -38,7 +38,7 @@
                                   colours (#rrggbb before a shape, nothing
                                   else). An older file gets the pack column.
 
- 1.7.0    2026-12-23   joshua    ⭐ A sticker a kid earns, kept as theirs.
+ 1.7.0     2026-12-23   joshua    ⭐ A sticker a kid earns, kept as theirs.
                         claude
 ===============================================================================
 */

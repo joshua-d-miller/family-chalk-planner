@@ -29,7 +29,7 @@
                                   useHaPage(); 🏠 Home Assistant only once an
                                   admin adds it.
 
- 1.7.0    2026-12-23   joshua    🍎 School lunch shows with a kid too (🎒
+ 1.7.0     2026-12-23   joshua    🍎 School lunch shows with a kid too (🎒
                         claude    packed lunches).
 ===============================================================================
 */

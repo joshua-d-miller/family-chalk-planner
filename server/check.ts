@@ -35,7 +35,7 @@
  1.1.0    2026-11-17   joshua    New file.
                         claude
 
- 1.7.0    2026-12-23   joshua    Home Assistant, when the board is connected
+ 1.7.0     2026-12-23   joshua    Home Assistant, when the board is connected
                         claude    to it.
 ===============================================================================
 */

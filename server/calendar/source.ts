@@ -56,7 +56,7 @@
                                   A calendar problem goes into the log
                                   without line breaks (oneLine()).
 
- 1.7.0    2026-12-23   joshua    Home Assistant's events: their UID and a
+ 1.7.0     2026-12-23   joshua    Home Assistant's events: their UID and a
                         claude    repeating one's own date.
 ===============================================================================
 */

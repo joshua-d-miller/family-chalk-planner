@@ -112,7 +112,7 @@
  1.6.0    2026-12-13   joshua    ✍️ Writing in a day: /api/when.
                         claude
 
- 1.7.0    2026-12-23   joshua    Another year's holidays; a month left with
+ 1.7.0     2026-12-23   joshua    Another year's holidays; a month left with
                         claude    no border says so.
 ===============================================================================
 */

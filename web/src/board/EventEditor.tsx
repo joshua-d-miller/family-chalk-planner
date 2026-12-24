@@ -30,7 +30,7 @@
  1.2.0    2026-11-21   joshua    "Discard your changes?" when it's closed
                         claude    with changes.
 
- 1.7.0    2026-12-23   joshua    🙋 Who's taking it? on the event's card.
+ 1.7.0     2026-12-23   joshua    🙋 Who's taking it? on the event's card.
                         claude
 ===============================================================================
 */
