@@ -56,8 +56,8 @@
  1.7.0    2026-12-23   joshua    Who's taking what.
                         claude
 
- 1.7.0    2026-12-23   joshua    🛒 How much and aisles; 🦷 due for.
-                        claude
+ 1.7.0    2026-12-23   joshua    🛒 How much and aisles; 🦷 due for;
+                        claude    practice timers.
 ===============================================================================
 */
 
@@ -264,6 +264,13 @@ export const STEPS: Step[] = [
         CREATE TABLE duefor (id TEXT PRIMARY KEY, title TEXT NOT NULL, words TEXT NOT NULL,
           every INTEGER NOT NULL, unit TEXT NOT NULL);
       `);
+    }
+  },
+  {
+    // ⏲️ a practice timer: the kid whose jar gets a piece when it runs out
+    name: 'practice timers',
+    run(db) {
+      db.exec('ALTER TABLE timers ADD COLUMN kid TEXT');
     }
   }
 ];

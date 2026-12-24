@@ -34,6 +34,8 @@ one also appear on the GitHub Releases page. Versions follow [semantic versionin
   on the calendar in that time, it says so there and in the Notes column. Nothing is booked by itself.
 - **New: 📅 Just the month.** One tick in ⚙️ Settings → This screen takes the month's Notes column off that screen
   (for the wall: 📺 Screens → 🗒️ Notes on the month → Off (just the month)).
+- **New: ⏲️ practice timers.** A timer with a kid's name on it ("Piano, 20 min") puts a piece in their jar when it
+  runs out.
 
 ## 1.6.2 — The Docker image and the Home Assistant app
 1.6.1 for Docker and Home Assistant: their image for 1.6.1 failed to build, so they stayed on 1.6.0. Nothing you

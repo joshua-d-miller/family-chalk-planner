@@ -2,9 +2,9 @@
 ===============================================================================
  Family Chalk Planner | Tests | Browser | chores-jars-meals.spec.ts
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
- Updated:   2026-12-15
+ Updated:   2026-12-23
 
  Purpose:
      Chores (tablet, phone, kid's tablet, wall), reward jars and the meal
@@ -40,6 +40,9 @@
                                   🌟 My day.
 
  1.6.0    2026-12-15   joshua    📋 Chart: today's box ticks.
+                        claude
+
+ 1.7.0    2026-12-23   joshua    A practice timer.
                         claude
 ===============================================================================
 */
@@ -469,4 +472,31 @@ test('meal plan: from the board, add meals, they show in the Notes column', asyn
   await board.admin.post('/api/meals', { items: [{ t: 'Tacos' }, { t: 'Spaghetti' }] });
   await expect(wall.locator('.nslot-meals')).toContainText('Tacos', { timeout: 15_000 });
   await expect(wall.locator('.nslot-meals')).toContainText('Spaghetti');
+});
+
+test('⏲️ a practice timer: a kid’s name on it, and a piece in their jar when it runs out', async ({ as, board }) => {
+  await board.admin.post('/api/jars', {
+    jars: [{ id: 'theo', name: 'Theo', pieces: ['star'], count: 0, goal: 10, who: 'kid1' }]
+  });
+  try {
+    const page = await as('tablet', { path: '/timers' });
+    await page.getByRole('button', { name: '+ Timer' }).click();
+    await page.getByLabel('What for').fill('Piano');
+    await page.getByRole('radio', { name: '🫙 Theo' }).click();
+    await page.getByRole('button', { name: 'Start' }).click();
+    const t = page.locator('section.timer', { hasText: 'Piano' });
+    await expect(t).toContainText('🫙 Theo');
+    // (it runs out: the server is told it ends now, rather than waiting 10 minutes)
+    const timer = (await (await board.admin.api('/api/timers')).json()).items.find(x => x.name === 'Piano');
+    expect(timer.kid).toBe('kid1');
+    await board.admin.post('/api/timers/item', { timer: { ...timer, endsAt: Date.now() - 1 } });
+    await expect(t).toContainText('Done!');
+    await expect
+      .poll(async () => (await (await board.admin.api('/api/jars')).json())[0].count, { message: 'a piece went in' })
+      .toBe(1);
+    await board.admin.post('/api/timers/item/delete', { id: timer.id });
+    expect(page.errors).toEqual([]);
+  } finally {
+    await board.admin.post('/api/jars', { jars: [] });
+  }
 });

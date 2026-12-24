@@ -2,15 +2,16 @@
 ===============================================================================
  Family Chalk Planner | Screens | Pages | Timers.tsx
 ===============================================================================
- Version:   1.4.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-07
- Updated:   2026-11-28
+ Updated:   2026-12-23
 
  Purpose:
      Timers (from Colby Way's board): several at once, shared by every
      screen. When one ends, the screens chosen for it (here: "Say it out
-     loud on this screen") say its name.
+     loud on this screen") say its name. A practice timer is a kid's
+     ("Piano, 20 min"): when it runs out, a piece goes in their jar.
 
  Used by:
      web/src/App.tsx
@@ -33,11 +34,15 @@
 
                                   A timer starts from this moment's time, even
                                   after a while with nothing running.
+
+ 1.7.0    2026-12-23   joshua    ⏲️ A practice timer, for a kid's jar.
+                        claude
 ===============================================================================
 */
 
 import { useState } from 'react';
-import type { Timer } from '../../../shared/lists.ts';
+import type { Jar, Timer } from '../../../shared/lists.ts';
+import { useLive } from '../lib/live.ts';
 import { fmtLeft, left, say, setSpeaksHere, speaksHere, useTimers } from '../lib/timers.ts';
 import { RANK } from '../lib/who.ts';
 import type { Who } from '../lib/who.ts';
@@ -63,6 +68,8 @@ export function Timers({ who }: { who: Who | null }) {
   const [speak, setSpeak] = useState(speaksHere());
   const [err, setErr] = useState('');
   const can = (who?.rank || 0) >= RANK.family;
+  const jarsLive = useLive<Jar[]>('api/jars', ['jars']).data || [];
+  const jarName = (kid: string) => jarsLive.find(j => j.who === kid)?.name || '';
   const act = (p: Promise<unknown>) =>
     p.then(
       () => setErr(''),
@@ -93,6 +100,7 @@ export function Timers({ who }: { who: Who | null }) {
           return (
             <section className={'section timer ' + t.state} key={t.id}>
               <h3 translate="no">{t.name}</h3>
+              {t.kid && <div className="dim">🫙 {jarName(t.kid)}</div>}
               <div className="row trow">
                 <TimerRing t={t} now={now} size={84} label={false} />
                 <div className="tleft chalk" aria-live={t.state === 'done' ? 'assertive' : 'off'}>
@@ -132,10 +140,10 @@ export function Timers({ who }: { who: Who | null }) {
       {adding && (
         <NewTimer
           onClose={() => setAdding(false)}
-          onStart={(name, minutes, until) => {
+          onStart={(name, minutes, until, kid) => {
             const at = clock(); // (this moment: the page may have been open a while with nothing running)
             const duration = until ? msUntil(until, at) : Math.round(minutes * 60000);
-            act(change({ name, duration, state: 'running', endsAt: at + duration }));
+            act(change({ name, duration, state: 'running', endsAt: at + duration, ...(kid ? { kid } : {}) }));
             setAdding(false);
           }}
         />
@@ -162,9 +170,12 @@ function NewTimer({
   onStart
 }: {
   onClose: () => void;
-  onStart: (name: string, minutes: number, until?: string) => void;
+  onStart: (name: string, minutes: number, until?: string, kid?: string) => void;
 }) {
   const [name, setName] = useState('');
+  // ⏲️ practice: the kids with a jar of their own; running out puts a piece in it
+  const jars = (useLive<Jar[]>('api/jars', ['jars']).data || []).filter(j => j.who);
+  const [kid, setKid] = useState('');
   const [min, setMin] = useState(10);
   const [mode, setMode] = useState<'for' | 'until'>('for');
   const [until, setUntil] = useState('');
@@ -175,7 +186,7 @@ function NewTimer({
         onSubmit={e => {
           e.preventDefault();
           if (mode === 'until' && !until) return;
-          onStart(name.trim() || 'Timer', min, mode === 'until' ? until : undefined);
+          onStart(name.trim() || 'Timer', min, mode === 'until' ? until : undefined, kid || undefined);
         }}
         style={{ display: 'flex', flexDirection: 'column', gap: 12 }}
       >
@@ -186,6 +197,14 @@ function NewTimer({
           placeholder="Pasta"
           onChange={e => setName(e.target.value)}
         />
+        {jars.length > 0 && (
+          <Segs
+            label="Whose practice"
+            value={kid}
+            options={[['', 'Nobody’s'], ...jars.map(j => [j.who!, '🫙 ' + j.name] as [string, string])]}
+            onChange={setKid}
+          />
+        )}
         <Segs
           label="How long"
           value={mode}

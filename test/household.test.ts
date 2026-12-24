@@ -2,9 +2,9 @@
 ===============================================================================
  Family Chalk Planner | Tests | household.test.ts
 ===============================================================================
- Version:   1.4.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
- Updated:   2026-11-28
+ Updated:   2026-12-23
 
  Purpose:
      Reminders, timers, the pantry and the right-hand column's pages (from
@@ -40,6 +40,9 @@
 
  1.4.0     2026-11-28   joshua    Quick buttons keep their order and refuse a
                         claude    seventh (drafted by CodeRabbit).
+
+ 1.7.0    2026-12-23   joshua    A practice timer.
+                        claude
 ===============================================================================
 */
 
@@ -133,6 +136,36 @@ test('timers: shared by every screen, one changed at a time', async () => {
   assert.equal(v.items.find(t => t.name === 'Forever').duration, 24 * 3600e3, 'a day at most');
   v = await (await fam.post('/api/timers/item/delete', { id: pasta.id })).json();
   assert.ok(!v.items.some(t => t.id === pasta.id));
+});
+
+test('a practice timer: a kid’s name on it puts a piece in their jar when it runs out, once', async () => {
+  await ed.post('/api/jars', { jars: [{ id: 'ivyjar', name: 'Ivy', who: 'ivy', pieces: ['star'], goal: 10 }] });
+  const jar = async () => (await (await ed.api('/api/jars')).json()).find(j => j.id === 'ivyjar').count;
+  const before = await jar();
+  const now = Date.now();
+  let v = await (
+    await fam.post('/api/timers/item', {
+      timer: { name: 'Piano', kid: 'ivy', duration: 20 * 60e3, state: 'running', endsAt: now - 1000 }
+    })
+  ).json();
+  const piano = v.items.find(t => t.name === 'Piano');
+  assert.equal(piano.kid, 'ivy');
+  v = await (await ed.api('/api/timers')).json(); // (the server sees it ran out)
+  assert.equal(v.items.find(t => t.id === piano.id).state, 'done');
+  assert.equal(await jar(), before + 1);
+  // a screen sending it done again, or asking again: no second piece
+  await fam.post('/api/timers/item', { timer: { ...piano, state: 'done', doneAt: now } });
+  await ed.api('/api/timers');
+  assert.equal(await jar(), before + 1);
+  // stopped before it ran out: nothing
+  v = await (
+    await fam.post('/api/timers/item', {
+      timer: { name: 'Reading', kid: 'ivy', duration: 20 * 60e3, state: 'running', endsAt: now + 20 * 60e3 }
+    })
+  ).json();
+  await fam.post('/api/timers/item/delete', { id: v.items.find(t => t.name === 'Reading').id });
+  assert.equal(await jar(), before + 1);
+  await fam.post('/api/timers/item/delete', { id: piano.id });
 });
 
 test('pantry: one item at a time, sorted by where it is', async () => {

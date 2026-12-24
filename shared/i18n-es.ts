@@ -2320,6 +2320,9 @@ const ES: Dict = {
   // 🦷 due for
   'Just the month: no Notes column beside it on this screen':
     'Solo el mes: sin columna de notas al lado en esta pantalla',
+  // ⏲️ practice timers
+  'Whose practice': 'De quién es la práctica',
+  'Nobody’s': 'De nadie',
   'Due for': 'Toca cita',
   'is due': 'ya toca',
   'is due (last {0})': 'ya toca (la última: {0})',

@@ -34,7 +34,7 @@
  1.7.0    2026-12-23   joshua    Packed lunches; who's taking what (and its
                         claude    messages to phones).
 
- 1.7.0    2026-12-23   joshua    🦷 Due for.
+ 1.7.0    2026-12-23   joshua    🦷 Due for; a practice timer fills a jar.
                         claude
 ===============================================================================
 */
@@ -325,7 +325,7 @@ function assemble(opts: StartOptions, live: Live, stillAllowed: (req: Req) => bo
   haTodos.setup({ app, ha, lists: cfg.haTodoLists, broadcast });
   haAlerts.setup({ app, ha, rules: cfg.haAlerts, broadcast });
   reminders.setup({ app, db, clock, broadcast });
-  timers.setup({ app, db, broadcast });
+  timers.setup({ app, db, broadcast, reward: jarsOf.reward }); // (a practice timer fills a kid's jar)
   chalkNotes.setup({ app, db, broadcast, who: req => who.whoOf(req) });
   const power = screenPower.setup({
     app,

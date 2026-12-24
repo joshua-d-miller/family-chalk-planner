@@ -2,9 +2,9 @@
 ===============================================================================
  Family Chalk Planner | Shared types | lists.ts
 ===============================================================================
- Version:   1.4.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
- Updated:   2026-11-28
+ Updated:   2026-12-23
 
  Purpose:
      The household lists, as the server stores them and the screens show
@@ -24,6 +24,9 @@
                         claude
 
                                   Chalk notes.
+
+ 1.7.0    2026-12-23   joshua    A practice timer's kid.
+                        claude
 ===============================================================================
 */
 
@@ -94,6 +97,7 @@ export interface Timer {
   endsAt?: number;
   left?: number;
   doneAt?: number;
+  kid?: string; // a practice timer: whose (a person id); running out puts a piece in their jar
 }
 // a chalk note from a phone (server/chalknotes.ts): words, a drawing (strokes of x, y on 1000 × 600), or both
 export interface ChalkNote {
