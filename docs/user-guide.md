@@ -145,6 +145,17 @@ sheet: the board keeps who's taking what, and the calendar is never touched. Nob
   it waits until 7 in the morning.
 - Someone taken off the family list: what was theirs goes back to nobody.
 
+### ⚠️ Two at once
+When one person has two events at the same time (theirs by their name in it, like "Ivy dentist", or given to them),
+both get a ⚠️: on the board, the day's sheet, the phone's List and 📋 My rundown. Only events with a time; back to
+back is fine. Nothing pops up.
+
+### 🦷 Due for
+Check-ups that come round, under the reminders on the **Reminders** page. **+ Check-up**: what it is, the words that
+find it on the calendar ("dentist, dental"), and how often (every 6 months, every 6 weeks). When nothing on the
+calendar matches it in that time, back or ahead, it says **is due**, there and in the Notes column's Reminders.
+Book one and it says when; nothing is booked by itself.
+
 ### 📋 My rundown
 What's yours today and the next three days: the events given to you (marked **new** when someone else gave it to you
 since you last looked), your chores today, and the packed lunches still to pack. Everyone else's events are under

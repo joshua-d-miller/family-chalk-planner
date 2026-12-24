@@ -87,8 +87,8 @@
  1.6.0    2026-12-15   joshua    Home Assistant alerts at the top.
                         claude
 
- 1.7.0    2026-12-23   joshua    🛒 The shopping list.
-                        claude    page.
+ 1.7.0    2026-12-23   joshua    🛒 The shopping list page; 🦷 a check-up
+                        claude    that's due, in Reminders.
 ===============================================================================
 */
 
@@ -500,6 +500,11 @@ export function ShoppingPage() {
 }
 export function RemindersPage({ time24 }: { time24: boolean }) {
   const r = useLive<RemindersView>('api/reminders', ['reminders']);
+  // 🦷 a check-up that's due (web/src/pages/DueFor.tsx), first
+  const due = (
+    useLive<{ items: { id: string; title: string; due: boolean }[] }>('api/duefor', ['duefor', 'calendar']).data
+      ?.items || []
+  ).filter(d => d.due);
   const names = useSectionNames();
   const scrolls = useScrolling();
   const v = r.data;
@@ -507,6 +512,11 @@ export function RemindersPage({ time24 }: { time24: boolean }) {
     <div className="npage">
       <SectionHeading k="reminders" names={names} />
       <ul className="nlist">
+        {due.map(d => (
+          <li key={d.id}>
+            🦷 <span translate="no">{d.title}</span> <span>is due</span>
+          </li>
+        ))}
         {(v?.items || [])
           .filter(x => !isDone(x, v!.today))
           .slice(0, scrolls ? undefined : 6)

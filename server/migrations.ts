@@ -55,6 +55,9 @@
 
  1.7.0    2026-12-23   joshua    Who's taking what.
                         claude
+
+ 1.7.0    2026-12-23   joshua    🛒 How much and aisles; 🦷 due for.
+                        claude
 ===============================================================================
 */
 
@@ -250,6 +253,16 @@ export const STEPS: Step[] = [
       db.exec(`
         ALTER TABLE shopping ADD COLUMN amount TEXT;
         CREATE TABLE aisles (name TEXT PRIMARY KEY COLLATE NOCASE, aisle TEXT NOT NULL);
+      `);
+    }
+  },
+  {
+    // 🦷 check-ups that come round: how often, and the words that find one on the calendar
+    name: 'due for',
+    run(db) {
+      db.exec(`
+        CREATE TABLE duefor (id TEXT PRIMARY KEY, title TEXT NOT NULL, words TEXT NOT NULL,
+          every INTEGER NOT NULL, unit TEXT NOT NULL);
       `);
     }
   }

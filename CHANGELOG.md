@@ -28,6 +28,10 @@ one also appear on the GitHub Releases page. Versions follow [semantic versionin
 - **New: 📋 My rundown.** What's yours today and the next few days (your events, your chores, the lunches still to
   pack) with everyone else's under it, lighter. On a tablet it's a page with a tab per grown-up; on a phone, **Mine**
   in the List. Say who you are once in ⚙️ Settings → 🙋 I'm….
+- **New: ⚠️ two at once.** One person's two events at the same time (their name in it, or given to them) are
+  marked on the day, the phone's List and the rundown. Never a pop-up.
+- **New: 🦷 Due for.** Check-ups that come round (the dentist every 6 months), on the Reminders page: when none is
+  on the calendar in that time, it says so there and in the Notes column. Nothing is booked by itself.
 
 ## 1.6.2 — The Docker image and the Home Assistant app
 1.6.1 for Docker and Home Assistant: their image for 1.6.1 failed to build, so they stayed on 1.6.0. Nothing you

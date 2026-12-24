@@ -183,13 +183,16 @@
  1.7.0    2026-12-23   joshua    Home Assistant's people and their roles stay
                         claude    the app's, on a board connected by token too.
 
- 1.7.0    2026-12-23   joshua    The shopping list (how much, aisles).
+ 1.7.0    2026-12-23   joshua    The shopping list.
                         claude
 
  1.7.0    2026-12-23   joshua    Packed lunches.
                         claude
 
  1.7.0    2026-12-23   joshua    Who's taking what.
+                        claude
+
+ 1.7.0    2026-12-23   joshua    🛒 How much and aisles; 🦷 due for.
                         claude
 ===============================================================================
 */
@@ -813,6 +816,8 @@ export function setup(
     '/shopping/clear',
     '/shopping/from-meals',
     '/meals/ingredients',
+    '/duefor', // 🦷 check-ups that come round (server/duefor.ts)
+    '/duefor/delete',
     '/packed', // 🎒 packed lunches (server/packed.ts)
     '/packed/check',
     '/packed/shop',

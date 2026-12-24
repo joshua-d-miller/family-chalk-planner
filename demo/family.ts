@@ -22,7 +22,7 @@
                         claude
 
  1.7.0    2026-12-23   joshua    A shopping list, the meals' ingredients
-                        claude    and packed lunches.
+                        claude    and packed lunches; 🦷 check-ups due.
 ===============================================================================
 */
 
@@ -195,6 +195,9 @@ export async function seedFamily(board: DemoBoard, today: string): Promise<void>
     who: 'dad'
   });
   await post('/api/packed', { kid: 'sam', date: school, items: ['PB&J', 'Apple', 'Pretzels'] });
+  // 🦷 the dentist, due (nothing on the sample calendar), and haircuts every 6 weeks
+  await post('/api/duefor', { title: 'Dentist', words: 'dentist, dental', every: 6, unit: 'months' });
+  await post('/api/duefor', { title: 'Haircuts', words: 'haircut', every: 6, unit: 'weeks' });
   await post('/api/chalknotes', { text: 'Sam: great job on your spelling test! ⭐' });
   // a sticker Lily drew (a rocket), kept on her tablet
   await post('/api/kids/drawings', {

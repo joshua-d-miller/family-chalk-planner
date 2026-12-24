@@ -2,15 +2,16 @@
 ===============================================================================
  Family Chalk Planner | Screens | Pages | Reminders.tsx
 ===============================================================================
- Version:   1.2.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-07
- Updated:   2026-11-21
+ Updated:   2026-12-23
 
  Purpose:
      Reminders (from Colby Way's board): "always" ones stay until ticked
      off; timed ones pop up on the board screens at their time, every day
-     or once. Each is saved on its own.
+     or once. Each is saved on its own. 🦷 Due for is under them
+     (DueFor.tsx).
 
  Used by:
      web/src/App.tsx
@@ -30,6 +31,9 @@
                         claude    with changes.
                                   The reminders stay in the family's words in
                                   another language.
+
+ 1.7.0    2026-12-23   joshua    🦷 Due for, under the reminders.
+                        claude
 ===============================================================================
 */
 
@@ -43,6 +47,7 @@ import type { Who } from '../lib/who.ts';
 import { Btn, Field, Segs } from '../ui/bits.tsx';
 import { Page } from '../ui/Page.tsx';
 import { Sheet, useChanged } from '../ui/Sheet.tsx';
+import { DueForSection } from './DueFor.tsx';
 import './lists.css';
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
@@ -134,6 +139,7 @@ export function Reminders({ who }: { who: Who | null }) {
             </section>
           )
       )}
+      <DueForSection can={can} />
       {edit && (
         <ReminderSheet
           r={edit}

@@ -122,6 +122,9 @@
 
  1.7.0    2026-12-23   joshua    🙋 Home Assistant notifications for who's
                         claude    taking what.
+
+ 1.7.0    2026-12-23   joshua    🦷 Due for.
+                        claude
 ===============================================================================
 */
 
@@ -171,6 +174,7 @@ import { haApp } from './access/ingress.ts';
 import * as haTodos from './ha-todos.ts';
 import * as haAlerts from './haalerts.ts';
 import * as notify from './notify.ts';
+import * as duefor from './duefor.ts';
 import * as webclip from './webclip.ts';
 import * as photos from './photos/photos.ts';
 import * as pages from './pages.ts';
@@ -266,7 +270,11 @@ const clock = makeClock({
   southern: cfg.lat !== null && cfg.lat < 0
 });
 const live = createLive();
-const broadcast = live.broadcast;
+const onCalendar: (() => void)[] = []; // what keeps its own copy of the calendar forgets it on a change (duefor.ts)
+const broadcast = (event: string, data: unknown) => {
+  if (event === 'calendar') for (const f of onCalendar) f();
+  live.broadcast(event, data);
+};
 // a new day where the board is: every screen moves to it by itself (server/newday.ts)
 watchDay(() => clock.today(), broadcast);
 
@@ -544,6 +552,9 @@ const shop = shopping.setup({
   broadcast
 });
 packed.setup({ app, db, shop, broadcast });
+onCalendar.push(
+  duefor.setup({ app, db, today: () => clock.today(), eventsForMonth: calendar.eventsForMonth, broadcast }).forget
+); // 🦷
 // 🙋 who's taking what, and a message to a grown-up's phone when they're given one (server/notify.ts)
 let onGive: (g: notify.Given) => unknown = () => {};
 const takingOn = taking.setup({ app, db, userOf: req => who.userOf(req), broadcast, onGive: g => onGive(g) });

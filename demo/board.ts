@@ -33,6 +33,9 @@
 
  1.7.0    2026-12-23   joshua    Packed lunches; who's taking what (and its
                         claude    messages to phones).
+
+ 1.7.0    2026-12-23   joshua    🦷 Due for.
+                        claude
 ===============================================================================
 */
 
@@ -84,6 +87,7 @@ import * as media from '../server/media.ts';
 import * as haTodos from '../server/ha-todos.ts';
 import * as haAlerts from '../server/haalerts.ts';
 import * as notify from '../server/notify.ts';
+import * as duefor from '../server/duefor.ts';
 import * as webclip from '../server/webclip.ts';
 import * as photos from '../server/photos/photos.ts';
 import { registerSettingsRoutes } from '../server/settings-routes.ts';
@@ -342,6 +346,7 @@ function assemble(opts: StartOptions, live: Live, stillAllowed: (req: Req) => bo
     broadcast
   });
   packed.setup({ app, db, shop, broadcast });
+  duefor.setup({ app, db, today: () => clock.today(), eventsForMonth: calendar.eventsForMonth, broadcast });
   const takingOn = taking.setup({ app, db, userOf: req => who.userOf(req), broadcast });
   // (no messages to phones: the demo is never connected to Home Assistant)
   notify.setup({
