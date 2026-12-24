@@ -27,9 +27,13 @@
 
  1.7.0    2026-12-23   joshua    🙋 Faces on events, and a swipe to give one
                         claude    out.
+
+ 1.7.0    2026-12-23   joshua    📋 Mine | Everyone on a phone's List.
+                        claude
 ===============================================================================
 */
 
+import { RundownList } from '../pages/Rundown.tsx';
 import { useRef, useState } from 'react';
 import { FaceDot, TakeSheet, useTaking } from './Taking.tsx';
 import type { ChoresView } from '../../../shared/chores.ts';
@@ -213,11 +217,36 @@ export function Agenda(p1: Props) {
             day: 'numeric',
             timeZone: 'UTC'
           });
+  // 📋 Mine: the rundown of whoever is signed in (once they've said who they are)
+  const me = p0.taking.me;
+  const [mine, setMine] = useState(() => localStorage.getItem('chalk.listMine') === '1');
+  const pickMine = (v: boolean) => {
+    setMine(v);
+    localStorage.setItem('chalk.listMine', v ? '1' : '0');
+  };
   return (
     <div className="agenda" id="agenda">
-      {days.map((ds, i) => (
-        <DayList key={ds} ds={ds} label={label(ds, i)} p={p} />
-      ))}
+      {me && (
+        <div className="segs" role="radiogroup" aria-label="Whose">
+          {[true, false].map(v => (
+            <button
+              key={String(v)}
+              type="button"
+              role="radio"
+              aria-checked={v === mine}
+              className={'seg' + (v === mine ? ' on' : '')}
+              onClick={() => pickMine(v)}
+            >
+              {v ? 'Mine' : 'Everyone'}
+            </button>
+          ))}
+        </div>
+      )}
+      {me && mine ? (
+        <RundownList person={me} events={p.events} today={p.today} />
+      ) : (
+        days.map((ds, i) => <DayList key={ds} ds={ds} label={label(ds, i)} p={p} />)
+      )}
     </div>
   );
 }

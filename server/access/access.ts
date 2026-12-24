@@ -672,7 +672,7 @@ export function setup(
   const CSP_APP =
     "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; media-src 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; base-uri 'self'";
   const APP_PATHS =
-    /^\/(|edit|week|outlook|chores|myday|note|settings|meals|lunch|home-assistant|reminders|timers|pantry|shopping|jars|albums|stickers|next\/[a-z-]+)$/; // (every page: test/smoke.test.ts)
+    /^\/(|edit|week|outlook|chores|myday|note|settings|meals|lunch|home-assistant|reminders|timers|pantry|shopping|rundown|jars|albums|stickers|next\/[a-z-]+)$/; // (every page: test/smoke.test.ts)
   // 🏠 the Home Assistant page: the one other site shown inside the pages, the address the admin gave
   const appCsp = () => {
     const ha = haOrigin(kv);

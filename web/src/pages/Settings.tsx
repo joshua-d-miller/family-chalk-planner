@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | Pages | Settings.tsx
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Jon Schiavi, Claude
  Created:   2026-11-07
- Updated:   2026-12-15
+ Updated:   2026-12-23
 
  Purpose:
      ⚙️ Settings on the board. Admins also get the calendar (Google
@@ -108,9 +108,13 @@
 
  1.6.0    2026-12-15   joshua    This screen: ▤ Minimal's layout and look.
                         claude
+
+ 1.7.0    2026-12-23   joshua    🙋 I'm…: who a signed-in person is.
+                        claude
 ===============================================================================
 */
 
+import { useTaking } from '../board/Taking.tsx';
 import { NOTES_PAGES, boardCol, setMyCol, useMyCols } from '../lib/notesCol.ts';
 import type { BoardNotes, Col, NotesView } from '../lib/notesCol.ts';
 import { useEffect, useRef, useState } from 'react';
@@ -189,7 +193,8 @@ export type SectionId =
   | 'week'
   | 'names'
   | 'writing'
-  | 'screen';
+  | 'screen'
+  | 'me';
 interface Section {
   id: SectionId;
   icon: string;
@@ -214,7 +219,8 @@ export const SECTIONS: Section[] = [
   { id: 'week', icon: '🗓️', title: 'Week', show: screen, El: () => <WeekPart /> },
   { id: 'names', icon: '🏷️', title: 'Section names', show: editor, El: () => <SectionNamesPart /> },
   { id: 'writing', icon: '✍️', title: 'Writing in the days', show: editor, El: () => <WritingPart /> },
-  { id: 'screen', icon: '🖥️', title: 'This screen', show: screen, El: () => <ThisScreen /> }
+  { id: 'screen', icon: '🖥️', title: 'This screen', show: screen, El: () => <ThisScreen /> },
+  { id: 'me', icon: '🙋', title: 'I’m…', show: who => !!who?.user, El: () => <WhoIAm /> }
 ];
 // an admin signed in on the board, but not in the admin console: the calendar and trash day wait for that
 function AdminNote({ who }: { who: Who | null }) {
@@ -223,6 +229,42 @@ function AdminNote({ who }: { who: Who | null }) {
     <p className="dim">
       The calendar and trash day need the admin console’s sign-in: <a href="admin">sign in there</a>, then come back.
     </p>
+  );
+}
+// 🙋 who a signed-in person is on the family list, once: their rundown, and "I'll take it" (server/taking.ts)
+function WhoIAm() {
+  const t = useTaking();
+  const [err, setErr] = useState('');
+  return (
+    <Card title="🙋 I’m…" id="setMe">
+      <p className="dim">
+        Who you are on the family list: your 📋 rundown is yours, and 🙋 I’ll take it gives an event to you.
+      </p>
+      <Pick
+        label="I’m"
+        value={t.me || ''}
+        onChange={async e => {
+          setErr('');
+          try {
+            await post('api/account/me', { person: e.target.value });
+            t.reload();
+          } catch (x) {
+            setErr((x as Error).message);
+          }
+        }}
+      >
+        <option value="">(not picked)</option>
+        {t.people
+          .filter(p => !p.kid)
+          .map(p => (
+            <option key={p.id} value={p.id} translate="no">
+              {p.name}
+            </option>
+          ))}
+      </Pick>
+      {!t.people.length && <p className="dim">Add the family in 🧹 Chores → ✎ Change the list first.</p>}
+      <div className="err">{err}</div>
+    </Card>
   );
 }
 function About() {

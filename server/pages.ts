@@ -93,8 +93,8 @@
                         joshua    /outlook.
                         claude
 
- 1.7.0    2026-12-23   joshua    🛒 The shopping list's page.
-                        claude
+ 1.7.0    2026-12-23   joshua    🛒 The shopping list's page; 📋 My
+                        claude    rundown's.
 ===============================================================================
 */
 
@@ -200,6 +200,7 @@ export const APP_PAGES = [
   'timers',
   'pantry',
   'shopping',
+  'rundown',
   'jars',
   'albums',
   'stickers',

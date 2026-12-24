@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Tests | Browser | accessibility.spec.ts
 ===============================================================================
- Version:   1.2.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-21
- Updated:   2026-11-21
+ Updated:   2026-12-23
 
  Purpose:
      Every screen checked with axe (WCAG 2 A and AA): every button and field
@@ -20,6 +20,9 @@
  -------   ----------   -------   --------------------------------------------
  1.2.0    2026-11-21   joshua    New file.
                         claude
+
+ 1.7.0     2026-12-23   joshua    🛒 The shopping list and 📋 My rundown
+                        claude    pages too.
 ===============================================================================
 */
 
@@ -61,7 +64,7 @@ test('every screen has names a screen reader can say (axe, WCAG 2 AA)', async ({
   expect(await problems(tab), 'a tablet').toEqual([]);
   const phone = await as('phone');
   expect(await problems(phone), 'a phone').toEqual([]);
-  for (const page of ['/meals', '/reminders', '/timers', '/pantry', '/shopping', '/jars', '/settings']) {
+  for (const page of ['/meals', '/reminders', '/timers', '/pantry', '/shopping', '/rundown', '/jars', '/settings']) {
     await tab.goto(board.url + page);
     await tab.waitForTimeout(400);
     expect(await problems(tab), page).toEqual([]);
