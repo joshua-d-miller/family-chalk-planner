@@ -19,7 +19,8 @@ one also appear on the GitHub Releases page. Versions follow [semantic versionin
   With Home Assistant, one of its to-do lists is the list (never two copies).
 - **New: 🎒 Packed lunches.** On the 🍎 School lunch page, the next school days with a line per kid, beside their
   school menu: what goes in it, and who's packing it only if someone chooses (else it's "to pack" for whoever gets
-  to it). Tick it packed. What's still to pack goes on the shopping list in one tap.
+  to it). Tick it packed, or pack one the same as last time in one tap. Days off school are left out. What's
+  still to pack goes on the shopping list in one tap.
 - **New: 🙋 Who's taking what.** Any grown-up gives an event to someone, or takes it: **🙋 Who's taking it?** on the
   event, or a swipe to the left in a phone's list. Their face goes on the event (on the board, the phone and the
   printed month); the event keeps its own color. A repeating one is given just this once or every time. Nobody has

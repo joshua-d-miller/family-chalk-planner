@@ -54,4 +54,7 @@ test('pack a lunch, who packs it, packed, and onto the shopping list', async ({ 
   await expect(lunch).toContainText('packed');
   const list = await (await board.admin.api('/api/shopping')).json();
   expect(list.items.map((i: { name: string }) => i.name)).toEqual(expect.arrayContaining(['Hummus', 'carrots']));
+  // the next day: the same as last time, in one tap
+  await packed.getByRole('button', { name: 'Same as last time for Ivy: Hummus, carrots' }).first().click();
+  await expect(packed.getByRole('button', { name: 'Ivy’s lunch: Hummus, carrots' })).toHaveCount(2);
 });

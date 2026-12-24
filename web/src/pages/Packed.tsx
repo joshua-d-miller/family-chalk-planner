@@ -11,8 +11,11 @@
      🎒 Packed lunches, on the 🍎 School lunch page: the next school days,
      a line per kid with their school menu beside it. What goes in it,
      and who's packing it if someone chooses (else it's "to pack" for
-     whoever gets to it); tick it packed. 🛒 puts what's still to pack on
-     the shopping list.
+     whoever gets to it); tick it packed. ↻ packs a kid's lunch the same
+     as last time in one tap. 🛒 puts what's still to pack on the shopping
+     list. Days off school aren't listed: weekends, the public holidays
+     schools close for, and the days the school menu leaves out or says
+     "no school".
 
  Used by:
      web/src/pages/Lunch.tsx
@@ -30,23 +33,16 @@ import { useState } from 'react';
 import { post } from '../lib/api.ts';
 import { useLive } from '../lib/live.ts';
 import type { LunchDay, LunchMenu } from '../lib/lunch.ts';
+import { dayOff, schoolDays } from '../lib/schoolDays.ts';
 import { locale } from '../../../shared/i18n.ts';
 import { Btn, Field, Pick } from '../ui/bits.tsx';
 import { Sheet, useChanged } from '../ui/Sheet.tsx';
 
 type Person = { id: string; name: string };
 type Lunch = { kid: string; date: string; items: string[]; packed: boolean; who: string | null };
-type View = { kids: Person[]; grownups: Person[]; lunches: Lunch[] };
-const SCHOOL_DAYS = 5;
+type View = { kids: Person[]; grownups: Person[]; lunches: Lunch[]; last: Record<string, string[]> };
 
-// the next school days (Monday to Friday) from today
-// shortcut: holidays and days off still show; leave them empty, or skip them once the board knows school days
-export function schoolDays(today: string): string[] {
-  const out: string[] = [];
-  for (let d = new Date(today + 'T12:00:00Z'); out.length < SCHOOL_DAYS; d.setUTCDate(d.getUTCDate() + 1))
-    if (d.getUTCDay() % 6) out.push(d.toISOString().slice(0, 10));
-  return out;
-}
+type Holidays = { holidays: { title: string; date: string }[] };
 
 export function PackedLunches({
   today,
@@ -59,7 +55,21 @@ export function PackedLunches({
   menus: LunchMenu[];
   menuDays: LunchDay[];
 }) {
-  const days = schoolDays(today);
+  // days off: a holiday schools close for, a day the kids' menus leave out (in a month they cover), or one they
+  // say is "no school"
+  const y = +today.slice(0, 4);
+  const hol = [
+    ...(useLive<Holidays>('api/holidays?y=' + y, ['holidays']).data?.holidays || []),
+    ...(useLive<Holidays>('api/holidays?y=' + (y + 1), ['holidays']).data?.holidays || [])
+  ];
+  const kidMenus = new Set(menus.filter(m => m.people.length).map(m => m.id));
+  const days = schoolDays(
+    today,
+    dayOff(
+      hol,
+      menuDays.filter(d => kidMenus.has(d.menu))
+    )
+  );
   const span = Math.round((Date.parse(days[days.length - 1]) - Date.parse(today)) / 864e5) + 1;
   const live = useLive<View>(`api/packed?from=${today}&days=${span}`, ['packed', 'chores']);
   const [edit, setEdit] = useState<Lunch | null>(null);
@@ -68,6 +78,9 @@ export function PackedLunches({
   const v = live.data;
   if (!v?.kids.length) return null;
   const nameOf = (id: string | null) => v.grownups.find(g => g.id === id)?.name;
+  // same as last time: the kid's last lunch before that day (on the list, else before it)
+  const lastFor = (kid: string, date: string) =>
+    v.lunches.filter(l => l.kid === kid && l.date < date && l.items.length).pop()?.items || v.last?.[kid];
   const run = async (path: string, body: unknown) => {
     setErr('');
     try {
@@ -160,6 +173,16 @@ export function PackedLunches({
                     <b translate="no">{k.name}</b>
                     {menu ? <span translate="no"> 🍎 {menu}</span> : ' —'}
                   </span>
+                )}
+                {can && !l && lastFor(k.id, date) && (
+                  <Btn
+                    kind="round"
+                    aria-label={`Same as last time for ${k.name}: ${lastFor(k.id, date)!.join(', ')}`}
+                    title={lastFor(k.id, date)!.join(', ')}
+                    onClick={() => run('api/packed', { kid: k.id, date, items: lastFor(k.id, date), who: null })}
+                  >
+                    ↻
+                  </Btn>
                 )}
                 {can && (
                   <Btn

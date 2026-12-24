@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Server | holidays.ts
 ===============================================================================
- Version:   0.13.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-06
- Updated:   2026-11-07
+ Updated:   2026-12-23
 
  Purpose:
      Holidays: worked out here for the board's country (never written to
@@ -31,6 +31,9 @@
                         colby
                                   Settings (new screen), and an emoji font
                                   Chrome-based tablets can show.
+
+ 1.7.0    2026-12-23   joshua    ?y= for another year's list (🎒 packed
+                        claude    lunches skip the days schools close).
 ===============================================================================
 */
 
@@ -204,10 +207,11 @@ export function setup({ app, country, kvGet, kvSet, broadcast, today }: HolidayD
   // ---------------------------------- //
   // | The list, and which are hidden | //
   // ---------------------------------- //
-  // The list (this year's dates) with which ones are hidden                 //
-  app.get('/api/holidays', (_req, res) => {
+  // The list (this year's dates, or ?y=) with which ones are hidden         //
+  app.get('/api/holidays', (req, res) => {
     const off = hidden();
-    const y = +today().slice(0, 4);
+    const asked = Number((req.query as Record<string, unknown>).y);
+    const y = Number.isInteger(asked) && asked >= 2000 && asked <= 2100 ? asked : +today().slice(0, 4);
     res.json({
       country,
       holidays: ofYear(y).map(h => ({ title: h.title, icon: h.icon, date: h.date, off: off.has(h.title) }))

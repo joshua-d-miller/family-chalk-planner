@@ -34,6 +34,7 @@ type View = {
   kids: { id: string; name: string }[];
   grownups: { id: string; name: string }[];
   lunches: { kid: string; date: string; items: string[]; packed: boolean; who: string | null }[];
+  last: Record<string, string[]>;
 };
 const view = async (from = MON) => (await (await ed.api(`/api/packed?from=${from}&days=7`)).json()) as View;
 
@@ -93,6 +94,15 @@ test('only the days asked for; no items takes it off', async () => {
   assert.equal((await view('2027-01-11')).lunches.length, 1);
   await ed.post('/api/packed', { kid: 'sam', date: '2027-01-12', items: [] });
   assert.equal((await view('2027-01-11')).lunches.length, 0);
+});
+
+test('same as last time: each kid’s last lunch before the days asked for', async () => {
+  await ed.post('/api/packed', { kid: 'sam', date: '2027-02-01', items: ['Pasta', 'grapes'] });
+  await ed.post('/api/packed', { kid: 'sam', date: '2027-02-03', items: ['Wrap'] });
+  assert.deepEqual((await view('2027-02-08')).last, { lily: ['PB&J', 'apple'], sam: ['Wrap'] });
+  assert.deepEqual((await view('2027-02-03')).last.sam, ['Pasta', 'grapes']); // (before the 3rd)
+  await ed.post('/api/packed', { kid: 'sam', date: '2027-02-01', items: [] });
+  await ed.post('/api/packed', { kid: 'sam', date: '2027-02-03', items: [] });
 });
 
 test('the week’s lunches to pack go on the shopping list, less the pantry’s', async () => {

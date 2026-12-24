@@ -73,7 +73,11 @@ export function setup({
        ON CONFLICT(kid, date) DO UPDATE SET items = excluded.items, who = excluded.who`
     ),
     del: db.prepare('DELETE FROM packed WHERE kid = ? AND date = ?'),
-    check: db.prepare('UPDATE packed SET packed = ? WHERE kid = ? AND date = ?')
+    check: db.prepare('UPDATE packed SET packed = ? WHERE kid = ? AND date = ?'),
+    // each kid's last lunch before a day (same as last time)
+    last: db.prepare(
+      'SELECT kid, items FROM packed p WHERE date = (SELECT MAX(date) FROM packed WHERE kid = p.kid AND date < ?)'
+    )
   };
   const people = () => q.people.all() as { id: string; name: string; kid: number }[];
   // the days asked for, of the people on the board now
@@ -112,7 +116,12 @@ export function setup({
     res.set('Cache-Control', 'no-store').json({
       kids: ps.filter(p => p.kid).map(p => ({ id: p.id, name: p.name })),
       grownups: ps.filter(p => !p.kid).map(p => ({ id: p.id, name: p.name })),
-      lunches: lunches(from, days)
+      lunches: lunches(from, days),
+      last: Object.fromEntries(
+        (q.last.all(from) as { kid: string; items: string }[])
+          .filter(r => ps.some(p => p.kid && p.id === r.kid))
+          .map(r => [r.kid, JSON.parse(r.items)])
+      )
     });
   });
 

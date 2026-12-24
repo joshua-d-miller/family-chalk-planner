@@ -2,9 +2,9 @@
 ===============================================================================
  Family Chalk Planner | Tests | smoke.test.ts
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
- Updated:   2026-12-13
+ Updated:   2026-12-23
 
  Purpose:
      End-to-end smoke test: real server + mock CalDAV + mock photo album,
@@ -110,6 +110,9 @@
                                   designs.
 
  1.6.0    2026-12-13   joshua    ✍️ Writing in a day: /api/when.
+                        claude
+
+ 1.7.0    2026-12-23   joshua    Another year's holidays.
                         claude
 ===============================================================================
 */
@@ -576,6 +579,9 @@ test('holidays can be hidden (every year) and brought back', async () => {
   assert.ok(await has('2026-10', 'Halloween'), 'the others stay');
   d = await (await api('/api/holidays')).json();
   assert.equal(d.holidays.find(h => h.title === "Indigenous Peoples' Day").off, true);
+  // another year's (🎒 packed lunches look ahead into January)
+  d = await (await api('/api/holidays?y=2027')).json();
+  assert.equal(d.holidays.find(h => h.title === "New Year's Day").date, '2027-01-01');
   await post('/api/holidays', { off: [] });
   assert.ok(await has('2026-10', "Indigenous Peoples' Day"), 'back again');
 });

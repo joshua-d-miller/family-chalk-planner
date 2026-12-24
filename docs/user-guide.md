@@ -161,7 +161,12 @@ the next five school days, a line for each kid with their school menu beside it.
 it ("PB&J, apple, crackers") and, only if you want, **Who's packing it**. Nobody is given one unless someone
 chooses: until then it's "to pack" for whoever gets to it. Tap it to tick it packed. **🛒 Add to the shopping
 list** puts what's in the ones still to pack on the shopping list, leaving out what's there already and what 🥫
-Pantry has. A grown-up taken off the board leaves their lunches to nobody.
+Pantry has. **↻** packs a kid's lunch the same as last time, in one tap. A grown-up taken off the board leaves
+their lunches to nobody.
+
+Days off school aren't listed: weekends, the public holidays schools close for (Thanksgiving, Christmas, New
+Year's Day and the like, not Valentine's Day), and the days the school menu leaves out or says "No school". A
+district's own days off (a break, a teacher day) are skipped once its menu leaves them out.
 
 Add a menu in **⚙️ Settings → 🍎 School lunch → + Add a menu**: the school's name, whose school it is (from
 🧹 Chores), a color, and the menu itself, then **Save**. Up to 8 menus, so kids at different schools each have
