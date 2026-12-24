@@ -124,7 +124,8 @@
                         claude    taking what.
 
  1.7.0    2026-12-23   joshua    🦷 Due for; a practice timer fills a jar;
-                        claude    📚 the reading log; ⭐ stickers earned.
+                        claude    📚 the reading log; ⭐ stickers earned; 🎀
+                                  the board decorating itself.
 ===============================================================================
 */
 
@@ -176,6 +177,7 @@ import * as haAlerts from './haalerts.ts';
 import * as notify from './notify.ts';
 import * as duefor from './duefor.ts';
 import * as books from './books.ts';
+import * as decorate from './decorate.ts';
 import * as webclip from './webclip.ts';
 import * as photos from './photos/photos.ts';
 import * as pages from './pages.ts';
@@ -487,6 +489,7 @@ const stickers = kids.setup({
   today: clock.today
 });
 theme.setup({ app, kv, broadcast });
+decorate.setup({ app, kv, broadcast }); // 🎀 the board decorating itself
 meals.setup({ app, db, broadcast });
 // school lunch: its pictures kept with the uploads, so they ride along with the backups
 lunch.setup({

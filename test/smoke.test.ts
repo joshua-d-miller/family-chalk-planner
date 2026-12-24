@@ -112,8 +112,8 @@
  1.6.0    2026-12-13   joshua    ✍️ Writing in a day: /api/when.
                         claude
 
- 1.7.0    2026-12-23   joshua    Another year's holidays.
-                        claude
+ 1.7.0    2026-12-23   joshua    Another year's holidays; a month left with
+                        claude    no border says so.
 ===============================================================================
 */
 
@@ -327,6 +327,7 @@ test('chalk drawings and holiday borders', async () => {
   assert.equal(m.border.items[0], 'jack-o-lantern', 'comes back next October');
   m = await (await post('/api/border', { ym: '2027-10', border: null })).json();
   assert.equal(m.border, undefined, 'none in 2027 only');
+  assert.equal(m.borderOff, true, 'the family’s choice: 🎀 the board leaves it with none too');
   assert.equal((await (await api('/api/meta?ym=2028-10')).json()).border.size, 'l');
   await post('/api/meta', { ym: '2026-10', hideTitle: false });
   assert.ok((await (await api('/api/meta?ym=2026-10')).json()).border, 'saving the title keeps the border');

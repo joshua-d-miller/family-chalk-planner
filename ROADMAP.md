@@ -91,7 +91,7 @@ didn't write.
   Notes column for a screen.
 - *(done)* **5. 🧒 For the kids.** A practice timer with a kid's name fills their jar; a reading log shelf; a sticker
   earned for a 7-day routine streak; a joke or question of the day (a Notes page, English and Spanish, offline).
-- **6. 🎀 The board decorates itself** (off unless turned on): the week before a holiday its border preset and
+- *(done)* **6. 🎀 The board decorates itself** (off unless turned on): the week before a holiday its border preset and
   doodles go up, and come down after; birthdays if picked. This turns around the 1.5.0 rule that nothing is
   placed by itself, only for families who turn it on: kept apart from the family's art, marked as the board's,
   taken down for one holiday with a tap, never replacing a border they set; a holiday with no decorations of its

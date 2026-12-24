@@ -2,9 +2,9 @@
 ===============================================================================
  Family Chalk Planner | Tests | Browser | drawing-border.spec.ts
 ===============================================================================
- Version:   1.4.3
+ Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
- Updated:   2026-12-01
+ Updated:   2026-12-23
 
  Purpose:
      Drawing on the board, and a holiday border that moves the art onto
@@ -36,10 +36,13 @@
 
  1.4.3    2026-12-01   joshua    Split View: no bulb on the spaces under the
                         claude    week.
+
+ 1.7.0    2026-12-23   joshua    🎀 The board decorating itself.
+                        claude
 ===============================================================================
 */
 
-import { test, expect } from './fixtures.ts';
+import { test, expect, thisMonth } from './fixtures.ts';
 
 const shownYm = page =>
   page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#grid [data-date]')][15].dataset.date.slice(0, 7));
@@ -247,4 +250,42 @@ test('week view, Split View: the spaces under the week sit inside the lights', a
   expect(bulbs.some(b => b.top >= under.y + under.height - 60)).toBe(true); // (the bottom row is under the spaces)
   await view({ split: false, a: 'photos', b: 'draw' });
   for (const ym of months) await board.admin.post('/api/border', { ym, border: null });
+});
+
+test('🎀 the board decorates itself: a birthday’s border and pictures, its own, taken down with a tap', async ({
+  as,
+  board
+}) => {
+  const { date, ym } = thisMonth();
+  await board.admin.post('/api/border', { ym, border: null });
+  const meta = async () =>
+    (await (await board.admin.api('/api/meta?ym=' + ym)).json()) as { artPad?: number; border?: unknown };
+  const pad = (await meta()).artPad;
+  const ev = await (await board.admin.post('/api/events', { title: 'Theo’s birthday', date, allDay: true })).json();
+  await board.admin.post('/api/decorate', { on: true, birthdays: true });
+  try {
+    const wall = await as('wall');
+    await expect(wall.locator('#borderLayer img').first()).toBeVisible();
+    await expect(wall.locator('#borderLayer img').first()).toHaveAttribute('src', /birthday-cake/);
+    await expect(
+      wall.locator(`#grid [data-date="${date}"]`).getByRole('img', { name: 'The board’s decorations' })
+    ).toBeVisible();
+    // the tablet shows it too, and saves nothing of it: not the border, not the art moved over
+    const tab = await as('tablet');
+    await expect(tab.locator('#borderLayer img').first()).toBeVisible();
+    await tab.waitForTimeout(800);
+    expect(await meta()).toMatchObject({ artPad: pad });
+    expect((await meta()).border).toBeUndefined();
+    // taken down with a tap, for this one only
+    await tab.locator('#borderBtn').waitFor();
+    await tab.locator('#decorDown').click();
+    // the birthday's are gone (a holiday in the week, if there is one, goes up in their place)
+    await expect(tab.locator('#borderLayer img[src*="birthday-cake"]')).toHaveCount(0);
+    await expect(wall.locator('#borderLayer img[src*="birthday-cake"]')).toHaveCount(0);
+    await expect(wall.locator(`#grid [data-date="${date}"] .decor`)).toHaveCount(0);
+    expect(wall.errors.concat(tab.errors)).toEqual([]);
+  } finally {
+    await board.admin.post('/api/decorate', { on: false, birthdays: false });
+    await board.admin.post('/api/events/delete', { ref: { href: ev.href }, origDate: date });
+  }
 });

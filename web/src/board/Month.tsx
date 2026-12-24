@@ -99,7 +99,8 @@
                         claude    through it.
 
  1.7.0    2026-12-23   joshua    🙋 The face of whoever is taking an event;
-                        claude    ⚠️ a clash.
+                        claude    ⚠️ a clash; 🎀 the board's own pictures on
+                                  a holiday.
 ===============================================================================
 */
 
@@ -271,7 +272,8 @@ export function Month({
   evScale = 1,
   handGrid,
   faceOf,
-  clashOf
+  clashOf,
+  decor
 }: {
   data: MonthData;
   bins: Bins | null;
@@ -291,6 +293,7 @@ export function Month({
   handGrid?: { color: string; res: number }; // the grid drawn by hand in chalk (🎨 Board style → Chalk)
   faceOf?: (ev: BoardEvent) => Face | null; // 🙋 whoever is taking it (Taking.tsx)
   clashOf?: (ev: BoardEvent) => boolean; // ⚠️ one person's two at once
+  decor?: { date: string; pictures: string[] } | null; // 🎀 the board's own pictures on a holiday (lib/decorate.ts)
 }) {
   const g = data.grid;
   // a week starts on its own first day (today, on a screen whose 🗓️ Week starts today)
@@ -445,6 +448,13 @@ export function Month({
             );
           })}
           {list.length > show && <div className="more">+{list.length - show} more</div>}
+          {decor?.date === ds && (
+            <span className="decor" role="img" aria-label="The board’s decorations">
+              {decor.pictures.map(n => (
+                <img key={n} src={clipSrc(n, '#EDEAE0')} alt="" draggable={false} />
+              ))}
+            </span>
+          )}
         </button>
       );
     }

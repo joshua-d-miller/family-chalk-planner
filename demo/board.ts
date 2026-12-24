@@ -35,7 +35,8 @@
                         claude    messages to phones).
 
  1.7.0    2026-12-23   joshua    🦷 Due for; a practice timer fills a jar;
-                        claude    📚 the reading log; ⭐ stickers earned.
+                        claude    📚 the reading log; ⭐ stickers earned; 🎀
+                                  the board decorating itself.
 ===============================================================================
 */
 
@@ -89,6 +90,7 @@ import * as haAlerts from '../server/haalerts.ts';
 import * as notify from '../server/notify.ts';
 import * as duefor from '../server/duefor.ts';
 import * as books from '../server/books.ts';
+import * as decorate from '../server/decorate.ts';
 import * as webclip from '../server/webclip.ts';
 import * as photos from '../server/photos/photos.ts';
 import { registerSettingsRoutes } from '../server/settings-routes.ts';
@@ -301,6 +303,7 @@ function assemble(opts: StartOptions, live: Live, stillAllowed: (req: Req) => bo
     today: clock.today
   });
   theme.setup({ app, kv, broadcast });
+  decorate.setup({ app, kv, broadcast }); // 🎀 the board decorating itself
   meals.setup({ app, db, broadcast });
   lunch.setup({
     app,

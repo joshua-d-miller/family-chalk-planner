@@ -23,7 +23,8 @@
 
  1.7.0    2026-12-23   joshua    A shopping list, the meals' ingredients
                         claude    and packed lunches; 🦷 check-ups due; 📚
-                                  books read.
+                                  books read; 🎀 the board decorating
+                                  itself.
 ===============================================================================
 */
 
@@ -196,6 +197,8 @@ export async function seedFamily(board: DemoBoard, today: string): Promise<void>
     who: 'dad'
   });
   await post('/api/packed', { kid: 'sam', date: school, items: ['PB&J', 'Apple', 'Pretzels'] });
+  // 🎀 the board decorates itself for the holidays and birthdays (off on a real board until turned on)
+  await post('/api/decorate', { on: true, birthdays: true });
   // 📚 a few books on each shelf
   for (const [kid, title] of [
     ['sam', 'Dog Man'],

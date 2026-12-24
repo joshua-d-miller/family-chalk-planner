@@ -42,6 +42,9 @@ one also appear on the GitHub Releases page. Versions follow [semantic versionin
 - **New: 😄 joke of the day.** A Notes column page: a joke one day, a question for the family the next, in English
   or Spanish, shipped with the board.
 - The admin console can give a screen the 🛒 shopping list page in its Notes column too.
+- **New: 🎀 the board decorates itself** (off unless turned on in 🎨 Style). The week before a holiday with a
+  ready-made border, that border and a few of its pictures go up, and come down after; birthdays too, if picked.
+  Never in your drawings, never over a border you set, and one tap takes them down for that holiday.
 
 ## 1.6.2 — The Docker image and the Home Assistant app
 1.6.1 for Docker and Home Assistant: their image for 1.6.1 failed to build, so they stayed on 1.6.0. Nothing you

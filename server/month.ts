@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Server | month.ts
 ===============================================================================
- Version:   1.3.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-06
- Updated:   2026-11-28
+ Updated:   2026-12-23
 
  Purpose:
      Each month's own options: the typed title's style (or a hand-lettered
@@ -57,6 +57,9 @@
 
  1.3.0    2026-11-28   joshua    A title's lettering (l), streaks (s) and
                         claude    ribbon banner (b).
+
+ 1.7.0    2026-12-23   joshua    borderOff: a month the family left with no
+                        claude    border, so 🎀 the board leaves it too.
 ===============================================================================
 */
 
@@ -120,6 +123,7 @@ function cleanLook(v: unknown): Record<string, string> | undefined {
 export interface MonthMeta extends Omit<Stored, 'border'> {
   border?: Border;
   borderYearly?: boolean;
+  borderOff?: boolean; // none this year, picked by the family
   defaultTitle?: TitleStyle;
   artPad: number;
   boardPad?: number; // the frame's thickness
@@ -205,8 +209,10 @@ export function setup({
     m.artPad = m.artPad || 0; // art from before borders: placed with no border
     if (m.side) m.side = cleanSide(m.side); // saved by an older board: complete it (ids, pick)
     const every = yearly()[ym.slice(5)];
-    if (m.border && 'off' in m.border) delete m.border;
-    else if (!m.border && every) {
+    if (m.border && 'off' in m.border) {
+      delete m.border;
+      m.borderOff = true; // (the family's choice: 🎀 the board doesn't decorate it either)
+    } else if (!m.border && every) {
       m.border = every;
       m.borderYearly = true;
     }

@@ -2339,6 +2339,14 @@ const ES: Dict = {
   // 😄 the joke or question of the day
   'Joke of the day': 'Chiste del día',
   'Just for Fun': 'Para divertirse',
+  // 🎀 the board decorating itself
+  'The board decorates itself': 'La pizarra se decora sola',
+  'The week before a holiday: its border, and a few of its pictures on the day (never in your drawings)':
+    'La semana antes de una fiesta: su borde, y algunos de sus dibujos en el día (nunca en tus dibujos)',
+  'Birthdays too': 'Cumpleaños también',
+  'Take down the board’s decorations': 'Quitar las decoraciones de la pizarra',
+  'The board’s decorations': 'Las decoraciones de la pizarra',
+  'Which one?': '¿Cuál?',
   'Due for': 'Toca cita',
   'is due': 'ya toca',
   'is due (last {0})': 'ya toca (la última: {0})',

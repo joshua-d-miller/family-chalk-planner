@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | Board editors | StyleEditor.tsx
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-07
- Updated:   2026-12-13
+ Updated:   2026-12-23
 
  Purpose:
      🎨 Board style: the background, a preset, and her own tweaks to it
@@ -67,6 +67,9 @@
                                   "December only | All months" at the top; on
                                   December only, ↻ Keep for all months beside
                                   each part changed: that part carries over.
+
+ 1.7.0    2026-12-23   joshua    🎀 The board decorates itself (All
+                        claude    months).
 ===============================================================================
 */
 
@@ -82,6 +85,7 @@ import { NEED, PRESETS, TFONTS, monthVals, themeVals } from '../theme.ts';
 import { lum, readable } from '../color.ts';
 import type { Theme } from '../theme.ts';
 import { setBoardFit, useBoardFit } from '../../lib/boardFit.ts';
+import type { DecorSetting } from '../../lib/decorate.ts';
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
 // ------------------- //
@@ -261,6 +265,34 @@ function YourStyles({ current, onUse }: { current: Theme; onUse: (t: Theme) => v
 // Just for this screen, and saved as it's tapped (not with the board's    //
 // style): the wooden frame (a screen in a frame of its own leaves it off), //
 // and filling the screen (a taller calendar instead of bands).             //
+// 🎀 the board decorating itself, for every screen (saved straight away, like the screen's own ticks below)
+function Decorate() {
+  const live = useLive<DecorSetting>('api/decorate', ['decorate']);
+  const d = live.data;
+  if (!d) return null;
+  const set = (v: Partial<DecorSetting>) => void post<DecorSetting>('api/decorate', v).then(live.set, () => {});
+  return (
+    <div className="screenfit">
+      <div className="sublbl">The board decorates itself</div>
+      <label className="tick">
+        <input type="checkbox" id="decorOn" checked={d.on} onChange={e => set({ on: e.target.checked })} /> 🎀 The week
+        before a holiday: its border, and a few of its pictures on the day (never in your drawings)
+      </label>
+      {d.on && (
+        <label className="tick">
+          <input
+            type="checkbox"
+            id="decorBirthdays"
+            checked={d.birthdays}
+            onChange={e => set({ birthdays: e.target.checked })}
+          />{' '}
+          🎂 Birthdays too
+        </label>
+      )}
+    </div>
+  );
+}
+
 export function ScreenFit() {
   const fit = useBoardFit();
   return (
@@ -779,6 +811,7 @@ export function StyleEditor({
         })}
       </div>
       {tab === 'style' && <YourStyles current={current} onUse={use} />}
+      {tab === 'style' && scope === 'all' && <Decorate />}
       {tab === 'style' && <ScreenFit />}
       {ROWS.filter(r => TAB_OF[r.label] === tab).map(r => (
         <div className="threl" key={r.label}>

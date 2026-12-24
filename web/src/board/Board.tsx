@@ -212,7 +212,7 @@
                                   today; Plain's colors.
 
  1.7.0    2026-12-23   joshua    🙋 Who's taking each event, on it; ⚠️
-                        claude    clashes.
+                        claude    clashes; 🎀 the board decorating itself.
 ===============================================================================
 */
 
@@ -272,6 +272,8 @@ import type { Stamp } from './draw/Library.tsx';
 import { useArt } from './draw/useArt.ts';
 import { coveredBy, writingOn } from './cover.ts';
 import type { Writing } from './cover.ts';
+import { upNow } from '../lib/decorate.ts';
+import type { DecorSetting } from '../lib/decorate.ts';
 import { BORDER_PAD, CAL, CAL_WIDE, SLATE_H, relayout, stretchX, stretchY, unionBox, xform } from './geom.ts';
 import { post, url as apiUrl } from '../lib/api.ts';
 import { CLIENT } from './draw/useArt.ts';
@@ -328,6 +330,7 @@ export type MonthMeta = {
   side?: Side;
   border?: Border;
   borderYearly?: boolean;
+  borderOff?: boolean; // none this year, picked by the family (so none of the board's either)
   artPad: number;
   boardPad?: number;
   look?: Record<string, string>; // this month's own colors, over the board style's
@@ -1013,8 +1016,21 @@ export function Board({
   // The art was placed on the layout the month had then (artPad); shown on  //
   // the layout it has now                                                   //
   const realPad = mm?.border ? BORDER_PAD[mm.border.size] || BORDER_PAD.m : 0;
+  // 🎀 the board's own decorations (lib/decorate.ts), on this month only while today is in it; a border the
+  // family set wins, and none while someone decorates, so their art is always changed on their own layout
+  // (shortcut: a holiday in the first days of next month shows only once its grid has that day)
+  const decorSet = useLive<DecorSetting>('api/decorate', ['decorate']).data;
+  const decor = m && decorSet && !week && m.ym === m.today.slice(0, 7) ? upNow(m.today, m.events, decorSet) : null;
+  const boardBorder =
+    decor && !drawing && !mm?.border && !mm?.borderOff && borderDraft === undefined ? decor.border : null;
   const shownPad =
-    borderDraft !== undefined ? (borderDraft ? BORDER_PAD[borderDraft.size] || BORDER_PAD.m : 0) : realPad;
+    borderDraft !== undefined
+      ? borderDraft
+        ? BORDER_PAD[borderDraft.size] || BORDER_PAD.m
+        : 0
+      : boardBorder
+        ? BORDER_PAD[boardBorder.size]
+        : realPad; // (the board's border moves the art over on screen only: it's never saved that way)
   const placed = mm?.artPad || 0;
   const laidOut = useMemo(() => relayout(ed.items, placed, shownPad), [ed.items, placed, shownPad]);
   // a tablet saves the move once, for everyone (not while a border is still being picked)
@@ -1105,7 +1121,7 @@ export function Board({
   };
   const titleStyle = titleDraft?.style || mm?.title || mm?.defaultTitle || DEFAULT_TITLE;
   const hand = titleDraft ? titleDraft.hand : !!mm?.hideTitle;
-  const border = borderDraft !== undefined ? borderDraft : mm?.border || null;
+  const border = borderDraft !== undefined ? borderDraft : mm?.border || boardBorder;
   const go = (n: number) => (week ? setWk(addDays(week, 7 * n)) : shown && setYm(addMonths(shown, n)));
   // ----------------------- //
   // | Tapping on a tablet | //
@@ -1373,6 +1389,7 @@ export function Board({
               bg={evBg}
               today={{ shape: tv.todayS, color: tv.todayC }}
               border={mini.on ? null : border}
+              decor={decor && !drawing && !mini.on ? { date: decor.date, pictures: decor.pictures } : null}
               onDay={onDay}
               onEvent={onEvent}
               nav={
@@ -1673,6 +1690,19 @@ export function Board({
                   </span>{' '}
                   Border
                 </button>
+                {decor && (
+                  <button
+                    type="button"
+                    className="pill"
+                    id="decorDown"
+                    onClick={() => void post('api/decorate/down', { key: decor.key }).catch(() => {})}
+                  >
+                    <span className="ic" aria-hidden="true">
+                      🎀
+                    </span>{' '}
+                    Take down the board’s decorations
+                  </button>
+                )}
                 {!!polPhotos?.photos?.length && (
                   <button type="button" className="pill" id="photosBtn" onClick={() => setEditing({ k: 'photos' })}>
                     <span className="ic" aria-hidden="true">

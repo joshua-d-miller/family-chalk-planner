@@ -194,7 +194,7 @@
 
  1.7.0    2026-12-23   joshua    🛒 How much and aisles; 🦷 due for; 📚
                         claude    the reading log (a kid's tablet its own,
-                                  and its page).
+                                  and its page); 🎀 a holiday taken down.
 ===============================================================================
 */
 
@@ -790,6 +790,7 @@ export function setup(
     '/art/delete',
     '/art/undo',
     '/theme',
+    '/decorate', // 🎀 the board decorating itself, part of the board style (server/decorate.ts)
     '/styles', // the styles saved by name
     '/meta',
     '/photos/settings',
@@ -818,6 +819,7 @@ export function setup(
     '/shopping/from-meals',
     '/meals/ingredients',
     '/books', // 📚 the reading log (server/books.ts)
+    '/decorate/down',
     '/books/delete',
     '/duefor', // 🦷 check-ups that come round (server/duefor.ts)
     '/duefor/delete',

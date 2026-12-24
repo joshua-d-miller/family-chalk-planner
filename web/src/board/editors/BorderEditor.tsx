@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | Board editors | BorderEditor.tsx
 ===============================================================================
- Version:   1.2.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-07
- Updated:   2026-11-21
+ Updated:   2026-12-23
 
  Purpose:
      🖼 Border: a ready-made holiday set, or up to 8 pictures of her own,
@@ -34,6 +34,9 @@
 
  1.2.0    2026-11-21   joshua    "Discard your changes?" when it's closed
                         claude    with changes.
+
+ 1.7.0    2026-12-23   joshua    The ready-made borders are in
+                        claude    shared/borders.ts.
 ===============================================================================
 */
 
@@ -45,27 +48,13 @@ import { Sheet, useChanged } from '../../ui/Sheet.tsx';
 import type { MonthMeta } from '../Board.tsx';
 import { clipLabel, clipSrc, searchClip } from '../clip.ts';
 import type { Border } from '../Month.tsx';
+import { PRESETS } from '../../../../shared/borders.ts';
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
 // ---------------------- //
 // | Ready-made borders | //
 // ---------------------- //
-const PRESETS: [string, string, string][] = [
-  ['🎃 Halloween', 'jack-o-lantern gi-bat gi-mummy-head gi-vampire-dracula gi-witch-face ghost', '#F3A35E'],
-  ['🦃 Thanksgiving', 'gi-pumpkin gi-corn turkey maple-leaf gi-acorn gi-wheat', '#F2D479'],
-  ['🎄 Christmas', 'christmas-tree wrapped-gift gi-candy-canes snowman star santa-claus', '#A9D8A0'],
-  ['✨ Twinkling lights', 'cp-bulb-red cp-bulb-gold cp-bulb-green cp-bulb-blue cp-bulb-pink cp-bulb-purple', '#F2D479'],
-  ['🎀 Holly & bows', 'cp-holly cp-ornament-red cp-bow cp-ornament-gold cp-candy-cane cp-present', '#F6B3CB'],
-  ['❄️ Winter', 'snowflake gi-snowflake-2 snowman gi-winter-hat', '#EDEAE0'],
-  ['💕 Valentine’s', 'red-heart gi-hearts pink-heart love-letter', '#F6B3CB'],
-  ['☘️ St. Patrick’s', 'shamrock four-leaf-clover rainbow gi-clover', '#A9D8A0'],
-  ['🐣 Easter', 'rabbit-face egg gi-easter-egg tulip hatching-chick', '#F6B3CB'],
-  ['🌷 Spring', 'tulip cherry-blossom butterfly gi-daisy', '#EDEAE0'],
-  ['🎆 Fireworks', 'fireworks gi-firework-rocket sparkles star', '#F2D479'],
-  ['☀️ Summer', 'sun watermelon gi-palm-tree beach-with-umbrella', '#F2D479'],
-  ['🎂 Birthday', 'birthday-cake balloon party-popper wrapped-gift', '#F6B3CB'],
-  ['🎒 Back to school', 'school-bus books pencil backpack red-apple', '#EDEAE0']
-];
+// (shared/borders.ts: 🎀 the board decorating itself puts up the same ones)
 // the picture styles those use besides the everyday ones (cp: the garland
 // set, "cp-bulb-red"), whose names come from their own list
 const STYLED = ['cp'];

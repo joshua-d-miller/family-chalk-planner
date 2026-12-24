@@ -111,6 +111,14 @@ When a stamp, clipart, words or a drawing blanks out events, the board asks once
 - **Every year in October** (ticked by default) brings it back each year. Untick it to make it just for this year; **No border** with it unticked turns the border off for this year only.
 - The days get a little smaller to make room, and everything drawn on the calendar (drawings, stamps, clipart, words) moves and shrinks with them, so it stays on the same day. Turning the border off or changing its size moves it back. Things beside the calendar (the title, the Notes column) stay where they are. A tablet or family screen does the moving the first time it shows the month.
 - Family screens can set borders too.
+- **🎀 The board decorates itself** (off unless you turn it on: 🎨 Style → **All months**, at the bottom of the first
+  tab). The week before a holiday that has a ready-made border (New Year's Day, Valentine's, St. Patrick's, Easter,
+  Independence Day, Halloween, Thanksgiving, Christmas), that border goes up, with three of its pictures in the
+  holiday's corner, and they come down the day after. **🎂 Birthdays too** does the same for a birthday on the
+  calendar. A holiday you've hidden is left out, and one without a border of its own is skipped. What it puts up is
+  the board's, never yours: it isn't in your drawings or stamps, it's never saved, and it comes down while you
+  decorate. A border you set yourself (or **No border** for that month) always wins. **🎀 Take down the board's
+  decorations** on the cork takes them down for that holiday only.
 
 ### Meal Plan
 - Tap **Meal Plan** in Notes. Add meals (Enter adds the next line), tick ones that are done (they get crossed out), **Clear all** for a new week. A long list shrinks to fit, then ends with "+N more".

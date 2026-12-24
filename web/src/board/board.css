@@ -1100,3 +1100,18 @@ body.boardpage {
     opacity: 1;
   }
 }
+
+/* 🎀 the board's own pictures on a holiday (lib/decorate.ts): small, in the day's bottom corner, under the writing */
+.slate .day .decor {
+  position: absolute;
+  right: 4px;
+  bottom: 3px;
+  display: flex;
+  gap: 2px;
+  pointer-events: none;
+  opacity: 0.9;
+}
+.slate .day .decor img {
+  width: 26px;
+  height: 26px;
+}
