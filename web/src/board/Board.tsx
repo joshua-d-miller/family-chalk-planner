@@ -216,6 +216,9 @@
  1.7.0     2026-12-24   joshua    Opening Settings comes from
                         claude    lib/settingsOpen.tsx, so the wall doesn't
                                   download Settings to start.
+ 1.7.0     2026-12-24   joshua    The board's surface is pictures painted ahead
+                        claude    of time (lib/surfaceBg.ts), not painted as
+                                  the screen starts.
 ===============================================================================
 */
 
@@ -232,7 +235,8 @@ import { Split } from './Split.tsx';
 import { useHideZoom } from '../lib/zoomControls.ts';
 import { useBoardFit } from '../lib/boardFit.ts';
 import { useMinimal } from '../lib/minimal.ts';
-import { paintSurface, photoBackground, seasonOf, surfaceOf } from '../lib/surface.ts';
+import { photoBackground, seasonOf, surfaceOf } from '../lib/surface.ts';
+import { surfaceBg } from '../lib/surfaceBg.ts';
 import type { Who } from '../lib/who.ts';
 import { Art } from './Art.tsx';
 import type { ArtItem } from './Art.tsx';
@@ -739,14 +743,10 @@ export function Board({
   const gloss = tv.chalk === 'marker';
   // pictures, unless each says otherwise: colored in with chalk marker, or in stick chalk, with the board
   const picLook = tv.chalk === 'marker' ? 'marker' : tv.chalk === 'stick' ? 'chalk' : '';
-  const bg = useMemo(() => {
-    if (photoBg) return photoBackground(apiUrl(photoBg));
-    try {
-      return paintSurface(sf, season, res, wear, gloss);
-    } catch {
-      return 'none';
-    }
-  }, [sf, season, res, photoBg, wear, gloss]);
+  const bg = useMemo(
+    () => (photoBg ? photoBackground(apiUrl(photoBg)) : surfaceBg(sf, season, wear, gloss)),
+    [sf, season, photoBg, wear, gloss]
+  );
   const grain = tv.chalk === 'stick' && !boardFit.low ? grainTile(res, tv.grain) : null;
   // school lunch: the menus this screen shows, on their days (lib/lunch.ts)
   const lunchMenus = useShownMenus();

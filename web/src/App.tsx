@@ -84,13 +84,17 @@
                         claude    Reading.
  1.7.0     2026-12-24   joshua    Settings is fetched when it's opened, like
                         claude    the other pages.
+ 1.7.0     2026-12-24   joshua    The slate behind every page is a picture
+                        claude    painted ahead of time, not painted as the
+                                  screen starts.
 ===============================================================================
 */
 
 import { useEffect } from 'react';
 import type { ComponentType } from 'react';
 import { later } from './lib/later.tsx';
-import { paintSurface, surfaceOf } from './lib/surface.ts';
+import { surfaceOf } from './lib/surface.ts';
+import { surfaceBg } from './lib/surfaceBg.ts';
 import { RANK, kidOf, useWho } from './lib/who.ts';
 import { PAGES, homeHref } from './routes.ts';
 import { navigate, useHere } from './lib/nav.ts';
@@ -157,15 +161,10 @@ const VIEWS: Record<string, Page> = {
 // ------------------------------- //
 // | The slate behind every page | //
 // ------------------------------- //
-// The slate behind every page, as sharp as the screen (2× or 3× on phones   //
-// and 4K walls)                                                             //
+// The slate behind every page (painted ahead of time: lib/surfaceBg.ts)    //
 function useSlate() {
   useEffect(() => {
-    try {
-      document.body.style.backgroundImage = paintSurface(surfaceOf('slate'), '', Math.min(3, devicePixelRatio || 1));
-    } catch {
-      /* plain dark background */
-    }
+    document.body.style.backgroundImage = surfaceBg(surfaceOf('slate'));
   }, []);
 }
 

@@ -2,21 +2,22 @@
 ===============================================================================
  Family Chalk Planner | Screens | Helpers | surface.ts
 ===============================================================================
- Version:   1.3.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-07
- Updated:   2026-11-28
+ Updated:   2026-12-24
 
  Purpose:
-     The board's surfaces (black slate, green chalkboard, cork...),
-     painted once into a picture: chalk dust, eraser swipes, cork crumbs,
-     wood grain; and a faint seasonal pattern if it's on. Ported from the
-     board.
+     The board's surfaces (black slate, green chalkboard, cork...): chalk
+     dust, eraser swipes, cork crumbs, wood grain; and a faint seasonal
+     pattern if it's on. Ported from the board. Painted ahead of time
+     into pictures (web/surfaces/build.ts) that the screens show
+     (lib/surfaceBg.ts).
 
  Used by:
-     web/src/App.tsx
-     web/src/board/Board.tsx
-     web/src/board/editors/StyleEditor.tsx
+     web/surfaces/build.ts (the painting)
+     web/src/App.tsx, web/src/board/Board.tsx,
+     web/src/board/editors/StyleEditor.tsx, web/src/lib/surfaceBg.ts
 ===============================================================================
  CHANGELOG
 ===============================================================================
@@ -33,6 +34,10 @@
 
  1.3.0    2026-11-28   joshua    A used board's wear, a marker board's gloss.
                         claude
+ 1.7.0     2026-12-24   joshua    Painted ahead of time
+                        claude    (web/surfaces/build.ts), no longer on the
+                                  screens: a chalkboard at each wear; the
+                                  seasonal patterns see-through, on their own.
 ===============================================================================
 */
 
@@ -223,20 +228,25 @@ function paintSeason(g: CanvasRenderingContext2D, W: number, H: number, kind: st
 // ---------------------- //
 // | Painting a surface | //
 // ---------------------- //
-// At `scale` times its size: the screen's pixel ratio, so the texture is as //
-// sharp as the writing on it (2 or more on a 4K wall). Returns a CSS        //
-// background-image. The steps are kept as the board had them, so the        //
-// textures stay exactly the same.                                           //
-// wear: how used a chalkboard looks (🎨 Board style → Chalk: 0 clean, 1 lightly used, 2 well used);
-// gloss: a chalk-marker board's soft shine
-export function paintSurface(sf: Surface, season: string, scale = 1, wear = 0, gloss = false) {
-  const W = 1252,
-    H = 642,
-    c = document.createElement('canvas');
+// Painted ahead of time, not on the screens: web/surfaces/build.ts paints   //
+// each surface (a chalkboard at each wear) and each seasonal pattern        //
+// (paintSeasonLayer, below) once, into the pictures the screens show        //
+// (lib/surfaceBg.ts). At `scale` times the board's size. The steps are kept //
+// as the board had them, so the textures stay the same.                     //
+const W = 1252,
+  H = 642;
+function canvasAt(scale: number) {
+  const c = document.createElement('canvas');
   c.width = Math.round(W * scale);
   c.height = Math.round(H * scale);
   const g = c.getContext('2d')!;
   g.scale(scale, scale);
+  return { c, g };
+}
+// wear: how used a chalkboard looks (🎨 Board style → Chalk: 0 clean, 1 lightly used, 2 well used). (It's
+// painted in, not over: thousands of faint strokes, too faint for a see-through picture to keep.)
+export function paintSurface(sf: Surface, scale = 1, wear = 0) {
+  const { c, g } = canvasAt(scale);
   let seed = 20261009;
   function rnd() {
     seed |= 0;
@@ -303,15 +313,6 @@ export function paintSurface(sf: Surface, season: string, scale = 1, wear = 0, g
       g.fillRect(rnd() * W, rnd() * H, 1 + rnd() * 1.5, 1 + rnd() * 1.5);
     }
     paintWear(g, W, H, wear, sf.dust);
-    if (gloss) {
-      // a chalk-marker board: glossy, a soft reflection across it
-      const sh = g.createLinearGradient(0, 0, W, H);
-      sh.addColorStop(0.25, 'rgba(255,255,255,0)');
-      sh.addColorStop(0.45, 'rgba(255,255,255,0.045)');
-      sh.addColorStop(0.6, 'rgba(255,255,255,0)');
-      g.fillStyle = sh;
-      g.fillRect(0, 0, W, H);
-    }
   } else if (sf.id === 'cork') {
     // cork: pressed granules of different sizes and shades, with dark pits between them
     for (i = 0; i < 9000; i++) {
@@ -605,8 +606,15 @@ export function paintSurface(sf: Surface, season: string, scale = 1, wear = 0, g
     g.fillStyle = sh;
     g.fillRect(0, 0, W, H);
   }
-  if (season) paintSeason(g, W, H, season, sf.lum > 0.18);
-  return 'url(' + c.toDataURL('image/jpeg', 0.9) + ')';
+  return c;
+}
+
+// A month's faint seasonal pattern, see-through, over a surface (light: for a light surface). (A chalk-marker
+// board's shine is CSS: lib/surfaceBg.ts.)
+export function paintSeasonLayer(kind: string, light: boolean, scale = 1) {
+  const { c, g } = canvasAt(scale);
+  paintSeason(g, W, H, kind, light);
+  return c;
 }
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
