@@ -18,7 +18,8 @@
      is used once, the board's calendars taking theirs in order.
      pairsWithHa(): the board's calendars (its main one and the others on
      the same account, never calendar links) against Home Assistant's,
-     over this month and next.
+     over this month and next, Home Assistant's times read in the board's
+     time zone.
 
  Used by:
      server/settings-routes.ts
@@ -33,6 +34,8 @@
 */
 
 import type { HomeAssistant, HaEvent } from '../homeassistant.ts';
+
+type Zoned = (d: Date) => { dateStr: string; h: number; mi: number };
 
 export interface MatchCal {
   id: string;
@@ -66,26 +69,32 @@ export function matchCalendars(board: MatchCal[], ha: MatchCal[]): { board: stri
 // ------------------------------------------ //
 // | The board's calendars and Home Assistant's | //
 // ------------------------------------------ //
-// shortcut: Home Assistant's times are read as written (its own time zone), //
-// which is the board's in a home; a board set to another zone pairs by      //
-// all-day events and names only.                                            //
-const fromHa = (e: HaEvent) =>
-  e.start.dateTime
-    ? { title: e.summary, start: e.start.dateTime.slice(0, 10), hm: e.start.dateTime.slice(11, 16) }
-    : { title: e.summary, start: e.start.date || '', hm: null };
+// Home Assistant's times carry its own time zone's offset: each is read in  //
+// the board's, so a Home Assistant set to another zone still pairs.         //
+const two = (n: number) => String(n).padStart(2, '0');
+function fromHa(e: HaEvent, zoned: Zoned) {
+  const t = e.start.dateTime;
+  if (!t) return { title: e.summary, start: e.start.date || '', hm: null };
+  // (a time with no offset is as written)
+  if (!/(Z|[+-]\d\d:?\d\d)$/.test(t)) return { title: e.summary, start: t.slice(0, 10), hm: t.slice(11, 16) };
+  const z = zoned(new Date(t));
+  return { title: e.summary, start: z.dateStr, hm: `${two(z.h)}:${two(z.mi)}` };
+}
 
 export async function pairsWithHa({
   ha,
   eventsForMonth,
   months,
   main,
-  others
+  others,
+  zoned
 }: {
-  ha: HomeAssistant;
+  ha: Pick<HomeAssistant, 'calendars' | 'events'>;
   eventsForMonth: (ym: string) => Promise<{ title: string; start: string; hm: string | null; cal?: string }[]>;
   months: [string, string]; // this month and next, 'YYYY-MM'
   main: string; // the board's main calendar's name
   others: string[]; // the other calendars on its account, by name
+  zoned: Zoned; // the board's clock (server/dates.ts)
 }) {
   const events = (await Promise.all(months.map(eventsForMonth))).flat();
   const board: MatchCal[] = [
@@ -97,7 +106,11 @@ export async function pairsWithHa({
     to = new Date(Date.UTC(y, m, 1));
   const cals = await ha.calendars();
   const theirs = await Promise.all(
-    cals.map(async c => ({ id: c.id, name: c.name, events: (await ha.events(c.id, from, to)).map(fromHa) }))
+    cals.map(async c => ({
+      id: c.id,
+      name: c.name,
+      events: (await ha.events(c.id, from, to)).map(e => fromHa(e, zoned))
+    }))
   );
   return matchCalendars(board, theirs).map(p => ({
     ...p,

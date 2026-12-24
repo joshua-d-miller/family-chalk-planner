@@ -12,6 +12,7 @@
      already reads: by their events (the same Google calendar is called
      something else in Home Assistant), by name only when a calendar has
      no events to compare, and never one Home Assistant calendar twice.
+     Home Assistant's times are read in the board's time zone.
 
  Used by:
      npm test
@@ -27,7 +28,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert';
-import { matchCalendars } from '../server/calendar/match.ts';
+import { matchCalendars, pairsWithHa } from '../server/calendar/match.ts';
 
 const ev = (title: string, start: string, hm: string | null = null) => ({ title, start, hm });
 const family = [
@@ -87,4 +88,35 @@ test('one Home Assistant calendar is never used twice', () => {
     { board: 'main', ha: 'calendar.family' },
     { board: 'cal:Copy', ha: null }
   ]);
+});
+
+test('Home Assistant in another time zone: its times read in the board’s', async () => {
+  const { makeClock } = await import('../server/dates.ts');
+  const clock = makeClock({ timeZone: 'America/New_York', time24: false, weekStart: 0, southern: false });
+  const ha = {
+    calendars: async () => [{ id: 'calendar.family', name: 'Family' }],
+    // 1:30pm in Los Angeles is 4:30pm in New York; 11pm there is the next day here
+    events: async () => [
+      { summary: 'Swim class', start: { dateTime: '2027-03-09T13:30:00-08:00' }, end: {} },
+      { summary: 'Late call', start: { dateTime: '2027-03-09T23:00:00-08:00' }, end: {} }
+    ]
+  };
+  const pairs = await pairsWithHa({
+    ha: ha as unknown as Parameters<typeof pairsWithHa>[0]['ha'],
+    eventsForMonth: async ym =>
+      ym === '2027-03'
+        ? [
+            { title: 'Swim class', start: '2027-03-09', hm: '16:30' },
+            { title: 'Late call', start: '2027-03-10', hm: '02:00' }
+          ]
+        : [],
+    months: ['2027-03', '2027-04'],
+    main: 'Calendar',
+    others: [],
+    zoned: clock.zoned
+  });
+  assert.deepEqual(
+    pairs.map(p => [p.board, p.ha]),
+    [['main', 'calendar.family']]
+  );
 });

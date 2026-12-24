@@ -678,7 +678,8 @@ registerSettingsRoutes(app, {
             eventsForMonth: calendar.eventsForMonth,
             months: [ym, next],
             main: cfg.calendar.calendarName || 'Calendar',
-            others: cfg.calendar.extraCalendars.map(c => c.name)
+            others: cfg.calendar.extraCalendars.map(c => c.name),
+            zoned: clock.zoned
           });
         }
       : null
