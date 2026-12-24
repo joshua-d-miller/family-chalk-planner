@@ -94,7 +94,7 @@
                         claude
 
  1.7.0    2026-12-23   joshua    🛒 The shopping list's page; 📋 My
-                        claude    rundown's.
+                        claude    rundown's; 📚 Reading.
 ===============================================================================
 */
 
@@ -201,6 +201,7 @@ export const APP_PAGES = [
   'pantry',
   'shopping',
   'rundown',
+  'reading',
   'jars',
   'albums',
   'stickers',

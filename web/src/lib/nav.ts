@@ -28,8 +28,8 @@
                         joshua
                         claude
 
- 1.7.0    2026-12-23   joshua    🛒 The shopping list; 📋 My rundown.
-                        claude
+ 1.7.0    2026-12-23   joshua    🛒 The shopping list; 📋 My rundown; 📚
+                        claude    Reading.
 ===============================================================================
 */
 
@@ -49,6 +49,7 @@ export const APP_IDS = new Set([
   'pantry',
   'shopping',
   'rundown',
+  'reading',
   'jars',
   'settings'
 ]);

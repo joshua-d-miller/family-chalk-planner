@@ -192,8 +192,9 @@
  1.7.0    2026-12-23   joshua    Who's taking what.
                         claude
 
- 1.7.0    2026-12-23   joshua    🛒 How much and aisles; 🦷 due for.
-                        claude
+ 1.7.0    2026-12-23   joshua    🛒 How much and aisles; 🦷 due for; 📚
+                        claude    the reading log (a kid's tablet its own,
+                                  and its page).
 ===============================================================================
 */
 
@@ -675,7 +676,7 @@ export function setup(
   const CSP_APP =
     "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; media-src 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; base-uri 'self'";
   const APP_PATHS =
-    /^\/(|edit|week|outlook|chores|myday|note|settings|meals|lunch|home-assistant|reminders|timers|pantry|shopping|rundown|jars|albums|stickers|next\/[a-z-]+)$/; // (every page: test/smoke.test.ts)
+    /^\/(|edit|week|outlook|chores|myday|note|settings|meals|lunch|home-assistant|reminders|timers|pantry|shopping|rundown|reading|jars|albums|stickers|next\/[a-z-]+)$/; // (every page: test/smoke.test.ts)
   // 🏠 the Home Assistant page: the one other site shown inside the pages, the address the admin gave
   const appCsp = () => {
     const ha = haOrigin(kv);
@@ -816,6 +817,8 @@ export function setup(
     '/shopping/clear',
     '/shopping/from-meals',
     '/meals/ingredients',
+    '/books', // 📚 the reading log (server/books.ts)
+    '/books/delete',
     '/duefor', // 🦷 check-ups that come round (server/duefor.ts)
     '/duefor/delete',
     '/packed', // 🎒 packed lunches (server/packed.ts)
@@ -890,6 +893,7 @@ export function setup(
     const have = rankOf(req);
     if (have >= need) return next();
     if (write && at === '/chores/check' && kidOf(req)) return next(); // a kid's tablet: only their own (checked in the route)
+    if (write && (at === '/books' || at === '/books/delete') && kidOf(req)) return next(); // (their own shelf: books.ts)
     // a kid's tablet: a sticker of its own (it waits for a grown-up), and deleting its own (server/kids.ts)
     if (write && (at === '/kids/drawings' || /^\/kids\/drawings\/[a-z0-9]{12}\/delete$/.test(at)) && kidOf(req))
       return next();

@@ -123,8 +123,8 @@
  1.7.0    2026-12-23   joshua    🙋 Home Assistant notifications for who's
                         claude    taking what.
 
- 1.7.0    2026-12-23   joshua    🦷 Due for; a practice timer fills a jar.
-                        claude
+ 1.7.0    2026-12-23   joshua    🦷 Due for; a practice timer fills a jar;
+                        claude    📚 the reading log.
 ===============================================================================
 */
 
@@ -175,6 +175,7 @@ import * as haTodos from './ha-todos.ts';
 import * as haAlerts from './haalerts.ts';
 import * as notify from './notify.ts';
 import * as duefor from './duefor.ts';
+import * as books from './books.ts';
 import * as webclip from './webclip.ts';
 import * as photos from './photos/photos.ts';
 import * as pages from './pages.ts';
@@ -521,6 +522,7 @@ haAlerts.setup({ app, ha, rules: cfg.haAlerts, broadcast });
 // Reminders, timers and the pantry (from Colby Way's board).                //
 reminders.setup({ app, db, clock, broadcast });
 timers.setup({ app, db, broadcast, reward: jarsOf.reward }); // (a practice timer fills a kid's jar)
+books.setup({ app, db, today: () => clock.today(), kidOf: req => who.kidOf(req), broadcast }); // 📚
 chalkNotes.setup({ app, db, broadcast, who: req => who.whoOf(req) }); // chalk notes from a phone
 // a screen's overnight "turn the screen off", through Home Assistant or FreeKiosk
 const power = screenPower.setup({

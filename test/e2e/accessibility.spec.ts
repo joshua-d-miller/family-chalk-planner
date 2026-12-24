@@ -21,8 +21,8 @@
  1.2.0    2026-11-21   joshua    New file.
                         claude
 
- 1.7.0     2026-12-23   joshua    🛒 The shopping list and 📋 My rundown
-                        claude    pages too.
+ 1.7.0     2026-12-23   joshua    🛒 The shopping list, 📋 My rundown and
+                        claude    📚 Reading pages too.
 ===============================================================================
 */
 
@@ -64,7 +64,7 @@ test('every screen has names a screen reader can say (axe, WCAG 2 AA)', async ({
   expect(await problems(tab), 'a tablet').toEqual([]);
   const phone = await as('phone');
   expect(await problems(phone), 'a phone').toEqual([]);
-  for (const page of ['/meals', '/reminders', '/timers', '/pantry', '/shopping', '/rundown', '/jars', '/settings']) {
+  for (const page of ['/meals', '/reminders', '/timers', '/pantry', '/shopping', '/rundown', '/reading', '/jars', '/settings']) {
     await tab.goto(board.url + page);
     await tab.waitForTimeout(400);
     expect(await problems(tab), page).toEqual([]);

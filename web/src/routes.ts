@@ -53,8 +53,8 @@
  1.6.0    2026-12-15   joshua    🖨️ Print the month in the menu.
                         claude
 
- 1.7.0    2026-12-23   joshua    🛒 The shopping list; 📋 My rundown.
-                        claude
+ 1.7.0    2026-12-23   joshua    🛒 The shopping list; 📋 My rundown; 📚
+                        claude    Reading.
 ===============================================================================
 */
 
@@ -103,6 +103,7 @@ export const PAGES: PageDef[] = [
   { id: 'pantry', title: 'Pantry', icon: '🥫', href: 'pantry', need: RANK.view, group: 'pages' },
   { id: 'shopping', title: 'Shopping list', icon: '🛒', href: 'shopping', need: RANK.view, group: 'pages' },
   { id: 'jars', title: 'Reward jars', icon: '🫙', href: 'jars', need: RANK.view, group: 'pages' },
+  { id: 'reading', title: 'Reading', icon: '📚', href: 'reading', need: RANK.view, group: 'pages' },
   // (only with more than one album: lib/albums.ts)
   { id: 'albums', title: 'Albums', icon: '📷', href: 'albums', need: RANK.view, group: 'pages' },
   // a kid's tablet only, from its chores (not in the ☰ menu)

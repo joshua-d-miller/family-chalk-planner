@@ -2,16 +2,16 @@
 ===============================================================================
  Family Chalk Planner | Screens | Pages | MyDay.tsx
 ===============================================================================
- Version:   1.4.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-28
- Updated:   2026-11-28
+ Updated:   2026-12-23
 
  Purpose:
      🌟 My day: one kid's day, extra large. Today's events that are theirs
      (their name in the title, or a calendar named for them; "everyone"
      and "family" ones too), their routines, and the next countdown in
-     sleeps. On a kid's tablet it's always theirs; anywhere else, tap a
+     sleeps, and 📚 their shelf of books read. On a kid's tablet it's always theirs; anywhere else, tap a
      kid's name.
 
  Used by:
@@ -22,6 +22,9 @@
  Version   Date         Author    Description
  -------   ----------   -------   --------------------------------------------
  1.4.0     2026-11-28   joshua    New file.
+                        claude
+
+ 1.7.0    2026-12-23   joshua    📚 Their shelf of books read.
                         claude
 ===============================================================================
 */
@@ -35,6 +38,7 @@ import { useLive } from '../lib/live.ts';
 import { RANK } from '../lib/who.ts';
 import type { Who } from '../lib/who.ts';
 import { Page } from '../ui/Page.tsx';
+import { Shelf } from './Reading.tsx';
 import { Routines } from './Routines.tsx';
 import { RunningTimers } from '../ui/TimerRing.tsx';
 import type { Step } from './Routines.tsx';
@@ -143,6 +147,7 @@ export function MyDay({ who }: { who: Who | null }) {
             </ul>
           </section>
           {d && <Routines d={{ ...d, mine: person }} can={can} tick={tick} big />}
+          <Shelf kid={me.id} name={me.name} can={(who?.rank || 0) >= RANK.family || d?.mine === me.id} />
         </>
       )}
     </Page>

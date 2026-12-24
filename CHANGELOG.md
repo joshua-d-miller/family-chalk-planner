@@ -36,6 +36,8 @@ one also appear on the GitHub Releases page. Versions follow [semantic versionin
   (for the wall: 📺 Screens → 🗒️ Notes on the month → Off (just the month)).
 - **New: ⏲️ practice timers.** A timer with a kid's name on it ("Piano, 20 min") puts a piece in their jar when it
   runs out.
+- **New: 📚 Reading.** Each book a kid reads is a small book on their shelf (a page of its own, and on 🌟 My day). A
+  kid's tablet adds to its own.
 
 ## 1.6.2 — The Docker image and the Home Assistant app
 1.6.1 for Docker and Home Assistant: their image for 1.6.1 failed to build, so they stayed on 1.6.0. Nothing you

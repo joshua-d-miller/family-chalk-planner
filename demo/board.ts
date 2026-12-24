@@ -34,8 +34,8 @@
  1.7.0    2026-12-23   joshua    Packed lunches; who's taking what (and its
                         claude    messages to phones).
 
- 1.7.0    2026-12-23   joshua    🦷 Due for; a practice timer fills a jar.
-                        claude
+ 1.7.0    2026-12-23   joshua    🦷 Due for; a practice timer fills a jar;
+                        claude    📚 the reading log.
 ===============================================================================
 */
 
@@ -88,6 +88,7 @@ import * as haTodos from '../server/ha-todos.ts';
 import * as haAlerts from '../server/haalerts.ts';
 import * as notify from '../server/notify.ts';
 import * as duefor from '../server/duefor.ts';
+import * as books from '../server/books.ts';
 import * as webclip from '../server/webclip.ts';
 import * as photos from '../server/photos/photos.ts';
 import { registerSettingsRoutes } from '../server/settings-routes.ts';
@@ -326,6 +327,7 @@ function assemble(opts: StartOptions, live: Live, stillAllowed: (req: Req) => bo
   haAlerts.setup({ app, ha, rules: cfg.haAlerts, broadcast });
   reminders.setup({ app, db, clock, broadcast });
   timers.setup({ app, db, broadcast, reward: jarsOf.reward }); // (a practice timer fills a kid's jar)
+  books.setup({ app, db, today: () => clock.today(), kidOf: req => who.kidOf(req), broadcast }); // 📚
   chalkNotes.setup({ app, db, broadcast, who: req => who.whoOf(req) });
   const power = screenPower.setup({
     app,

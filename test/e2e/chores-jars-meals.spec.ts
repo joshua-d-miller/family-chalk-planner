@@ -42,7 +42,7 @@
  1.6.0    2026-12-15   joshua    📋 Chart: today's box ticks.
                         claude
 
- 1.7.0    2026-12-23   joshua    A practice timer.
+ 1.7.0    2026-12-23   joshua    A practice timer; the reading log.
                         claude
 ===============================================================================
 */
@@ -499,4 +499,21 @@ test('⏲️ a practice timer: a kid’s name on it, and a piece in their jar wh
   } finally {
     await board.admin.post('/api/jars', { jars: [] });
   }
+});
+
+test('📚 the reading log: a kid’s tablet puts a book on its own shelf; 🌟 My day shows it', async ({ as, board }) => {
+  await exampleChores(board);
+  const kid = await as('kid:kid1', { path: '/reading' });
+  const shelf = kid.getByRole('list', { name: 'Theo’s shelf' });
+  await kid.getByLabel('A book read').fill('Dog Man');
+  await kid.getByRole('button', { name: '+ Book' }).click();
+  await expect(shelf.getByRole('listitem')).toHaveText(['Dog Man✕']);
+  await kid.goto(kid.url().replace(/reading$/, 'myday'));
+  await expect(kid.getByRole('list', { name: 'Theo’s shelf' })).toContainText('Dog Man');
+  // the family's page has a tab for each kid
+  const fam = await as('family', { path: '/reading' });
+  await expect(fam.getByRole('list', { name: 'Theo’s shelf' })).toContainText('Dog Man');
+  await fam.getByRole('button', { name: 'Take Dog Man off' }).click();
+  await expect(fam.getByRole('list', { name: 'Theo’s shelf' }).getByRole('listitem')).toHaveCount(0);
+  expect(kid.errors.concat(fam.errors)).toEqual([]);
 });

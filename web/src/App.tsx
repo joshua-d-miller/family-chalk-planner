@@ -80,8 +80,8 @@
                         joshua
                         claude
 
- 1.7.0    2026-12-23   joshua    🛒 The shopping list; 📋 My rundown.
-                        claude
+ 1.7.0    2026-12-23   joshua    🛒 The shopping list; 📋 My rundown; 📚
+                        claude    Reading.
 ===============================================================================
 */
 
@@ -121,6 +121,7 @@ const LATER = {
   pantry: later(() => import('./pages/Pantry.tsx').then(m => m.Pantry)),
   shopping: later(() => import('./pages/Shopping.tsx').then(m => m.Shopping)),
   rundown: later(() => import('./pages/Rundown.tsx').then(m => m.Rundown)),
+  reading: later(() => import('./pages/Reading.tsx').then(m => m.Reading)),
   reminders: later(() => import('./pages/Reminders.tsx').then(m => m.Reminders)),
   timers: later(() => import('./pages/Timers.tsx').then(m => m.Timers)),
   albums: later(() => import('./pages/Albums.tsx').then(m => m.Albums)),

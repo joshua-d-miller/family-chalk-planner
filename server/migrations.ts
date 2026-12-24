@@ -57,7 +57,7 @@
                         claude
 
  1.7.0    2026-12-23   joshua    🛒 How much and aisles; 🦷 due for;
-                        claude    practice timers.
+                        claude    practice timers; the reading log.
 ===============================================================================
 */
 
@@ -271,6 +271,13 @@ export const STEPS: Step[] = [
     name: 'practice timers',
     run(db) {
       db.exec('ALTER TABLE timers ADD COLUMN kid TEXT');
+    }
+  },
+  {
+    // 📚 the books each kid has read
+    name: 'reading log',
+    run(db) {
+      db.exec('CREATE TABLE books (id TEXT PRIMARY KEY, kid TEXT NOT NULL, title TEXT NOT NULL, date TEXT NOT NULL)');
     }
   }
 ];
