@@ -2,9 +2,9 @@
 ===============================================================================
  Family Chalk Planner | Server | favorites.ts
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Jon Schiavi, Claude
- Updated:   2026-12-15
+ Updated:   2026-12-23
 
  Purpose:
      Favorites: the few things each person (and each family screen) uses
@@ -170,6 +170,9 @@
 
  1.6.0    2026-12-15   joshua    minimal: ▤ Minimal's layout and look, per
                         claude    screen.
+
+ 1.7.0    2026-12-23   joshua    🛒 The shopping list.
+                        claude    button.
 ===============================================================================
 */
 
@@ -391,6 +394,7 @@ export function setup({
     'reminders',
     'timers',
     'pantry',
+    'shopping',
     'jars',
     'settings',
     'fullscreen',

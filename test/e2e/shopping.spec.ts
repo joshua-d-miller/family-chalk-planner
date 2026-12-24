@@ -52,3 +52,16 @@ test('meal plan to shopping list to pantry', async ({ as, board }) => {
   await expect(fam.getByRole('button', { name: /Penne/ })).toHaveCount(0);
   await expect(fam.getByRole('button', { name: /pine nuts/ })).toBeVisible();
 });
+
+test('🛒 in the Notes column: what’s still to get, on the wall', async ({ as, board }) => {
+  await board.admin.post('/api/shopping/item', { name: 'Oat milk' });
+  await board.admin.post('/api/right-pages', { view: 'month', pages: ['info', 'shopping'] });
+  try {
+    const wall = await as('wall');
+    await expect(wall.locator('.nslot-shopping')).toContainText('Shopping List');
+    await expect(wall.locator('.nslot-shopping li', { hasText: 'Oat milk' })).toBeVisible();
+    expect(wall.errors).toEqual([]);
+  } finally {
+    await board.admin.post('/api/right-pages', { view: 'month', pages: ['info', 'meals', 'jars'] });
+  }
+});

@@ -2,9 +2,9 @@
 ===============================================================================
  Family Chalk Planner | Screens | Board | Strip.tsx
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
- Updated:   2026-12-15
+ Updated:   2026-12-23
 
  Purpose:
      The cork under the board when it's being changed: on a family
@@ -49,6 +49,9 @@
 
  1.6.0    2026-12-15   joshua    The 🗓️ Plan next week button.
                         claude
+
+ 1.7.0    2026-12-23   joshua    🛒 The shopping list.
+                        claude    button.
 ===============================================================================
 */
 
@@ -73,7 +76,7 @@ export interface DockActions {
   plan?: () => void; // 🗓️ plan next week
   writing?: boolean; // (writing in now)
 }
-const PAGE_BTNS: DockBtn[] = ['chores', 'meals', 'reminders', 'timers', 'pantry', 'jars'];
+const PAGE_BTNS: DockBtn[] = ['chores', 'meals', 'reminders', 'timers', 'pantry', 'shopping', 'jars'];
 
 // ⛶ full screen, on and off again: only where the browser can (none on an iPhone; an older iPad has only
 // Safari's own webkit… calls). A "no" from the browser does nothing.

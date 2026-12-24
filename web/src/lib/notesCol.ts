@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | Helpers | notesCol.ts
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-22
- Updated:   2026-12-15
+ Updated:   2026-12-23
 
  Purpose:
      🗒️ This screen's Notes column, on the month and on the week: whether
@@ -32,6 +32,9 @@
 
  1.6.0    2026-12-15   joshua    📝 This month, a page for the Notes column.
                         claude
+
+ 1.7.0    2026-12-23   joshua    🛒 The shopping list.
+                        claude    page.
 ===============================================================================
 */
 
@@ -66,6 +69,7 @@ export const NOTES_PAGES: [string, string][] = [
   ['chores', '🧹 Chores'],
   ['timers', '⏲️ Timers'],
   ['pantry', '🥫 Pantry'],
+  ['shopping', '🛒 Shopping list'],
   ['photos', '📷 Photos'],
   ['monthnotes', '📝 This month']
 ];

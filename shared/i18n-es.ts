@@ -2311,7 +2311,11 @@ const ES: Dict = {
     'Quién eres en la lista de la familia: tu 📋 resumen es el tuyo, y 🙋 Yo me encargo te da un evento.',
   'Add the family in 🧹 Chores → ✎ Change the list first.':
     'Primero agrega a la familia en 🧹 Tareas → ✎ Cambiar la lista.',
-  new: 'nuevo'
+  new: 'nuevo',
+  // 🛒 in the Notes column
+  'Shopping List': 'Lista de la Compra',
+  '🛒 Shopping list': '🛒 Lista de la compra',
+  'Nothing on the shopping list': 'No hay nada en la lista de la compra'
 };
 
 export default ES;

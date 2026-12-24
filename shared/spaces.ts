@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Shared | spaces.ts
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.0
  Author:    Jon Schiavi, Joshua D. Miller, Claude
  Created:   2026-12-04
- Updated:   2026-12-15
+ Updated:   2026-12-23
 
  Purpose:
      The board's sections, in one place: the meal plan, the pantry, the
@@ -55,6 +55,9 @@
 
  1.6.0    2026-12-15   joshua    Keys a screen sends are checked against the
                         claude    board's own (CodeQL).
+
+ 1.7.0    2026-12-23   joshua    🛒 The shopping list.
+                        claude    in the Notes column.
 ===============================================================================
 */
 
@@ -75,6 +78,7 @@ export const SECTIONS: Record<string, Section> = {
   draw: { label: '✏️ Room to draw' },
   meals: { label: '🍽️ Meal plan', heading: 'Meal Plan' },
   pantry: { label: '🥫 Pantry', heading: 'Pantry' },
+  shopping: { label: '🛒 Shopping list', heading: 'Shopping List' },
   jars: { label: '🫙 Reward jars', heading: 'Reward Jars' },
   chores: { label: '🧹 Chores', heading: 'Chores' },
   reminders: { label: '🔔 Reminders', heading: 'Reminders' },
@@ -98,6 +102,7 @@ export const NOTES_KEYS = [
   'chores',
   'timers',
   'pantry',
+  'shopping',
   'photos',
   'monthnotes'
 ] as const;

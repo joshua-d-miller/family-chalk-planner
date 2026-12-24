@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | Board | Notes.tsx
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Jon Schiavi, Claude
  Created:   2026-11-07
- Updated:   2026-12-15
+ Updated:   2026-12-23
 
  Purpose:
      The right-hand column: up to 3 pages, chosen in ⚙️ Settings (weather,
@@ -86,6 +86,9 @@
 
  1.6.0    2026-12-15   joshua    Home Assistant alerts at the top.
                         claude
+
+ 1.7.0    2026-12-23   joshua    🛒 The shopping list.
+                        claude    page.
 ===============================================================================
 */
 
@@ -470,6 +473,28 @@ export function PantryPage() {
     </div>
   );
 }
+// 🛒 the shopping list: what's still to get
+// shortcut: a list Home Assistant keeps shows changes made there at the next change on the board (or a reload);
+// the 🛒 page itself checks every minute
+export function ShoppingPage() {
+  const v = useLive<{ items: { id: string; name: string; done: boolean }[] }>('api/shopping', ['shopping']).data;
+  const names = useSectionNames();
+  if (!v) return null;
+  const left = v.items.filter(i => !i.done);
+  return (
+    <div className="npage grow">
+      <SectionHeading k="shopping" names={names} />
+      <ul className="upnext">
+        {left.map(it => (
+          <li key={it.id} className="chalk" translate="no">
+            {it.name}
+          </li>
+        ))}
+        {!left.length && <li className="none">Nothing on the shopping list</li>}
+      </ul>
+    </div>
+  );
+}
 export function RemindersPage({ time24 }: { time24: boolean }) {
   const r = useLive<RemindersView>('api/reminders', ['reminders']);
   const names = useSectionNames();
@@ -576,6 +601,7 @@ const OPENS: Record<string, string> = {
   reminders: 'reminders',
   timers: 'timers',
   pantry: 'pantry',
+  shopping: 'shopping',
   chores: 'chores'
 };
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
@@ -733,6 +759,7 @@ export function Notes({
                 {p === 'photos' && <PhotoPage />}
                 {p === 'chores' && <ChoresPage />}
                 {p === 'pantry' && <PantryPage />}
+                {p === 'shopping' && <ShoppingPage />}
                 {p === 'reminders' && <RemindersPage time24={time24} />}
                 {p === 'timers' && <TimersPage />}
                 {p === 'monthnotes' && <MonthNotesPage ym={ym} edit={edit && !drawing} />}

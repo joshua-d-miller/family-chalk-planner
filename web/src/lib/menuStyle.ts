@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | Helpers | menuStyle.ts
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-12
- Updated:   2026-12-15
+ Updated:   2026-12-23
 
  Purpose:
      How this screen gets to its pages and tools: the cork along the bottom
@@ -45,6 +45,9 @@
 
  1.6.0    2026-12-15   joshua    🗓️ Plan next week, a quick button.
                         claude
+
+ 1.7.0    2026-12-23   joshua    🛒 The shopping list.
+                        claude    button.
 ===============================================================================
 */
 
@@ -74,6 +77,7 @@ export type DockBtn =
   | 'reminders'
   | 'timers'
   | 'pantry'
+  | 'shopping'
   | 'jars'
   | 'settings'
   | 'fullscreen'
@@ -91,6 +95,7 @@ export const DOCK_BTNS: [DockBtn, string, string][] = [
   ['reminders', '🔔', 'Reminders'],
   ['timers', '⏲️', 'Timers'],
   ['pantry', '🥫', 'Pantry'],
+  ['shopping', '🛒', 'Shopping list'],
   ['jars', '🫙', 'Reward jars'],
   ['settings', '⚙️', 'Settings'],
   ['fullscreen', '⛶', 'Full screen'],

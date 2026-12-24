@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Tests | Browser | speed.spec.ts
 ===============================================================================
- Version:   1.5.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-28
- Updated:   2026-12-06
+ Updated:   2026-12-23
 
  Purpose:
      The speed budget: what a wall downloads to start (its code, kept under
@@ -21,6 +21,9 @@
 
  1.5.0     2026-12-06   joshua    The wall's budget is 490 KB, for wake on
                         claude    motion.
+
+ 1.7.0    2026-12-23   joshua    500 KB: who's taking what and the shopping
+                        claude    list on the wall.
 ===============================================================================
 */
 
@@ -28,7 +31,9 @@ import { test, expect } from './fixtures.ts';
 
 // the wall's code (uncompressed): about 430 KB in 1.3.0; raise this only on purpose
 // (1.5.0: 490, for wake on motion, about 3 KB that runs on the wall itself)
-const WALL_JS_KB = 490;
+// (1.7.0: 500, for 🙋 the faces on events and 🛒 in the Notes column, about 3 KB the wall shows; the sheet
+// that gives an event out is left for the screens that edit)
+const WALL_JS_KB = 500;
 
 test('the speed budget: a wall downloads less than the limit, and nothing it only needs to edit', async ({ as }) => {
   const wall = await as('wall');
