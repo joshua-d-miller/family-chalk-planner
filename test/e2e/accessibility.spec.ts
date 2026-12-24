@@ -64,7 +64,17 @@ test('every screen has names a screen reader can say (axe, WCAG 2 AA)', async ({
   expect(await problems(tab), 'a tablet').toEqual([]);
   const phone = await as('phone');
   expect(await problems(phone), 'a phone').toEqual([]);
-  for (const page of ['/meals', '/reminders', '/timers', '/pantry', '/shopping', '/rundown', '/reading', '/jars', '/settings']) {
+  for (const page of [
+    '/meals',
+    '/reminders',
+    '/timers',
+    '/pantry',
+    '/shopping',
+    '/rundown',
+    '/reading',
+    '/jars',
+    '/settings'
+  ]) {
     await tab.goto(board.url + page);
     await tab.waitForTimeout(400);
     expect(await problems(tab), page).toEqual([]);
