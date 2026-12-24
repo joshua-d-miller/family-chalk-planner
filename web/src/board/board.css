@@ -1108,8 +1108,12 @@ body.boardpage {
   bottom: 3px;
   display: flex;
   gap: 2px;
+  z-index: -1; /* (behind the day's writing: its own square keeps it there, below) */
   pointer-events: none;
-  opacity: 0.9;
+  opacity: 0.55;
+}
+.slate .day:has(> .decor) {
+  isolation: isolate;
 }
 .slate .day .decor img {
   width: 26px;

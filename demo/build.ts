@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Demo | build.ts
 ===============================================================================
- Version:   1.5.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-12-07
- Updated:   2026-12-07
+ Updated:   2026-12-23
 
  Purpose:
      Builds the demo: the board's own server code bundled for the browser
@@ -31,9 +31,13 @@
                         claude
 
                                   Tidied what GitHub code scanning flagged.
+
+ 1.7.0    2026-12-23   joshua    Every ready-made border's pictures (🎀 the
+                        claude    board puts them up by itself).
 ===============================================================================
 */
 
+import { PRESETS } from '../shared/borders.ts';
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
@@ -93,6 +97,7 @@ export async function shippedFiles(): Promise<Record<string, string>> {
   for (const s of read('server/clipart.ts').matchAll(/^\s+'?[A-Za-z &]+'?:\s*\n?\s*'([a-z0-9 -]+)',?$/gm))
     for (const n of s[1].split(' ').slice(0, PER_PACK)) add('gi', n); // (the chalk drawings' groups: game-icons)
   for (const n of Object.values(DOODLES).flat()) add('dd', n); // (the sample family's month)
+  for (const p of PRESETS) p[1].split(' ').forEach(named); // (the ready-made borders, 🎀 the board's own too)
   const of = (prefix: string) => want.get(prefix) || new Set<string>();
   for (const [f, prefix] of [
     ['doodles.json', 'dd'],
