@@ -2,9 +2,9 @@
 ===============================================================================
  Family Chalk Planner | Shared types | chores.ts
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Claude
- Updated:   2026-12-15
+ Updated:   2026-12-24
 
  Purpose:
      Chores as the server stores them and the screens show them. Shared by
@@ -27,6 +27,8 @@
 
  1.6.0    2026-12-15   joshua    The chore chart's days in the chores view.
                         claude
+ 1.7.0     2026-12-24   joshua    What's on the chores page (entries), here so
+                        claude    the board can count chores without the page.
 ===============================================================================
 */
 
@@ -113,4 +115,24 @@ export interface ChoresView {
 // the Home Assistant app: its to-do lists on the Chores page (server/ha-todos.ts)
 export interface HaTodoView {
   lists: { id: string; name: string; items: { uid: string; title: string; done: boolean }[]; problem?: string }[];
+}
+
+// what's on the chores page: shared chores once, "each their own" chores once per person
+export interface Entry {
+  c: ChoreProgress;
+  who: string[];
+  person?: string; // an "each their own" chore: whose this one is
+  done: number;
+}
+export function entries(d: ChoresView, every: Every): Entry[] {
+  const out: Entry[] = [];
+  for (const c of d.chores) {
+    if (c.every !== every || (d.mine && !c.who.includes(d.mine))) continue;
+    if ('doneEach' in c)
+      for (const id of c.who) {
+        if (!d.mine || id === d.mine) out.push({ c, who: [id], person: id, done: c.doneEach[id] || 0 });
+      }
+    else out.push({ c, who: c.who, done: c.done || 0 });
+  }
+  return out;
 }

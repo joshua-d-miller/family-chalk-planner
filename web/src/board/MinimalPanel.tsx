@@ -5,7 +5,7 @@
  Version:   1.7.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-12-15
- Updated:   2026-12-23
+ Updated:   2026-12-24
 
  Purpose:
      ▤ Minimal (an idea from Jon Schiavi): what's under the month on a
@@ -30,6 +30,9 @@
 
  1.7.0     2026-12-23   joshua    📋 Mine | Everyone on a phone's List.
                         claude
+ 1.7.0     2026-12-24   joshua    The chores counted from shared/chores.ts, so
+                        claude    the wall doesn't download the chores page to
+                                  start.
 ===============================================================================
 */
 
@@ -42,7 +45,7 @@ import { locale } from '../../../shared/i18n.ts';
 import type { Meals } from '../../../shared/lists.ts';
 import { post } from '../lib/api.ts';
 import { useLive } from '../lib/live.ts';
-import { entries } from '../pages/Chores.tsx';
+import { entries } from '../../../shared/chores.ts';
 import { readable } from './color.ts';
 import { addDays } from './Month.tsx';
 import type { BoardEvent } from './Month.tsx';

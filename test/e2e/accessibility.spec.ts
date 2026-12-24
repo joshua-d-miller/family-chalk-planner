@@ -5,7 +5,7 @@
  Version:   1.7.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-21
- Updated:   2026-12-23
+ Updated:   2026-12-24
 
  Purpose:
      Every screen checked with axe (WCAG 2 A and AA): every button and field
@@ -23,6 +23,8 @@
 
  1.7.0     2026-12-23   joshua    🛒 The shopping list, 📋 My rundown and
                         claude    📚 Reading pages too.
+ 1.7.0     2026-12-24   joshua    Settings comes when it's first opened: wait
+                        claude    for it.
 ===============================================================================
 */
 
@@ -101,6 +103,7 @@ test('the ☰ menu and Settings are easy to read in every look (color contrast)'
     await fam.waitForTimeout(300); // (the drawer slides in)
     expect(await contrast(fam, '#menuPanel'), `${l}: the ☰ menu`).toEqual([]);
     await fam.locator('#thisScreenBtn').click();
+    await expect(fam.locator('#settingsCard')).toBeVisible(); // (fetched when it's first opened)
     expect(await contrast(fam, '#settingsCard'), `${l}: Settings`).toEqual([]);
     await fam.locator('#settingsCard .shead .closex').click();
   }

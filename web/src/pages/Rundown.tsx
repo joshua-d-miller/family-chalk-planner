@@ -5,7 +5,7 @@
  Version:   1.7.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-12-23
- Updated:   2026-12-23
+ Updated:   2026-12-24
 
  Purpose:
      📋 My rundown: today and the next few days, what's one grown-up's (the
@@ -25,6 +25,8 @@
  -------   ----------   -------   --------------------------------------------
  1.7.0     2026-12-23   joshua    New file.
                         claude
+ 1.7.0     2026-12-24   joshua    The chores counted from shared/chores.ts.
+                        claude
 ===============================================================================
 */
 
@@ -40,7 +42,7 @@ import { useLive } from '../lib/live.ts';
 import { useToday } from '../lib/today.ts';
 import type { Who } from '../lib/who.ts';
 import { Page } from '../ui/Page.tsx';
-import { entries } from './Chores.tsx';
+import { entries } from '../../../shared/chores.ts';
 import './lists.css';
 
 type Packed = {

@@ -2,9 +2,9 @@
 ===============================================================================
  Family Chalk Planner | Tests | Browser | write-in.spec.ts
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Claude
- Updated:   2026-12-15
+ Updated:   2026-12-24
 
  Purpose:
      Writing in the month like a paper planner: turn on ✍️ Write in, tap a
@@ -21,12 +21,31 @@
 
  1.6.0    2026-12-15   joshua    Crossing out and drawing across days.
                         claude
+ 1.7.0     2026-12-24   joshua    What was written is looked for on the board's
+                        claude    month, not in today's square (full from other
+                                  tests some days).
 ===============================================================================
 */
 
 import { test, expect, thisMonth } from './fixtures.ts';
 
 const day = (page, date) => page.locator(`#grid [data-date="${date}"]`);
+// on the board that day (today's square can be full from other tests, its event under "+N more")
+const onDay = (page, date: string, title: string) =>
+  expect
+    .poll(() =>
+      page.evaluate(
+        async ([date, title]) =>
+          (
+            (await (await fetch('api/month?ym=' + date.slice(0, 7))).json()).events as {
+              start: string;
+              title: string;
+            }[]
+          ).some(e => e.start === date && e.title.includes(title)),
+        [date, title]
+      )
+    )
+    .toBe(true);
 
 test('write events into the days like a paper planner', async ({ as }) => {
   const page = await as('tablet');
@@ -47,7 +66,7 @@ test('write events into the days like a paper planner', async ({ as }) => {
   await box.press('Enter');
   expect((await fixed).ok()).toBe(true);
   expect((await saved).ok()).toBe(true);
-  await expect(day(page, date)).toContainText('Swim lesson');
+  await onDay(page, date, 'Swim lesson');
   await expect(box).toHaveValue('');
 
   // the board now remembers swim lesson is in the morning
@@ -67,7 +86,7 @@ test('write events into the days like a paper planner', async ({ as }) => {
   await box.fill('Piano 4-4:30');
   await day(page, other).click({ position: { x: 6, y: 6 } });
   await expect(page.getByLabel(`Write an event on ${other}`)).toBeFocused();
-  await expect(day(page, date)).toContainText('Piano');
+  await onDay(page, date, 'Piano');
   // ✓ Save, then ✍️ Done writing saves what's left too
   const there = page.getByLabel(`Write an event on ${other}`);
   await there.fill('Library books due');

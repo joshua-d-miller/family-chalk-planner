@@ -45,6 +45,8 @@ one also appear on the GitHub Releases page. Versions follow [semantic versionin
 - **New: 🎀 the board decorates itself** (off unless turned on in 🎨 Style). The week before a holiday with a
   ready-made border, that border and a few of its pictures go up, and come down after; birthdays too, if picked.
   Never in your drawings, never over a border you set, and one tap takes them down for that holiday.
+- **The wall downloads less to start** (498 KB down to 435): Settings and the chores and reminders pages come
+  only when they're opened. Settings is fetched as the ☰ menu opens, so it still opens without a wait.
 
 ## 1.6.2 — The Docker image and the Home Assistant app
 1.6.1 for Docker and Home Assistant: their image for 1.6.1 failed to build, so they stayed on 1.6.0. Nothing you

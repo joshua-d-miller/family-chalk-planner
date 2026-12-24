@@ -5,7 +5,7 @@
  Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Jon Schiavi, Claude
  Created:   2026-11-07
- Updated:   2026-12-23
+ Updated:   2026-12-24
 
  Purpose:
      ⚙️ Settings on the board. Admins also get the calendar (Google
@@ -114,6 +114,8 @@
 
  1.7.0     2026-12-23   joshua    "Just the month" in This screen.
                         claude
+ 1.7.0     2026-12-24   joshua    Opening it moved to lib/settingsOpen.tsx,
+                        claude    which fetches the card when it's opened.
 ===============================================================================
 */
 
@@ -124,7 +126,6 @@ import { useEffect, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import { post } from '../lib/api.ts';
 import { useLive } from '../lib/live.ts';
-import { navigate } from '../lib/nav.ts';
 import { setSpeaksHere, speaksHere } from '../lib/timers.ts';
 import { DAY_NAMES } from '../lib/today.ts';
 import { RANK, useWho } from '../lib/who.ts';
@@ -304,23 +305,7 @@ export function Settings({ who }: { who: Who | null }) {
 // On a wall or family screen (and a computer): over the board like every   //
 // other card, with a ✕, so closing it puts you back where you were. The    //
 // parts down the side; the one picked on the right.                        //
-const OPEN = 'chalk:settings';
-export const openSettings = (part?: SectionId) => dispatchEvent(new CustomEvent(OPEN, { detail: part || null }));
-// Settings, or a part of it: the card where there's one (a wall or family screen, a computer), else the page
-let barNow = 'none';
-export const showSettings = (part?: SectionId) =>
-  barNow === 'cork' ? openSettings(part) : navigate('settings' + (part ? '#' + part : ''));
-export function SettingsHost({ who }: { who: Who | null }) {
-  barNow = useShell().kind;
-  const [open, setOpen] = useState<{ part: SectionId | null } | null>(null);
-  useEffect(() => {
-    const show = (e: Event) => setOpen({ part: (e as CustomEvent<SectionId | null>).detail });
-    addEventListener(OPEN, show);
-    return () => removeEventListener(OPEN, show);
-  }, []);
-  return open ? <SettingsCard who={who} part={open.part} onClose={() => setOpen(null)} /> : null;
-}
-function SettingsCard({ who, part, onClose }: { who: Who | null; part: SectionId | null; onClose: () => void }) {
+export function SettingsCard({ who, part, onClose }: { who: Who | null; part: SectionId | null; onClose: () => void }) {
   const list = SECTIONS.filter(x => x.show(who));
   const [cur, setCur] = useState<SectionId | undefined>(part && list.some(x => x.id === part) ? part : list[0]?.id);
   const down = useRef(false);

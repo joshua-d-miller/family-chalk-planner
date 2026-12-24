@@ -5,7 +5,7 @@
  Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-07
- Updated:   2026-12-23
+ Updated:   2026-12-24
 
  Purpose:
      Reminders (from Colby Way's board): "always" ones stay until ticked
@@ -34,11 +34,14 @@
 
  1.7.0     2026-12-23   joshua    🦷 Due for, under the reminders.
                         claude
+ 1.7.0     2026-12-24   joshua    A reminder done (isDone) moved to
+                        claude    shared/lists.ts.
 ===============================================================================
 */
 
 import { useState } from 'react';
 import type { Reminder, RemindersView } from '../../../shared/lists.ts';
+import { isDone } from '../../../shared/lists.ts';
 import { post } from '../lib/api.ts';
 import { useLive } from '../lib/live.ts';
 import { fmtTime, useToday } from '../lib/today.ts';
@@ -56,8 +59,6 @@ import './lists.css';
 // ------------- //
 const blank: Partial<Reminder> = { title: '', mode: 'always', time: '09:00', repeat: 'daily', important: true };
 // ticked off for now: an always-on one until unticked, a daily one for today
-export const isDone = (r: Reminder, today: string) =>
-  r.mode === 'time' && r.repeat === 'daily' ? r.ackDate === today : r.done;
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
 // ---------------------- //

@@ -5,7 +5,7 @@
  Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Jon Schiavi, Claude
  Created:   2026-11-07
- Updated:   2026-12-23
+ Updated:   2026-12-24
 
  Purpose:
      The right-hand column: up to 3 pages, chosen in ⚙️ Settings (weather,
@@ -90,6 +90,9 @@
  1.7.0     2026-12-23   joshua    🛒 The shopping list page; 🦷 a check-up
                         claude    that's due, in Reminders; 😄 the joke of
                                   the day.
+ 1.7.0     2026-12-24   joshua    Settings, chores and reminders' helpers from
+                        claude    their small homes, so the wall doesn't
+                                  download those pages to start.
 ===============================================================================
 */
 
@@ -104,7 +107,7 @@ import type { Jar, Meals, PantryItem, RemindersView } from '../../../shared/list
 import { later } from '../lib/later.tsx';
 import { SectionHeading, useSectionNames } from '../lib/sectionNames.tsx';
 import { useScrolling } from '../lib/weekFrom.ts';
-import { entries } from '../pages/Chores.tsx';
+import { entries } from '../../../shared/chores.ts';
 import { JarRow } from '../ui/JarArt.tsx';
 import { useBigJar } from '../ui/JarZoom.tsx';
 import { readable } from './color.ts';
@@ -118,8 +121,8 @@ import { HaAlerts } from './HaAlerts.tsx';
 import { useLive } from '../lib/live.ts';
 import { fmtLeft, left, useTimers } from '../lib/timers.ts';
 import { fmtTime } from '../lib/today.ts';
-import { isDone } from '../pages/Reminders.tsx';
-import { showSettings } from '../pages/Settings.tsx';
+import { isDone } from '../../../shared/lists.ts';
+import { showSettings } from '../lib/settingsOpen.tsx';
 import { useLunch } from '../lib/lunch.ts';
 import { RANK, useWho } from '../lib/who.ts';
 import { locale } from '../../../shared/i18n.ts';

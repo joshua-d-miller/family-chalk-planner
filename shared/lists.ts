@@ -4,7 +4,7 @@
 ===============================================================================
  Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
- Updated:   2026-12-23
+ Updated:   2026-12-24
 
  Purpose:
      The household lists, as the server stores them and the screens show
@@ -27,6 +27,8 @@
 
  1.7.0     2026-12-23   joshua    A practice timer's kid.
                         claude
+ 1.7.0     2026-12-24   joshua    A reminder is done (isDone), here so the
+                        claude    board can tell without the reminders page.
 ===============================================================================
 */
 
@@ -128,3 +130,7 @@ export interface PantryItem {
 }
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
+
+// a reminder is done: a daily one at a time, for today; any other, once ticked
+export const isDone = (r: Reminder, today: string) =>
+  r.mode === 'time' && r.repeat === 'daily' ? r.ackDate === today : r.done;

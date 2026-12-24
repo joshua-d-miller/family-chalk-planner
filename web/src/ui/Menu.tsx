@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | UI | Menu.tsx
 ===============================================================================
- Version:   1.5.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-07
- Updated:   2026-12-05
+ Updated:   2026-12-24
 
  Purpose:
      The ☰ menu, only for getting places: every page this screen may open
@@ -60,6 +60,8 @@
 
  1.5.0    2026-12-05   joshua    🍎 School lunch only once a menu is added.
                         claude
+ 1.7.0     2026-12-24   joshua    Settings, fetched ahead when the menu opens.
+                        claude
 ===============================================================================
 */
 
@@ -70,7 +72,7 @@ import { MAX_FAVORITES, useFavorites } from '../lib/favorites.ts';
 import { RANK } from '../lib/who.ts';
 import type { Who } from '../lib/who.ts';
 import { CloseX } from './Sheet.tsx';
-import { openSettings, showSettings } from '../pages/Settings.tsx';
+import { fetchSettings, openSettings, showSettings } from '../lib/settingsOpen.tsx';
 import { PAGES, homeHref, isHome } from '../routes.ts';
 import { useHiddenPages } from '../lib/albums.ts';
 import { useShell } from './Shell.tsx';
@@ -165,6 +167,7 @@ export function Menu({
     if (p0 && Math.hypot(e.clientX - p0.x, e.clientY - p0.y) > 12) endPress();
   };
   useEffect(() => endPress, []);
+  useEffect(fetchSettings, []); // (⚙️ Settings, fetched ahead: it's in this menu)
   return (
     <>
       <div className="menuScrim" onClick={onClose} />

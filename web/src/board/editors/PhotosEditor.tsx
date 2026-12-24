@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | Board editors | PhotosEditor.tsx
 ===============================================================================
- Version:   1.2.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-07
- Updated:   2026-11-21
+ Updated:   2026-12-24
 
  Purpose:
      📷 Beside the month name: the family's photos (a random few, or ones
@@ -36,6 +36,8 @@
                         claude    (a page on a phone or tablet).
  1.2.0    2026-11-21   joshua    A family screen opens ⚙️ Settings → Photos
                         claude    too (everything but drawing is its own).
+ 1.7.0     2026-12-24   joshua    Opening Settings comes from
+                        claude    lib/settingsOpen.tsx.
 ===============================================================================
 */
 
@@ -43,7 +45,7 @@ import { useState } from 'react';
 import { post } from '../../lib/api.ts';
 import { Btn, Segs } from '../../ui/bits.tsx';
 import { Sheet } from '../../ui/Sheet.tsx';
-import { showSettings } from '../../pages/Settings.tsx';
+import { showSettings } from '../../lib/settingsOpen.tsx';
 import type { MonthMeta } from '../Board.tsx';
 import { photoSrc, thumbSrc } from '../photos.ts';
 import type { Photos } from '../photos.ts';

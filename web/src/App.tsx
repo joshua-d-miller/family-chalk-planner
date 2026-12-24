@@ -5,7 +5,7 @@
  Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-07
- Updated:   2026-12-23
+ Updated:   2026-12-24
 
  Purpose:
      Which page this is, and whether this screen may see it (else: sign
@@ -82,6 +82,8 @@
 
  1.7.0     2026-12-23   joshua    🛒 The shopping list; 📋 My rundown; 📚
                         claude    Reading.
+ 1.7.0     2026-12-24   joshua    Settings is fetched when it's opened, like
+                        claude    the other pages.
 ===============================================================================
 */
 
@@ -97,7 +99,6 @@ import { Shell, usePins } from './ui/Shell.tsx';
 import { pagesAfter, swipedFrom, useSwipePages } from './lib/swipePages.ts';
 import { SwipeDots } from './ui/SwipeDots.tsx';
 import { Board } from './board/Board.tsx';
-import { Settings } from './pages/Settings.tsx';
 import { SignIn } from './ui/SignIn.tsx';
 import { Pair } from './ui/Pair.tsx';
 import type { Who } from './lib/who.ts';
@@ -149,7 +150,7 @@ const VIEWS: Record<string, Page> = {
   // the week: changes it where this screen may change the calendar
   week: p => <Board {...p} edit={(p.who?.rank || 0) >= RANK.family && !kidOf(p.who)} weekly />,
   ...LATER,
-  settings: Settings
+  settings: later(() => import('./pages/Settings.tsx').then(m => m.Settings))
 };
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //

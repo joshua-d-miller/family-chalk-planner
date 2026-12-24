@@ -4,7 +4,7 @@
 ===============================================================================
  Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
- Updated:   2026-12-23
+ Updated:   2026-12-24
 
  Purpose:
      The cork under the board when it's being changed: on a family
@@ -52,6 +52,9 @@
 
  1.7.0     2026-12-23   joshua    🛒 The shopping list button.
                         claude
+ 1.7.0     2026-12-24   joshua    Opening Settings comes from
+                        claude    lib/settingsOpen.tsx, so the wall doesn't
+                                  download Settings to start.
 ===============================================================================
 */
 
@@ -63,7 +66,7 @@ import { CorkNav, MenuFab, useBarZoom, useShell } from '../ui/Shell.tsx';
 import { DOCK_BTNS } from '../lib/menuStyle.ts';
 import type { DockBtn } from '../lib/menuStyle.ts';
 import { navigate } from '../lib/nav.ts';
-import { showSettings } from '../pages/Settings.tsx';
+import { showSettings } from '../lib/settingsOpen.tsx';
 
 // what the Notes column's buttons do on the calendar (the pages' ones just go there)
 export interface DockActions {

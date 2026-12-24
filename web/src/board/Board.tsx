@@ -5,7 +5,7 @@
  Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-07
- Updated:   2026-12-23
+ Updated:   2026-12-24
 
  Purpose:
      The board: the month, the art on it, and the right-hand column, on
@@ -213,6 +213,9 @@
 
  1.7.0     2026-12-23   joshua    🙋 Who's taking each event, on it; ⚠️
                         claude    clashes; 🎀 the board decorating itself.
+ 1.7.0     2026-12-24   joshua    Opening Settings comes from
+                        claude    lib/settingsOpen.tsx, so the wall doesn't
+                                  download Settings to start.
 ===============================================================================
 */
 
@@ -224,7 +227,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import type { PointerEvent } from 'react';
 import { useLive, useOnline } from '../lib/live.ts';
 import { useWeekFrom, useWeekView } from '../lib/weekFrom.ts';
-import { showSettings } from '../pages/Settings.tsx';
+import { showSettings } from '../lib/settingsOpen.tsx';
 import { Split } from './Split.tsx';
 import { useHideZoom } from '../lib/zoomControls.ts';
 import { useBoardFit } from '../lib/boardFit.ts';

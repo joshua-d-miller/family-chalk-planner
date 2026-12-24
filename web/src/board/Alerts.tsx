@@ -5,7 +5,7 @@
  Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-07
- Updated:   2026-12-23
+ Updated:   2026-12-24
 
  Purpose:
      What pops up on the board: a reminder whose time has come (from Colby
@@ -49,6 +49,9 @@
  1.7.0     2026-12-23   joshua    🙋 Who's taking each event, in the day's
                         claude    sheet; a calendar link's given out there;
                                   ⚠️ clashes.
+ 1.7.0     2026-12-24   joshua    Settings and reminders' helpers from their
+                        claude    small homes, so the wall doesn't download
+                                  those pages to start.
 ===============================================================================
 */
 
@@ -59,8 +62,8 @@ import { post } from '../lib/api.ts';
 import { useLive } from '../lib/live.ts';
 import { useTimers } from '../lib/timers.ts';
 import { fmtTime } from '../lib/today.ts';
-import { isDone } from '../pages/Reminders.tsx';
-import { showSettings } from '../pages/Settings.tsx';
+import { isDone } from '../../../shared/lists.ts';
+import { showSettings } from '../lib/settingsOpen.tsx';
 import { locale } from '../../../shared/i18n.ts';
 import { Btn } from '../ui/bits.tsx';
 import { Sheet } from '../ui/Sheet.tsx';
