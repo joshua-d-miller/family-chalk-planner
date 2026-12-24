@@ -37,10 +37,13 @@ import { build } from 'esbuild';
 import { chromium } from 'playwright';
 
 const HERE = import.meta.dirname;
-// shortcut: the surfaces at 2x the board's size, sharp on a wall or tablet; zoomed in on a 4K wall the grain
-// is a little soft (a 3x set if that shows). The seasonal patterns are soft and faint: 1x is enough.
-const SCALE = 2;
-const LAYER_SCALE = 1;
+// Two sets, each screen showing the one it needs: 2x the board's size (a wall or tablet), and 3x (a 4K wall,
+// a phone, a board zoomed in). shortcut: past 3x (zoomed far in on a 4K wall) the grain is a little soft; a 4x
+// set if that shows.
+const SCALES: [number, string][] = [
+  [2, ''],
+  [3, '@3x']
+];
 const QUALITY = 0.86;
 
 // the painting, for the browser
@@ -64,7 +67,7 @@ try {
   await page.setContent('<!doctype html><html><body></body></html>');
   await page.addScriptTag({ content: code });
   const pictures = await page.evaluate(
-    ([scale, layerScale, q]) => {
+    ([scales, q]) => {
       type Paint = {
         SURFACES: { id: string; dust?: string }[];
         SEASONS: Record<string, string>;
@@ -74,16 +77,19 @@ try {
       const p = (window as unknown as { paint: Paint }).paint;
       const out: Record<string, string> = {};
       const save = (name: string, c: HTMLCanvasElement) => (out[name] = c.toDataURL('image/webp', q).split(',')[1]);
-      for (const sf of p.SURFACES) {
-        save('base-' + sf.id, p.paintSurface(sf, scale));
-        if (sf.dust) for (const wear of [1, 2]) save(`base-${sf.id}-wear${wear}`, p.paintSurface(sf, scale, wear));
+      for (const [scale, at] of scales) {
+        for (const sf of p.SURFACES) {
+          save(`base-${sf.id}${at}`, p.paintSurface(sf, scale));
+          if (sf.dust)
+            for (const wear of [1, 2]) save(`base-${sf.id}-wear${wear}${at}`, p.paintSurface(sf, scale, wear));
+        }
+        for (const kind of Object.keys(p.SEASONS))
+          for (const light of [false, true])
+            save(`season-${kind}-${light ? 'light' : 'dark'}${at}`, p.paintSeasonLayer(kind, light, scale));
       }
-      for (const kind of Object.keys(p.SEASONS))
-        for (const light of [false, true])
-          save(`season-${kind}-${light ? 'light' : 'dark'}`, p.paintSeasonLayer(kind, light, layerScale));
       return out;
     },
-    [SCALE, LAYER_SCALE, QUALITY] as const
+    [SCALES, QUALITY] as const
   );
   for (const f of fs.readdirSync(HERE)) if (f.endsWith('.webp')) fs.rmSync(path.join(HERE, f));
   let total = 0;

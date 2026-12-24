@@ -34,13 +34,14 @@ const picture = (name: string) => PICTURES[`../../surfaces/${name}.webp`] as str
 const GLOSS = 'linear-gradient(117.15deg, transparent 25%, rgba(255,255,255,0.045) 45%, transparent 60%)';
 
 // wear: how used a chalkboard looks (🎨 Board style → Chalk: 0 clean, 1 lightly used, 2 well used); a month's
-// season ('' for none)
-export function surfaceBg(sf: Surface, season = '', wear = 0, gloss = false) {
+// season ('' for none); res: screen pixels per board pixel, so it's as sharp as the screen (the 3x set past 2)
+export function surfaceBg(sf: Surface, season = '', wear = 0, gloss = false, res = 1) {
+  const at = res > 2 ? '@3x' : '';
   const top = (s: string | undefined) => (s ? `url(${s})` : '');
   return [
-    season && top(picture(`season-${season}-${sf.lum > 0.18 ? 'light' : 'dark'}`)),
+    season && top(picture(`season-${season}-${sf.lum > 0.18 ? 'light' : 'dark'}${at}`)),
     sf.dust && gloss ? GLOSS : '',
-    top(picture('base-' + sf.id + (sf.dust && wear ? '-wear' + wear : '')))
+    top(picture('base-' + sf.id + (sf.dust && wear ? '-wear' + wear : '') + at))
   ]
     .filter(Boolean)
     .join(', ');

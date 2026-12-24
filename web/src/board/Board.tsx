@@ -744,8 +744,8 @@ export function Board({
   // pictures, unless each says otherwise: colored in with chalk marker, or in stick chalk, with the board
   const picLook = tv.chalk === 'marker' ? 'marker' : tv.chalk === 'stick' ? 'chalk' : '';
   const bg = useMemo(
-    () => (photoBg ? photoBackground(apiUrl(photoBg)) : surfaceBg(sf, season, wear, gloss)),
-    [sf, season, photoBg, wear, gloss]
+    () => (photoBg ? photoBackground(apiUrl(photoBg)) : surfaceBg(sf, season, wear, gloss, res)),
+    [sf, season, photoBg, wear, gloss, res]
   );
   const grain = tv.chalk === 'stick' && !boardFit.low ? grainTile(res, tv.grain) : null;
   // school lunch: the menus this screen shows, on their days (lib/lunch.ts)

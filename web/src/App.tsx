@@ -161,10 +161,12 @@ const VIEWS: Record<string, Page> = {
 // ------------------------------- //
 // | The slate behind every page | //
 // ------------------------------- //
-// The slate behind every page (painted ahead of time: lib/surfaceBg.ts)    //
+// The slate behind every page (painted ahead of time: lib/surfaceBg.ts), as //
+// sharp as the screen: it covers the screen, at the screen's pixel ratio    //
 function useSlate() {
   useEffect(() => {
-    document.body.style.backgroundImage = surfaceBg(surfaceOf('slate'));
+    const res = Math.max(innerWidth / 1252, innerHeight / 642) * (devicePixelRatio || 1);
+    document.body.style.backgroundImage = surfaceBg(surfaceOf('slate'), '', 0, false, res);
   }, []);
 }
 

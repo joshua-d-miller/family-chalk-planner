@@ -49,7 +49,7 @@ one also appear on the GitHub Releases page. Versions follow [semantic versionin
   only when they're opened. Settings is fetched as the ☰ menu opens, so it still opens without a wait.
 - **Screens start faster:** the board's surfaces (chalk dust, wear, the seasonal patterns) are pictures made
   ahead of time, not painted each time a screen starts, which took most of a second on a tablet. They look
-  the same.
+  the same, and as sharp as before on every screen (a 4K wall or a phone gets a sharper set).
 
 ## 1.6.2 — The Docker image and the Home Assistant app
 1.6.1 for Docker and Home Assistant: their image for 1.6.1 failed to build, so they stayed on 1.6.0. Nothing you
