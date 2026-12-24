@@ -26,7 +26,7 @@
                         claude
 
  1.7.0    2026-12-23   joshua    🙋 Faces on events, and a swipe to give one
-                        claude    out.
+                        claude    out; ⚠️ clashes.
 
  1.7.0    2026-12-23   joshua    📋 Mine | Everyone on a phone's List.
                         claude
@@ -36,7 +36,7 @@
 // 📋 Mine: loaded once it's picked (the wall never needs it)
 const RundownList = lazy(() => import('../pages/Rundown.tsx').then(m => ({ default: m.RundownList })));
 import { lazy, Suspense, useRef, useState } from 'react';
-import { FaceDot, TakeSheet, useTaking } from './Taking.tsx';
+import { ClashMark, FaceDot, TakeSheet, useTaking } from './Taking.tsx';
 import type { ChoresView } from '../../../shared/chores.ts';
 import { locale } from '../../../shared/i18n.ts';
 import type { Meals } from '../../../shared/lists.ts';
@@ -71,6 +71,7 @@ function DayList({ ds, label, p }: { ds: string; label: string; p: Props }) {
   const [take, setTake] = useState<BoardEvent | null>(null);
   const swipe = useRef<{ x: number; y: number; done?: boolean } | null>(null);
   const can = (e: BoardEvent) => !!(p.taking?.canGive && e.uid);
+  const clash = p.taking?.clashIn(list);
   return (
     <section className="mday">
       <h3 className="chalk" onClick={p.onDay && (() => p.onDay!(ds))}>
@@ -103,6 +104,7 @@ function DayList({ ds, label, p }: { ds: string; label: string; p: Props }) {
                 {e.holiday ? `${e.icon} ${e.title}` : e.title}
               </span>
               {p.taking && <FaceDot face={p.taking.faceOf(e)} />}
+              {clash && <ClashMark on={clash(e)} />}
             </li>
           );
         })}

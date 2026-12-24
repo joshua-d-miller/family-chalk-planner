@@ -211,8 +211,8 @@
                         claude    board at the screen's own size, the month and
                                   today; Plain's colors.
 
- 1.7.0    2026-12-23   joshua    🙋 Who's taking each event, on it.
-                        claude
+ 1.7.0    2026-12-23   joshua    🙋 Who's taking each event, on it; ⚠️
+                        claude    clashes.
 ===============================================================================
 */
 
@@ -1369,6 +1369,7 @@ export function Board({
               handGrid={tv.grid === 'hand' ? { color: tv.lineC, res } : undefined}
               bins={extras?.bins || null}
               faceOf={taking.faceOf}
+              clashOf={taking.clashIn(m.events)}
               bg={evBg}
               today={{ shape: tv.todayS, color: tv.todayC }}
               border={mini.on ? null : border}

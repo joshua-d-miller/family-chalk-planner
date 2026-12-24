@@ -12,8 +12,9 @@
      events given to them, their chores today, the packed lunches given to
      them and every lunch still to pack), then the family's other events,
      lighter, so nothing is missed. An event given to them by someone else
-     is marked "new" until they've seen it here. On a tablet, a page with a
-     tab for each grown-up; on a phone, Minimal's List under Mine.
+     is marked "new" until they've seen it here; ⚠️ marks one person's two
+     events at once. On a tablet, a page with a tab for each grown-up; on a
+     phone, Minimal's List under Mine.
 
  Used by:
      web/src/App.tsx, web/src/board/MinimalPanel.tsx
@@ -34,7 +35,7 @@ import { eventKey, seriesKey, takerOf } from '../../../shared/taking.ts';
 import { addDays } from '../board/Month.tsx';
 import type { BoardEvent } from '../board/Month.tsx';
 import { eventsOn } from '../board/MinimalPanel.tsx';
-import { useTaking } from '../board/Taking.tsx';
+import { ClashMark, useTaking } from '../board/Taking.tsx';
 import { useLive } from '../lib/live.ts';
 import { useToday } from '../lib/today.ts';
 import type { Who } from '../lib/who.ts';
@@ -89,6 +90,7 @@ export function RundownList({
     const g = t.takers[eventKey(e) || ''] || (e.occ ? t.takers[seriesKey(e) || ''] : undefined);
     return !!g && g.who === person && g.by !== person && g.at > seen;
   };
+  const clash = t.clashIn(events); // ⚠️ two at once
   const kidName = (id: string) => packed?.kids.find(k => k.id === id)?.name || '';
   const myChores = chores
     ? entries(chores, 'day').filter(
@@ -110,6 +112,7 @@ export function RundownList({
             {mine.map((e, k) => (
               <div className="rline" key={'e' + k}>
                 <span className="mt">{e.allDay ? '' : e.time}</span>
+                <ClashMark on={clash(e)} />
                 <span translate="no">{e.title}</span>
                 {isNew(e) && <span className="new">new</span>}
               </div>
@@ -139,6 +142,7 @@ export function RundownList({
                   return (
                     <div className="rline light" key={'o' + k}>
                       <span className="mt">{e.allDay ? '' : e.time}</span>
+                      <ClashMark on={clash(e)} />
                       <span translate="no">{e.title}</span>
                       {f && <span className="dim"> · {f.name}</span>}
                     </div>

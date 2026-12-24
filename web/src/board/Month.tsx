@@ -98,12 +98,12 @@
  1.6.0    2026-12-15   joshua    An event's title on it, for a pen line
                         claude    through it.
 
- 1.7.0    2026-12-23   joshua    🙋 The face of whoever is taking an event.
-                        claude
+ 1.7.0    2026-12-23   joshua    🙋 The face of whoever is taking an event;
+                        claude    ⚠️ a clash.
 ===============================================================================
 */
 
-import { FaceDot } from './Taking.tsx';
+import { ClashMark, FaceDot } from './Taking.tsx';
 import type { Face } from './Taking.tsx';
 import { useLayoutEffect, useRef } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
@@ -270,7 +270,8 @@ export function Month({
   wide = false,
   evScale = 1,
   handGrid,
-  faceOf
+  faceOf,
+  clashOf
 }: {
   data: MonthData;
   bins: Bins | null;
@@ -289,6 +290,7 @@ export function Month({
   title?: ReactNode;
   handGrid?: { color: string; res: number }; // the grid drawn by hand in chalk (🎨 Board style → Chalk)
   faceOf?: (ev: BoardEvent) => Face | null; // 🙋 whoever is taking it (Taking.tsx)
+  clashOf?: (ev: BoardEvent) => boolean; // ⚠️ one person's two at once
 }) {
   const g = data.grid;
   // a week starts on its own first day (today, on a screen whose 🗓️ Week starts today)
@@ -436,6 +438,7 @@ export function Month({
                 }
               >
                 {faceOf && <FaceDot face={faceOf(ev)} />}
+                {clashOf && <ClashMark on={clashOf(ev)} />}
                 <span className="tt">{at > 0 ? full.slice(0, at) : full}</span>
                 {at > 0 && <span className="tm">{full.slice(at)}</span>}
               </div>

@@ -27,3 +27,8 @@
   align-items: center;
   gap: 8px;
 }
+/* ⚠️ one person's two events at once (shared/clashes.ts) */
+.clash {
+  margin-right: 0.2em;
+  font-size: 0.85em;
+}

@@ -11,7 +11,8 @@
      🙋 Who's taking what, on the screens: who's taking each event (kept on
      the board, server/taking.ts), the little face of whoever it is on the
      event (in their color; the event keeps its own), and the way to the
-     sheet that gives it out (TakeSheet.tsx). Signed-in
+     sheet that gives it out (TakeSheet.tsx). ⚠️ marks a person's two
+     events at once (shared/clashes.ts). Signed-in
      grown-ups and family screens may give events out; the wall and a
      kid's tablet may not.
 
@@ -28,6 +29,8 @@
 ===============================================================================
 */
 
+import { clashes, clashKey } from '../../../shared/clashes.ts';
+import type { ClashEvent } from '../../../shared/clashes.ts';
 import { lazy, Suspense } from 'react';
 import { colorOf } from '../../../shared/chores.ts';
 import type { ChoresView, Person } from '../../../shared/chores.ts';
@@ -55,11 +58,26 @@ export function useTaking() {
     me: live.data?.me || null,
     people,
     faceOf: (e: Keyed) => face(takerOf(takers, e)),
+    // ⚠️ the ones among these that clash (one person, two at once: shared/clashes.ts)
+    clashIn: (events: ClashEvent[]) => {
+      const keys = clashes(events, takers, people);
+      return (e: ClashEvent) => keys.has(clashKey(e));
+    },
     face,
     // signed-in grown-ups and family screens; not the wall, not a kid's tablet
     canGive: (w?.rank || 0) >= RANK.family && !kidOf(w || null),
     reload: live.reload
   };
+}
+
+// ⚠️ one of two at once, for one person
+export function ClashMark({ on }: { on: boolean }) {
+  if (!on) return null;
+  return (
+    <span className="clash" role="img" aria-label="At the same time as another">
+      ⚠️
+    </span>
+  );
 }
 
 // the face of whoever is taking it: their first letter, in their color

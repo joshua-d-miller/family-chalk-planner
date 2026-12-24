@@ -98,3 +98,38 @@ test('given out on a tablet, its face on it, back to nobody with a swipe on a ph
   await expect(phone.locator('#evSheet')).toHaveCount(0); // a swipe isn't a tap
   expect(tab.errors.concat(wall.errors, phone.errors)).toEqual([]);
 });
+
+test('⚠️ one person’s two events at once: marked on the day, both of them', async ({ as, board }) => {
+  const { date: today, ym } = thisMonth();
+  const month = (await (await board.admin.api('/api/month?ym=' + ym)).json()) as {
+    events: { start: string; end: string }[];
+  };
+  const next = (d: string) => new Date(Date.parse(d + 'T12:00:00Z') + 864e5).toISOString().slice(0, 10);
+  let date = today;
+  for (let d = today; d.startsWith(ym); d = next(d))
+    if (!month.events.some(e => e.start <= d && e.end >= d)) {
+      date = d;
+      break;
+    }
+  const chores = await (await board.admin.api('/api/chores')).json();
+  family = chores;
+  const saved = await board.admin.post('/api/chores/save', {
+    people: [...chores.people.filter((p: { id: string }) => p.id !== 'tkzoe'), { id: 'tkzoe', name: 'Zoe', kid: true }],
+    chores: chores.chores
+  });
+  expect(saved.status).toBe(200);
+  for (const [title, time, minutes] of [
+    ['Zoe piano', '16:00', 60],
+    ['Zoe swim', '16:30', 30],
+    ['Zoe art', '18:00', 30]
+  ] as const)
+    added.push({
+      href: (await (await board.admin.post('/api/events', { title, date, allDay: false, time, minutes })).json()).href,
+      date
+    });
+  const wall = await as('wall', { path: '/' });
+  const day = wall.locator(`#grid [data-date="${date}"]`);
+  await expect(day.getByRole('img', { name: 'At the same time as another' })).toHaveCount(2);
+  await expect(day.locator('.ev', { hasText: 'Zoe art' }).getByRole('img', { name: /same time/ })).toHaveCount(0);
+  expect(wall.errors).toEqual([]);
+});

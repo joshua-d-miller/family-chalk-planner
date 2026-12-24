@@ -47,11 +47,12 @@
                         claude    whole box.
 
  1.7.0    2026-12-23   joshua    🙋 Who's taking each event, in the day's
-                        claude    sheet; a calendar link's given out there.
+                        claude    sheet; a calendar link's given out there;
+                                  ⚠️ clashes.
 ===============================================================================
 */
 
-import { FaceDot, TakeSheet, useTaking } from './Taking.tsx';
+import { ClashMark, FaceDot, TakeSheet, useTaking } from './Taking.tsx';
 import { useEffect, useRef, useState } from 'react';
 import type { Reminder, RemindersView } from '../../../shared/lists.ts';
 import { post } from '../lib/api.ts';
@@ -198,6 +199,7 @@ export function DayView({
   // 🙋 an event the board can't change (a calendar link) is still given out, from here
   const taking = useTaking();
   const [take, setTake] = useState<BoardEvent | null>(null);
+  const clash = taking.clashIn(list);
   return (
     <Sheet
       title={new Date(p[0], p[1] - 1, p[2]).toLocaleDateString(locale() || 'en-US', {
@@ -235,6 +237,7 @@ export function DayView({
               }
             >
               <FaceDot face={taking.faceOf(e)} />
+              <ClashMark on={clash(e)} />
               <span translate={e.holiday ? undefined : 'no'}>{evText(e, cake)}</span>
               {e.cal ? ' · ' + e.cal : ''}
               {e.lunch && (

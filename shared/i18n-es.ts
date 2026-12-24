@@ -2316,6 +2316,7 @@ const ES: Dict = {
   'Shopping List': 'Lista de la Compra',
   '🛒 Shopping list': '🛒 Lista de la compra',
   Aisle: 'Pasillo',
+  'At the same time as another': 'Al mismo tiempo que otro',
   'Same as last time for {0}: {1}': 'Igual que la última vez para {0}: {1}',
   'The aisle is remembered for next time.': 'El pasillo se recuerda para la próxima vez.',
   'Nothing on the shopping list': 'No hay nada en la lista de la compra'
