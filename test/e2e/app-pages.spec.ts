@@ -463,6 +463,21 @@ test('🗒️ Notes column in ⚙️ Settings: this screen’s own on the month 
   expect(page.errors).toEqual([]);
 });
 
+test('📅 Just the month: one tick in This screen takes the month’s Notes column off this screen', async ({ as }) => {
+  const page = await as('tablet', { path: '/settings' });
+  const mine = async () => page.evaluate(async () => (await fetch('api/notescol')).json());
+  await page.locator('#justMonth').check();
+  await expect.poll(async () => (await mine()).month?.on).toBe(false);
+  const tab = await as('tablet');
+  await expect(tab.locator('.slate .cal')).toBeVisible();
+  await expect(tab.locator('.slate .notes')).toHaveCount(0);
+  // unticked: the board's again
+  await page.locator('#justMonth').uncheck();
+  await expect.poll(async () => (await mine()).month).toBe(null);
+  await expect(tab.locator('.slate .notes')).toBeVisible();
+  expect(page.errors.concat(tab.errors)).toEqual([]);
+});
+
 test('⚙️ Settings on a computer: a card over the board, its parts down the side; ✕ goes back', async ({
   as,
   board

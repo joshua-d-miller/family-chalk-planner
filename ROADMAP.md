@@ -85,7 +85,7 @@ didn't write.
   6. *(done)* Same as last time: a kid's last packed lunch in one tap.
   7. *(done)* Days off school (a holiday, a day the school menu has no lunch, or one marked "no school") aren't listed for
      packing.
-- **4. ⚠️ Clashes, 🦷 due for, "Just the month".** A clash is one person with two timed events at once, marked on
+- *(done)* **4. ⚠️ Clashes, 🦷 due for, "Just the month".** A clash is one person with two timed events at once, marked on
   the day and in the rundowns, never a pop-up. Due for: check-ups that come round (the dentist every 6 months),
   a line in Reminders when none is on the calendar; nothing booked by itself. One button turns off the month's
   Notes column for a screen.

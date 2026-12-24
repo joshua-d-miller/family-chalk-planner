@@ -32,6 +32,8 @@ one also appear on the GitHub Releases page. Versions follow [semantic versionin
   marked on the day, the phone's List and the rundown. Never a pop-up.
 - **New: 🦷 Due for.** Check-ups that come round (the dentist every 6 months), on the Reminders page: when none is
   on the calendar in that time, it says so there and in the Notes column. Nothing is booked by itself.
+- **New: 📅 Just the month.** One tick in ⚙️ Settings → This screen takes the month's Notes column off that screen
+  (for the wall: 📺 Screens → 🗒️ Notes on the month → Off (just the month)).
 
 ## 1.6.2 — The Docker image and the Home Assistant app
 1.6.1 for Docker and Home Assistant: their image for 1.6.1 failed to build, so they stayed on 1.6.0. Nothing you

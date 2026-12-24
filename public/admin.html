@@ -1358,7 +1358,7 @@ button:disabled{opacity:.5;cursor:default}
       var box = el('div', 'nbot'); box.id = 'nc-' + view + '-' + x.id;
       box.appendChild(el('span', 'dim', view === 'week' ? '🗒️ Notes on the week:' : '🗒️ Notes on the month:'));
       var sel = el('select'); sel.setAttribute('aria-label', 'Notes column on the ' + view + ' on ' + x.name);
-      [['', 'Like the rest of the board'], ['on', 'Its own'], ['off', 'Off']].forEach(function (p) {
+      [['', 'Like the rest of the board'], ['on', 'Its own'], ['off', view === 'month' ? 'Off (just the month)' : 'Off']].forEach(function (p) {
         var o = el('option', null, p[1]); o.value = p[0]; sel.appendChild(o);
       });
       box.appendChild(sel);

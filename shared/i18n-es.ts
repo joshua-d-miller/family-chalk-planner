@@ -2318,6 +2318,8 @@ const ES: Dict = {
   Aisle: 'Pasillo',
   'At the same time as another': 'Al mismo tiempo que otro',
   // 🦷 due for
+  'Just the month: no Notes column beside it on this screen':
+    'Solo el mes: sin columna de notas al lado en esta pantalla',
   'Due for': 'Toca cita',
   'is due': 'ya toca',
   'is due (last {0})': 'ya toca (la última: {0})',

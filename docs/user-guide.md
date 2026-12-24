@@ -65,6 +65,10 @@ The admin can add **more calendars from the same account** (kids' activities, wo
 ### 🗒️ The Notes column, per screen
 Each screen can have its own Notes column, separately **on the month and on the week**: whether it shows at all, its pages (up to 3, from the top) and what the little switch at the bottom can flip to. Tap **🗒️ Notes** on the cork (it sets the view you're on), or go to **⚙️ Settings → Notes column → 🖥️ This screen**. Turn the column off and the calendar takes the whole board; art on the days moves across with them, so it stays on its day. Tick just one switch page for no switch; **Like the rest of the board** goes back to the board's. **⚙️ Settings → Notes column → 🏠 Every screen** sets the board's own, for every screen that hasn't set its own. The wall can't change anything, so its choice is in the admin console: **📺 Screens → 🗒️ Notes on the month / on the week** on its row.
 
+**📅 Just the month:** for a screen that should show nothing but the month, tick **Just the month** in ⚙️ Settings →
+This screen (for the wall: 📺 Screens → 🗒️ Notes on the month → **Off (just the month)**, also where the first-run
+setup ends). Untick it and the screen has the board's Notes column again.
+
 ### Automatic on the calendar (nothing to do)
 - **Birthdays:** ⚙️ Settings → **Birthdays** can put a 🎂 on birthdays (events with "birthday" or "bday" in their name) and count down to every one in Notes. Both are off to start; a birthday you star for a countdown always counts down.
 - **US holidays** appear in light blue italics with an icon (board only, never written to your calendar). **Tap a holiday** to see the whole list and hide the ones you don't want (every year, from the calendar and the countdowns); tap a hidden one to bring it back. Family screens can do this too. When no holiday is showing to tap, open the same list from ⚙️ Settings → **Holidays** (everyone signed in on a tablet has ⚙️; the calendar, trash and Notes settings in it are for admins).

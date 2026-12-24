@@ -111,6 +111,9 @@
 
  1.7.0    2026-12-23   joshua    🙋 I'm…: who a signed-in person is.
                         claude
+
+ 1.7.0    2026-12-23   joshua    "Just the month" in This screen.
+                        claude
 ===============================================================================
 */
 
@@ -1481,6 +1484,9 @@ function ThisScreen() {
   const fit = useBoardFit();
   const lang = useLanguage();
   const mini = useMinimalPref();
+  const myCols = useMyCols();
+  const extras = useLive<{ notes?: BoardNotes }>('api/extras', ['extras']).data;
+  const monthCol = myCols.data?.month || boardCol(extras?.notes, 'month'); // this screen's, else the board's
   return (
     <Card title="This screen" id="thisScreen">
       {shell.kind === 'cork' && (
@@ -1631,6 +1637,20 @@ function ThisScreen() {
         onChange={v => void setMinimal({ start: v }, mini)}
       />
       <h4>The board on this screen</h4>
+      <label className="check">
+        <input
+          id="justMonth"
+          type="checkbox"
+          checked={!!extras && !monthCol.on}
+          // the month's Notes column off on this screen; unticked, it's the board's again
+          onChange={e => {
+            const col = e.target.checked ? { on: false, pages: monthCol.pages } : null;
+            myCols.set({ week: null, ...myCols.data, month: col });
+            void setMyCol('month', col).then(myCols.set);
+          }}
+        />
+        <span className="t">Just the month: no Notes column beside it on this screen</span>
+      </label>
       <label className="check">
         <input
           id="fillBox2"
