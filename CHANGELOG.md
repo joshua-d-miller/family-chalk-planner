@@ -14,8 +14,9 @@ one also appear on the GitHub Releases page. Versions follow [semantic versionin
   they're called there). Your own account is kept, switched off, with **↩︎ Switch back**.
 - **New: 🛒 Shopping list.** One list for the family, on every screen and phone. Each meal remembers its
   ingredients by name, and the meal plan adds them to the list, leaving out what's there and what 🥫 Pantry has.
-  What's ticked off at the store can go in the pantry. With Home Assistant, one of its to-do lists is the list
-  (never two copies).
+  What's ticked off at the store can go in the pantry. Each thing can say how much, and the list is grouped by
+  aisle (the board remembers each thing's aisle). It can be a page in the Notes column, or a button on the strip.
+  With Home Assistant, one of its to-do lists is the list (never two copies).
 - **New: 🎒 Packed lunches.** On the 🍎 School lunch page, the next school days with a line per kid, beside their
   school menu: what goes in it, and who's packing it only if someone chooses (else it's "to pack" for whoever gets
   to it). Tick it packed. What's still to pack goes on the shopping list in one tap.

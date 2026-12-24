@@ -31,8 +31,9 @@ const at = `http://127.0.0.1:${PORT}`;
 let board: Awaited<ReturnType<typeof startServer>>;
 let ed: ReturnType<typeof client>;
 
-type Item = { id: string; name: string; done: boolean };
-const list = async () => (await (await ed.api('/api/shopping')).json()) as { items: Item[]; ha: boolean };
+type Item = { id: string; name: string; done: boolean; amount?: string; aisle?: string };
+const list = async () =>
+  (await (await ed.api('/api/shopping')).json()) as { items: Item[]; ha: boolean; aisles: string[] };
 const add = async (name: string) => ed.post('/api/shopping/item', { name });
 
 test.before(async () => {
@@ -42,7 +43,7 @@ test.before(async () => {
 test.after(() => board.stop());
 
 test('the board keeps its own list: add, no doubles, nothing blank', async () => {
-  assert.deepEqual(await list(), { items: [], ha: false });
+  assert.deepEqual(await list(), { items: [], ha: false, aisles: [] });
   assert.equal((await add('Milk')).status, 200);
   assert.equal((await add('  milk ')).status, 200); // already on it
   assert.equal((await add('   ')).status, 400);
@@ -92,6 +93,29 @@ test('ticked off, into the pantry, and the ticked ones cleared', async () => {
   );
 });
 
+test('how much of each, and its aisle, remembered by its name', async () => {
+  const r = await ed.post('/api/shopping/item', { name: 'Flour', amount: '5 lb' });
+  assert.equal(r.status, 200);
+  let flour = (await list()).items.find(i => i.name === 'Flour')!;
+  assert.equal(flour.amount, '5 lb');
+  // added again with another amount: the new one
+  await ed.post('/api/shopping/item', { name: 'flour', amount: '2 lb' });
+  flour = (await list()).items.find(i => i.name === 'Flour')!;
+  assert.equal(flour.amount, '2 lb');
+  // changed: how much, and its aisle
+  assert.equal((await ed.post('/api/shopping/change', { id: flour.id, amount: '', aisle: 'Baking' })).status, 200);
+  flour = (await list()).items.find(i => i.name === 'Flour')!;
+  assert.equal(flour.amount, undefined);
+  assert.equal(flour.aisle, 'Baking');
+  assert.deepEqual((await list()).aisles, ['Baking']);
+  // bought and cleared; next week it's in Baking already
+  await ed.post('/api/shopping/check', { id: flour.id, done: true });
+  await ed.post('/api/shopping/clear', {});
+  await ed.post('/api/shopping/item', { name: 'FLOUR' });
+  assert.equal((await list()).items.find(i => i.name === 'FLOUR')!.aisle, 'Baking');
+  assert.equal((await ed.post('/api/shopping/change', { id: 'nope', aisle: 'x' })).status, 400);
+});
+
 test('a screen that only views can’t change the list', async () => {
   const anon = client(at, '');
   assert.notEqual((await anon.post('/api/shopping/item', { name: 'Eggs' })).status, 200);
@@ -119,10 +143,12 @@ test('Home Assistant’s list is the list: read, add, tick, clear — kept there
   try {
     const a = client(at2, (await makeAdmin(at2, b.data)).cookie);
     const get = async () => (await (await a.api('/api/shopping')).json()) as { items: Item[]; ha: boolean };
-    assert.deepEqual(await get(), { items: [{ id: 't-eggs', name: 'Eggs', done: false }], ha: true });
+    assert.deepEqual(await get(), { items: [{ id: 't-eggs', name: 'Eggs', done: false }], ha: true, aisles: [] });
     await a.post('/api/shopping/item', { name: 'eggs' }); // there already
-    await a.post('/api/shopping/item', { name: 'Bread' });
+    await a.post('/api/shopping/item', { name: 'Bread', amount: '2 loaves' });
     const kept = ha.state().todos['todo.shopping_list'].items;
+    assert.equal(kept.find(i => i.summary === 'Bread')?.description, '2 loaves'); // how much: the item's description
+    assert.equal((await get()).items.find(i => i.name === 'Bread')?.amount, '2 loaves');
     assert.deepEqual(
       kept.map(i => i.summary),
       ['Eggs', 'Bread']

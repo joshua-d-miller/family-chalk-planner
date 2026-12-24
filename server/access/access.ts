@@ -183,7 +183,7 @@
  1.7.0    2026-12-23   joshua    Home Assistant's people and their roles stay
                         claude    the app's, on a board connected by token too.
 
- 1.7.0    2026-12-23   joshua    The shopping list.
+ 1.7.0    2026-12-23   joshua    The shopping list (how much, aisles).
                         claude
 
  1.7.0    2026-12-23   joshua    Packed lunches.
@@ -809,6 +809,7 @@ export function setup(
     '/pantry/item/delete',
     '/shopping/item', // 🛒 the shopping list (server/shopping.ts)
     '/shopping/check',
+    '/shopping/change', // how much, its aisle
     '/shopping/clear',
     '/shopping/from-meals',
     '/meals/ingredients',

@@ -117,6 +117,12 @@ needed and **+ Add**; something already on it isn't added twice. Tick things off
 ones** when you're home. With **🥫 Put what I tick in the pantry** on (each screen remembers its own choice),
 what you tick goes in the pantry too, dated today.
 
+- **How much, and where:** type how much beside the name ("2 lb"), or tap **✎** on a thing for **How much** and
+  its **Aisle**. The list is grouped by aisle, and the board remembers each thing's aisle by its name, so milk is
+  in Dairy next week too. With Home Assistant's list, how much is the item's description there.
+- **In the Notes column and on the strip:** pick **🛒 Shopping list** as a page of the Notes column (⚙️ Settings →
+  🗒️ Notes column) to show what's still to get, or as one of the buttons on the strip.
+
 - **From the meal plan:** each meal can have its **🧾 Ingredients** (in the meal's ✎ sheet: "tortillas, cheese,
   beef"). The board remembers them by the meal's name, so the next time tacos are planned they're there already.
   **🛒 Add to the shopping list** on the meal plan adds the ingredients of the meals not ticked off yet. It leaves out

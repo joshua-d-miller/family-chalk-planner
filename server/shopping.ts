@@ -13,12 +13,16 @@
      keeps it); otherwise the board keeps its own (the shopping table).
      Meals remember their ingredients by name (meal_ingredients), and the
      meal plan's go on the list, skipping what's on it already and what
-     🥫 Pantry has. Ticking one off can put it in the pantry.
+     🥫 Pantry has. Ticking one off can put it in the pantry. Each thing
+     can say how much (Home Assistant keeps that as the item's
+     description), and the board remembers each thing's aisle by its name
+     (aisles), so the list is grouped the way the store is.
 
  Routes:
      GET    /api/shopping
      POST   /api/shopping/item
      POST   /api/shopping/check
+     POST   /api/shopping/change
      POST   /api/shopping/clear
      POST   /api/shopping/from-meals
      GET    /api/meals/ingredients
@@ -50,11 +54,14 @@ export interface ShopItem {
   id: string;
   name: string;
   done: boolean;
+  amount?: string; // how much ("2 lb"), if anyone said
+  aisle?: string; // where it is in the store (kept by its name, not with the item)
 }
 export interface ShopStore {
   items(): Promise<ShopItem[]>;
-  add(name: string): Promise<void>;
+  add(name: string, amount: string): Promise<void>;
   check(id: string, done: boolean): Promise<void>;
+  amount(id: string, amount: string): Promise<void>;
   clear(): Promise<void>; // the ticked ones
 }
 const MAX = 300;
@@ -64,6 +71,7 @@ const name = (v: unknown) =>
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, 80);
+const short = (v: unknown) => name(v).slice(0, 30); // how much, an aisle
 // shortcut: "egg" and "eggs" are different things; a plural rule when families ask
 export const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 
@@ -72,18 +80,25 @@ export const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase(
 // ---------------------- //
 export function boardStore(db: DatabaseSync): ShopStore {
   const q = {
-    all: db.prepare('SELECT id, name, done FROM shopping ORDER BY sort, rowid'),
+    all: db.prepare('SELECT id, name, done, amount FROM shopping ORDER BY sort, rowid'),
     add: db.prepare(
-      'INSERT INTO shopping (id, name, done, sort) VALUES (?, ?, 0, COALESCE((SELECT MAX(sort) + 1 FROM shopping), 0))'
+      'INSERT INTO shopping (id, name, done, amount, sort) VALUES (?, ?, 0, ?, COALESCE((SELECT MAX(sort) + 1 FROM shopping), 0))'
     ),
     check: db.prepare('UPDATE shopping SET done = ? WHERE id = ?'),
+    amount: db.prepare('UPDATE shopping SET amount = ? WHERE id = ?'),
     clear: db.prepare('DELETE FROM shopping WHERE done = 1')
   };
   return {
     items: async () =>
-      (q.all.all() as { id: string; name: string; done: number }[]).map(r => ({ ...r, done: !!r.done })),
-    add: async n => void q.add.run('s' + crypto.randomBytes(5).toString('hex'), n),
+      (q.all.all() as { id: string; name: string; done: number; amount: string | null }[]).map(r => ({
+        id: r.id,
+        name: r.name,
+        done: !!r.done,
+        ...(r.amount ? { amount: r.amount } : {})
+      })),
+    add: async (n, amount) => void q.add.run('s' + crypto.randomBytes(5).toString('hex'), n, amount || null),
     check: async (id, done) => void q.check.run(done ? 1 : 0, id),
+    amount: async (id, amount) => void q.amount.run(amount || null, id),
     clear: async () => void q.clear.run()
   };
 }
@@ -94,9 +109,15 @@ export function boardStore(db: DatabaseSync): ShopStore {
 export function haStore(ha: HomeAssistant, entity: string): ShopStore {
   return {
     items: async () =>
-      (await ha.todoItems(entity)).map(i => ({ id: i.uid, name: i.summary, done: i.status === 'completed' })),
-    add: async n => void (await ha.addTodo(entity, n)),
+      (await ha.todoItems(entity)).map(i => ({
+        id: i.uid,
+        name: i.summary,
+        done: i.status === 'completed',
+        ...(i.description ? { amount: i.description } : {}) // how much: the item's description there
+      })),
+    add: async (n, amount) => void (await ha.addTodo(entity, n, amount)),
     check: async (id, done) => void (await ha.setTodo(entity, id, done)),
+    amount: async (id, amount) => void (await ha.describeTodo(entity, id, amount)),
     clear: async () => void (await ha.clearTodos(entity))
   };
 }
@@ -120,7 +141,24 @@ export function setup({
   toPantry: (name: string) => void; // server/pantry.ts
   broadcast: (event: string, data: unknown) => void;
 }) {
-  const view = async () => ({ items: await store.items(), ha });
+  // each thing's aisle, by its name (the same flour next week is in Baking too)
+  const aisle = {
+    all: db.prepare('SELECT name, aisle FROM aisles'),
+    put: db.prepare(
+      'INSERT INTO aisles (name, aisle) VALUES (?, ?) ON CONFLICT(name) DO UPDATE SET aisle = excluded.aisle'
+    ),
+    del: db.prepare('DELETE FROM aisles WHERE name = ?')
+  };
+  const view = async () => {
+    const aisles = new Map(
+      (aisle.all.all() as { name: string; aisle: string }[]).map(r => [r.name.toLowerCase(), r.aisle])
+    );
+    const items = (await store.items()).map(i => {
+      const a = aisles.get(i.name.toLowerCase());
+      return a ? { ...i, aisle: a } : i;
+    });
+    return { items, ha, aisles: [...new Set(aisles.values())].sort((x, y) => x.localeCompare(y)) };
+  };
   const changed = async () => {
     const v = await view();
     broadcast('shopping', v);
@@ -140,19 +178,20 @@ export function setup({
   const refuse = (message: string) => Object.assign(new Error(message), { status: 400 });
 
   // adds the names not on the list yet (a ticked one comes back unticked); says which were there
-  async function addAll(names: string[]) {
+  async function addAll(names: string[], amount = '') {
     const items = await store.items();
     const already: string[] = [];
     const added: string[] = [];
     for (const n of names) {
       const there = items.find(i => same(i.name, n));
+      if (there && amount && amount !== there.amount) await store.amount(there.id, amount); // (how much now)
       if (there && !there.done) already.push(there.name);
       else if (there) {
         await store.check(there.id, false);
         added.push(there.name);
       } else {
         if (items.length + added.length >= MAX) throw refuse(`Up to ${MAX} things on the shopping list`);
-        await store.add(n);
+        await store.add(n, amount);
         added.push(n);
       }
     }
@@ -165,7 +204,22 @@ export function setup({
     guard(async b => {
       const n = name(b.name);
       if (!n) throw refuse('What is it?');
-      await addAll([n]);
+      await addAll([n], short(b.amount));
+      return changed();
+    })
+  );
+  // how much, and its aisle (kept by its name)
+  app.post(
+    '/api/shopping/change',
+    guard(async b => {
+      const it = (await store.items()).find(i => i.id === b.id);
+      if (!it) throw refuse('That isn’t on the list');
+      if (b.amount !== undefined && short(b.amount) !== (it.amount || '')) await store.amount(it.id, short(b.amount));
+      if (b.aisle !== undefined) {
+        const a = short(b.aisle);
+        if (a) aisle.put.run(it.name, a);
+        else aisle.del.run(it.name);
+      }
       return changed();
     })
   );

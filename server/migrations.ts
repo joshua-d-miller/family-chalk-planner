@@ -242,6 +242,16 @@ export const STEPS: Step[] = [
         CREATE TABLE me (account TEXT PRIMARY KEY, person TEXT NOT NULL);
       `);
     }
+  },
+  {
+    // 🛒 how much of each thing, and each thing's aisle, remembered by its name
+    name: 'shopping amounts and aisles',
+    run(db) {
+      db.exec(`
+        ALTER TABLE shopping ADD COLUMN amount TEXT;
+        CREATE TABLE aisles (name TEXT PRIMARY KEY COLLATE NOCASE, aisle TEXT NOT NULL);
+      `);
+    }
   }
 ];
 

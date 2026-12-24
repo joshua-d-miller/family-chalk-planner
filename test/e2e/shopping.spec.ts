@@ -42,15 +42,15 @@ test('meal plan to shopping list to pantry', async ({ as, board }) => {
   await fam.goto(fam.url().replace(/meals$/, 'shopping'));
   await fam.getByLabel('Add').fill('Milk');
   await fam.getByRole('button', { name: '+ Add' }).click();
-  await expect(fam.getByRole('button', { name: 'Milk' })).toBeVisible();
+  await expect(fam.getByRole('button', { name: 'Milk', exact: true })).toBeVisible();
   await fam.getByLabel('🥫 Put what I tick in the pantry').check();
-  await fam.getByRole('button', { name: 'Penne' }).click();
-  await expect(fam.getByRole('button', { name: /Penne/ })).toHaveAttribute('aria-pressed', 'true');
+  await fam.getByRole('button', { name: 'Penne', exact: true }).click();
+  await expect(fam.getByRole('button', { name: /^Penne/ })).toHaveAttribute('aria-pressed', 'true');
   const pantry = await (await board.admin.api('/api/pantry')).json();
   expect(pantry.items.map((i: { name: string }) => i.name)).toContain('Penne');
   await fam.getByRole('button', { name: 'Clear the ticked ones' }).click();
-  await expect(fam.getByRole('button', { name: /Penne/ })).toHaveCount(0);
-  await expect(fam.getByRole('button', { name: /pine nuts/ })).toBeVisible();
+  await expect(fam.getByRole('button', { name: /^Penne/ })).toHaveCount(0);
+  await expect(fam.getByRole('button', { name: /^pine nuts/ })).toBeVisible();
 });
 
 test('🛒 in the Notes column: what’s still to get, on the wall', async ({ as, board }) => {
@@ -64,4 +64,27 @@ test('🛒 in the Notes column: what’s still to get, on the wall', async ({ as
   } finally {
     await board.admin.post('/api/right-pages', { view: 'month', pages: ['info', 'meals', 'jars'] });
   }
+});
+
+test('how much, and by aisle: the aisle remembered for next time', async ({ as }) => {
+  const fam = await as('family', { path: '/shopping' });
+  await fam.getByLabel('Add').fill('Cheddar');
+  await fam.getByLabel('How much').fill('1 lb');
+  await fam.getByRole('button', { name: '+ Add' }).click();
+  await expect(fam.getByRole('button', { name: /Cheddar\s*1 lb/ })).toBeVisible();
+  await fam.getByRole('button', { name: 'Change Cheddar' }).click();
+  await fam.locator('#shopSheet').getByLabel('Aisle').fill('Dairy');
+  await fam.locator('#shopSheet').getByRole('button', { name: 'Save' }).click();
+  await expect(fam.locator('section', { has: fam.getByRole('heading', { name: 'Dairy' }) })).toContainText('Cheddar');
+  // bought, cleared, and back next week: still in Dairy
+  await fam
+    .getByRole('button', { name: /Cheddar/ })
+    .first()
+    .click();
+  await fam.getByRole('button', { name: 'Clear the ticked ones' }).click();
+  await expect(fam.getByRole('button', { name: /Cheddar/ })).toHaveCount(0);
+  await fam.getByLabel('Add').fill('cheddar');
+  await fam.getByRole('button', { name: '+ Add' }).click();
+  await expect(fam.locator('section', { has: fam.getByRole('heading', { name: 'Dairy' }) })).toContainText('cheddar');
+  expect(fam.errors).toEqual([]);
 });

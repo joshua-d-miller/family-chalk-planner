@@ -2315,6 +2315,8 @@ const ES: Dict = {
   // 🛒 in the Notes column
   'Shopping List': 'Lista de la Compra',
   '🛒 Shopping list': '🛒 Lista de la compra',
+  Aisle: 'Pasillo',
+  'The aisle is remembered for next time.': 'El pasillo se recuerda para la próxima vez.',
   'Nothing on the shopping list': 'No hay nada en la lista de la compra'
 };
 

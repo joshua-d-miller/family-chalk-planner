@@ -47,6 +47,9 @@
 
  1.7.0    2026-12-23   joshua    🙋 notifyServices: the notify services.
                         claude
+
+ 1.7.0    2026-12-23   joshua    🛒 How much: a to-do item's description.
+                        claude
 ===============================================================================
 */
 
@@ -94,6 +97,7 @@ export interface HaTodoItem {
   summary: string;
   status: 'needs_action' | 'completed';
   due?: string | null;
+  description?: string | null; // 🛒 how much
 }
 
 // calendar entity features (Home Assistant's CalendarEntityFeature)
@@ -269,8 +273,13 @@ export function makeHomeAssistant({
       body: { entity_id: entity, item: uid, status: done ? 'completed' : 'needs_action' }
     });
   // the 🛒 shopping list (server/shopping.ts)
-  const addTodo = (entity: string, summary: string) =>
-    rest('/services/todo/add_item', { method: 'POST', body: { entity_id: entity, item: summary } });
+  const addTodo = (entity: string, summary: string, description = '') =>
+    rest('/services/todo/add_item', {
+      method: 'POST',
+      body: { entity_id: entity, item: summary, ...(description ? { description } : {}) }
+    });
+  const describeTodo = (entity: string, uid: string, description: string) =>
+    rest('/services/todo/update_item', { method: 'POST', body: { entity_id: entity, item: uid, description } });
   const clearTodos = (entity: string) =>
     rest('/services/todo/remove_completed_items', { method: 'POST', body: { entity_id: entity } });
 
@@ -401,6 +410,7 @@ export function makeHomeAssistant({
     todoItems,
     setTodo,
     addTodo,
+    describeTodo,
     clearTodos,
     notifyServices
   };

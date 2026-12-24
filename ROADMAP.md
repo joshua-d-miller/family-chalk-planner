@@ -76,11 +76,11 @@ didn't write.
   one evening message (6pm, changeable, never overnight); and "new" in the rundown. Someone
   taken off the family list: what was theirs goes back to nobody. 🖨️ Print the month shows the faces too.
 - **3b. Closing the gaps from parts 0–2** (added 2026-12-23), built after part 3:
-  1. Switching to Home Assistant's calendars matches events in the board's time zone, whatever zone Home
+  1. *(done)* Switching to Home Assistant's calendars matches events in the board's time zone, whatever zone Home
      Assistant is set to.
-  2. 🛒 on the strip and in the Notes column, as 🥫 Pantry has.
-  3. How much of each thing ("2 lb"), optional; Home Assistant's list keeps it as the item's description.
-  4. The list grouped by aisle; the board remembers each thing's aisle by its name.
+  2. *(done)* 🛒 on the strip and in the Notes column, as 🥫 Pantry has.
+  3. *(done)* How much of each thing ("2 lb"), optional; Home Assistant's list keeps it as the item's description.
+  4. *(done)* The list grouped by aisle; the board remembers each thing's aisle by its name.
   5. *(done)* 🎒 "To pack" in every grown-up's rundown, and a lunch given to someone in theirs (built with part 3).
   6. Same as last time: a kid's last packed lunch in one tap.
   7. Days off school (a holiday, a day the school menu has no lunch, or one marked "no school") aren't listed for

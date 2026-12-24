@@ -477,7 +477,9 @@ export function PantryPage() {
 // shortcut: a list Home Assistant keeps shows changes made there at the next change on the board (or a reload);
 // the 🛒 page itself checks every minute
 export function ShoppingPage() {
-  const v = useLive<{ items: { id: string; name: string; done: boolean }[] }>('api/shopping', ['shopping']).data;
+  const v = useLive<{ items: { id: string; name: string; done: boolean; amount?: string }[] }>('api/shopping', [
+    'shopping'
+  ]).data;
   const names = useSectionNames();
   if (!v) return null;
   const left = v.items.filter(i => !i.done);
@@ -486,8 +488,9 @@ export function ShoppingPage() {
       <SectionHeading k="shopping" names={names} />
       <ul className="upnext">
         {left.map(it => (
-          <li key={it.id} className="chalk" translate="no">
-            {it.name}
+          <li key={it.id} className="chalk">
+            {it.amount && <span className="t">{it.amount}</span>}
+            <span translate="no">{it.name}</span>
           </li>
         ))}
         {!left.length && <li className="none">Nothing on the shopping list</li>}

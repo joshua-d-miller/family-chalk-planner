@@ -47,6 +47,9 @@
 
  1.7.0    2026-12-23   joshua    🙋 The notify services, and a message sent
                         claude    to one.
+
+ 1.7.0    2026-12-23   joshua    🛒 A to-do item's description (how much).
+                        claude
 ===============================================================================
 */
 
@@ -121,7 +124,10 @@ export function freshState() {
           { uid: 't-dog', summary: 'Feed the dog', status: 'completed' }
         ]
       }
-    } as Record<string, { name: string; items: { uid: string; summary: string; status: string }[] }>,
+    } as Record<
+      string,
+      { name: string; items: { uid: string; summary: string; status: string; description?: string }[] }
+    >,
     calls: [] as string[]
   };
 }
@@ -255,7 +261,8 @@ export function start(port: number) {
           list.items.push({
             uid: 't-' + Math.random().toString(36).slice(2, 10),
             summary: b.item,
-            status: 'needs_action'
+            status: 'needs_action',
+            ...(b.description ? { description: b.description } : {})
           });
         else list.items = list.items.filter(i => i.status !== 'completed');
         json(200, []);
@@ -269,8 +276,9 @@ export function start(port: number) {
         const b = JSON.parse(body || '{}');
         const item = st.todos[b.entity_id]?.items.find(i => i.uid === b.item);
         if (!item) return json(400, { message: 'Unable to find to-do list item' });
-        item.status = b.status;
-        st.calls.push(`todo ${b.entity_id} ${b.item} ${b.status}`);
+        if (b.status) item.status = b.status;
+        if (b.description !== undefined) item.description = b.description;
+        st.calls.push(`todo ${b.entity_id} ${b.item} ${b.status ?? 'description ' + b.description}`);
         json(200, []);
       });
       return;
