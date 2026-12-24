@@ -44,15 +44,18 @@ export function setup({
   app,
   db,
   userOf,
-  broadcast
+  broadcast,
+  onGive = () => {}
 }: {
   app: Express;
   db: DatabaseSync;
+  // 🙋 given to someone: a message to their phone (server/notify.ts)
+  onGive?: (g: { who: string; by: string | null; title: string; date: string; every: boolean }) => unknown;
   userOf: (req: ReqLike) => { id: string } | null; // the signed-in person (server/access/access.ts)
   broadcast: (event: string, data: unknown) => void;
 }) {
   const q = {
-    people: db.prepare('SELECT id FROM people'),
+    people: db.prepare('SELECT id, name, kid FROM people ORDER BY sort'),
     all: db.prepare('SELECT key, who, by, at FROM taking'),
     put: db.prepare(
       'INSERT INTO taking (key, who, by, at) VALUES (?, ?, ?, ?) ON CONFLICT(key) DO UPDATE SET who = excluded.who, by = excluded.by, at = excluded.at'
@@ -72,20 +75,23 @@ export function setup({
     return p && on.has(p) ? p : null;
   };
 
+  // who's taking what: only people still on the family list
+  const takers = (on = ids()) => {
+    const out: Record<string, Taker> = {};
+    for (const r of q.all.all() as unknown as (Taker & { key: string })[])
+      if (r.who === '' || on.has(r.who)) out[r.key] = { who: r.who, by: r.by && on.has(r.by) ? r.by : null, at: r.at };
+    return out;
+  };
   app.get('/api/taking', (req, res) => {
     const on = ids();
-    const takers: Record<string, Taker> = {};
-    for (const r of q.all.all() as unknown as (Taker & { key: string })[])
-      if (r.who === '' || on.has(r.who))
-        takers[r.key] = { who: r.who, by: r.by && on.has(r.by) ? r.by : null, at: r.at };
-    res.set('Cache-Control', 'no-store').json({ takers, me: meOf(req, on) });
+    res.set('Cache-Control', 'no-store').json({ takers: takers(on), me: meOf(req, on) });
   });
 
   // ------------------------------------------------ //
   // | Giving one out: every time, or just this one | //
   // ------------------------------------------------ //
   app.post('/api/taking', (req, res) => {
-    const b = (req.body || {}) as { key?: unknown; who?: unknown; every?: unknown };
+    const b = (req.body || {}) as { key?: unknown; who?: unknown; every?: unknown; title?: unknown; date?: unknown };
     const key = String(b.key ?? '');
     const m = KEY.exec(key);
     if (!m || (m[1] && m[1] !== '*' && !isRealDay(m[1])))
@@ -105,6 +111,10 @@ export function setup({
       q.put.run(key, who, by, Date.now()); // '' on one of a series: nobody, just this one
     else q.del.run(key);
     broadcast('taking', { at: Date.now() });
+    // its name and day, for the message (only words: the board doesn't look the event up)
+    const title = String(b.title ?? '').slice(0, 200);
+    const date = String(b.date ?? '');
+    if (who && title) void onGive({ who, by, title, date: isRealDay(date) ? date : '', every: !!(b.every && own) });
     res.json({ ok: true });
   });
 
@@ -120,6 +130,8 @@ export function setup({
     broadcast('taking', { at: Date.now() });
     res.json({ me: person || null });
   });
+  const people = () => q.people.all() as { id: string; name: string; kid: number }[];
+  return { takers: () => takers(), people };
 }
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //

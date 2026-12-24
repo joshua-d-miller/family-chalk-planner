@@ -23,15 +23,46 @@
 
 import { test, expect, thisMonth } from './fixtures.ts';
 
+// the family list as it was (it holds 8 at most, and the next test file adds its own)
+let family: { people: unknown[]; chores: unknown[] } | null = null;
+// and its events (today's square is every test's)
+const added: { href: string; date: string }[] = [];
+test.afterEach(async ({ board }) => {
+  if (family) await board.admin.post('/api/chores/save', { people: family.people, chores: family.chores });
+  family = null;
+  for (const e of added) await board.admin.post('/api/events/delete', { ref: { href: e.href }, origDate: e.date });
+  added.length = 0;
+});
+
 test('given out on a tablet, its face on it, back to nobody with a swipe on a phone', async ({ as, board }) => {
-  const { date } = thisMonth();
+  // the first day from today with nothing on it (today's square is full of other tests' events)
+  const { date: today, ym } = thisMonth();
+  const month = (await (await board.admin.api('/api/month?ym=' + ym)).json()) as {
+    events: { start: string; end: string }[];
+  };
+  const next = (d: string) => new Date(Date.parse(d + 'T12:00:00Z') + 864e5).toISOString().slice(0, 10);
+  let date = today;
+  for (let d = today; d.startsWith(ym); d = next(d))
+    if (!month.events.some(e => e.start <= d && e.end >= d)) {
+      date = d;
+      break;
+    }
   const chores = await (await board.admin.api('/api/chores')).json();
   const others = chores.people.filter((p: { id: string }) => !['tkmira', 'tktheo'].includes(p.id));
-  await board.admin.post('/api/chores/save', {
+  family = chores;
+  const saved = await board.admin.post('/api/chores/save', {
     people: [...others, { id: 'tkmira', name: 'Mira', color: '#b49ce0' }, { id: 'tktheo', name: 'Theo' }],
     chores: chores.chores
   });
-  await board.admin.post('/api/events', { title: 'Swim class', date, allDay: false, time: '16:30', minutes: 60 });
+  expect(saved.status).toBe(200);
+  added.push({
+    href: (
+      await (
+        await board.admin.post('/api/events', { title: 'Swim class', date, allDay: false, time: '16:30', minutes: 60 })
+      ).json()
+    ).href,
+    date
+  });
 
   // a tablet: the day, the event's card, Who's taking it?
   const tab = await as('tablet', { path: '/edit' });

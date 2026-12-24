@@ -44,6 +44,9 @@
 
  1.7.0    2026-12-23   joshua    Adding to a to-do list and clearing its
                         claude    ticked items (the shopping list).
+
+ 1.7.0    2026-12-23   joshua    🙋 notifyServices: the notify services.
+                        claude
 ===============================================================================
 */
 
@@ -372,6 +375,13 @@ export function makeHomeAssistant({
   // a service call: { domain: 'homeassistant', name: 'turn_off', data: { entity_id } }
   const service = (domain: string, name: string, data: Record<string, unknown>) =>
     rest(`/services/${domain}/${name}`, { method: 'POST', body: data });
+  // 🙋 the notify services (each phone with the Home Assistant app is one: mobile_app_…)
+  async function notifyServices(): Promise<string[]> {
+    const all = await rest<{ domain: string; services: Record<string, unknown> }[]>('/services');
+    return Object.keys(all.find(d => d.domain === 'notify')?.services || {})
+      .filter(s => /^[a-z0-9_]{1,200}$/.test(s))
+      .sort();
+  }
   // its version, for Check connections
   const config = () => rest<{ version: string }>('/config');
   return {
@@ -391,7 +401,8 @@ export function makeHomeAssistant({
     todoItems,
     setTodo,
     addTodo,
-    clearTodos
+    clearTodos,
+    notifyServices
   };
 }
 export type HomeAssistant = ReturnType<typeof makeHomeAssistant>;

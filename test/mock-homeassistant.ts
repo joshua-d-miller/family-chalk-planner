@@ -44,6 +44,9 @@
 
  1.7.0    2026-12-23   joshua    Adding to a to-do list and clearing its
                         claude    ticked items.
+
+ 1.7.0    2026-12-23   joshua    🙋 The notify services, and a message sent
+                        claude    to one.
 ===============================================================================
 */
 
@@ -183,6 +186,19 @@ export function start(port: number) {
       res.writeHead(code, { 'Content-Type': 'application/json' }).end(JSON.stringify(o));
     if (!authed(req.headers.authorization)) return json(401, { message: 'Unauthorized' });
     if (url.pathname === '/api/config') return json(200, { version: '2026.12.0', time_zone: 'America/New_York' });
+    // 🙋 the notify services (a phone with the app), and a message sent to one (server/notify.ts)
+    if (url.pathname === '/api/services' && req.method !== 'POST')
+      return json(200, [{ domain: 'notify', services: { mobile_app_mira: {}, notify: {} } }]);
+    const note = /^\/api\/services\/notify\/([a-z0-9_]+)$/.exec(url.pathname);
+    if (note && req.method === 'POST') {
+      let body = '';
+      req.on('data', d => (body += d));
+      req.on('end', () => {
+        st.calls.push(`notify ${note[1]} ${JSON.parse(body || '{}').message}`);
+        json(200, []);
+      });
+      return;
+    }
     if (url.pathname === '/api/states') {
       return json(200, [
         ...Object.entries(st.calendars).map(([id, c]) => ({

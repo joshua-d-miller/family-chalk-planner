@@ -22,9 +22,17 @@
 
 import { test, expect } from './fixtures.ts';
 
+// the family list as it was (it holds 8 at most, and the next test file adds its own)
+let family: { people: unknown[]; chores: unknown[] } | null = null;
+test.afterEach(async ({ board }) => {
+  if (family) await board.admin.post('/api/chores/save', { people: family.people, chores: family.chores });
+  family = null;
+});
+
 test('pack a lunch, who packs it, packed, and onto the shopping list', async ({ as, board }) => {
   const chores = await (await board.admin.api('/api/chores')).json();
   const people = [...chores.people.filter((p: { id: string }) => !['pkivy', 'pkned'].includes(p.id))];
+  family = chores;
   const saved = await board.admin.post('/api/chores/save', {
     people: [...people, { id: 'pkivy', name: 'Ivy', kid: true }, { id: 'pkned', name: 'Ned' }],
     chores: chores.chores

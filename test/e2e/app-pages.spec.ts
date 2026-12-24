@@ -2,9 +2,9 @@
 ===============================================================================
  Family Chalk Planner | Tests | Browser | app-pages.spec.ts
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
- Updated:   2026-12-13
+ Updated:   2026-12-23
 
  Purpose:
      The new screens (React): the meal plan, reminders, timers, the
@@ -92,6 +92,9 @@
                                   style over.
                                   📆 The outlook on a small tablet and a phone,
                                   each month in its own style.
+
+ 1.7.0    2026-12-23   joshua    🙋 I'm… in Settings.
+                        claude
 ===============================================================================
 */
 
@@ -485,7 +488,8 @@ test('⚙️ Settings on a computer: a card over the board, its parts down the s
     '🗓️ Week',
     '🏷️ Section names',
     '✍️ Writing in the days',
-    '🖥️ This screen'
+    '🖥️ This screen',
+    '🙋 I’m…'
   ]);
   await expect(card.getByRole('tabpanel')).toContainText('Showing “Family”');
   // a switch and a slider save

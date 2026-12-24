@@ -80,7 +80,8 @@
 
  1.7.0    2026-12-23   joshua    Home Assistant from any install; switching
                         claude    to its calendars and back. The shopping
-                                  list. Packed lunches.
+                                  list. Packed lunches. Who's taking what; my
+                                  rundown.
 ===============================================================================
 */
 
@@ -2284,7 +2285,33 @@ const ES: Dict = {
   'All months': 'Todos los meses',
   'Changes are for': 'Los cambios son para',
   'Changes here are just for {0}. Like one enough to keep? Tap ↻ Keep for all months beside it.':
-    'Los cambios aquí son solo para {0}. ¿Te gusta uno lo suficiente para mantenerlo? Toca ↻ Mantener todos los meses a su lado.'
+    'Los cambios aquí son solo para {0}. ¿Te gusta uno lo suficiente para mantenerlo? Toca ↻ Mantener todos los meses a su lado.',
+  // 🙋 who's taking what, and 📋 my rundown (1.7.0)
+  'Who’s taking it?': '¿Quién se encarga?',
+  'Every time': 'Cada vez',
+  'I’ll take it': 'Yo me encargo',
+  '{0} is taking it': '{0} se encarga',
+  'That isn’t an event on the board': 'Ese no es un evento del tablero',
+  'Pick someone on the family list': 'Elige a alguien de la lista de la familia',
+  'My rundown': 'Mi resumen',
+  'Lunch for you to pack': 'Almuerzo que te toca preparar',
+  'Lunch to pack': 'Almuerzo por preparar',
+  'Nothing of yours': 'Nada tuyo',
+  'Everyone else’s': 'Lo de los demás',
+  'Whose rundown': 'De quién es el resumen',
+  'Add the family (the grown-ups too) in 🧹 Chores → ✎ Change the list.':
+    'Agrega a la familia (también a los adultos) en 🧹 Tareas → ✎ Cambiar la lista.',
+  Mine: 'Lo mío',
+  Everyone: 'Todos',
+  Whose: 'De quién',
+  'I’m…': 'Soy…',
+  'I’m': 'Soy',
+  '(not picked)': '(sin elegir)',
+  'Who you are on the family list: your 📋 rundown is yours, and 🙋 I’ll take it gives an event to you.':
+    'Quién eres en la lista de la familia: tu 📋 resumen es el tuyo, y 🙋 Yo me encargo te da un evento.',
+  'Add the family in 🧹 Chores → ✎ Change the list first.':
+    'Primero agrega a la familia en 🧹 Tareas → ✎ Cambiar la lista.',
+  new: 'nuevo'
 };
 
 export default ES;

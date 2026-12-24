@@ -119,6 +119,9 @@
 
  1.7.0    2026-12-23   joshua    Packed lunches; who's taking what.
                         claude
+
+ 1.7.0    2026-12-23   joshua    🙋 Home Assistant notifications for who's
+                        claude    taking what.
 ===============================================================================
 */
 
@@ -167,6 +170,7 @@ import { pairsWithHa } from './calendar/match.ts';
 import { haApp } from './access/ingress.ts';
 import * as haTodos from './ha-todos.ts';
 import * as haAlerts from './haalerts.ts';
+import * as notify from './notify.ts';
 import * as webclip from './webclip.ts';
 import * as photos from './photos/photos.ts';
 import * as pages from './pages.ts';
@@ -540,7 +544,20 @@ const shop = shopping.setup({
   broadcast
 });
 packed.setup({ app, db, shop, broadcast });
-taking.setup({ app, db, userOf: req => who.userOf(req), broadcast });
+// 🙋 who's taking what, and a message to a grown-up's phone when they're given one (server/notify.ts)
+let onGive: (g: notify.Given) => unknown = () => {};
+const takingOn = taking.setup({ app, db, userOf: req => who.userOf(req), broadcast, onGive: g => onGive(g) });
+onGive = notify.setup({
+  app,
+  ha,
+  rules: cfg.haNotify,
+  at: cfg.tomorrowAt,
+  lang: cfg.language,
+  zoned: clock.zoned,
+  eventsForMonth: calendar.eventsForMonth,
+  takers: takingOn.takers,
+  people: takingOn.people
+}).given;
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
 // -------------------------- //

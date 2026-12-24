@@ -50,6 +50,9 @@
 
  1.7.0    2026-12-23   joshua    The shopping list's Home Assistant list.
                         claude
+
+ 1.7.0    2026-12-23   joshua    🙋 haNotify, tomorrowAt.
+                        claude
 ===============================================================================
 */
 
@@ -101,6 +104,8 @@ export function readConfig(env: NodeJS.ProcessEnv, appDir: string, dataDir: stri
     haTodoLists: jsonList<{ id: string; name: string }>(env.HA_TODO_LISTS), // the Home Assistant app: on the Chores page
     haShoppingList: /^todo\.[a-z0-9_]{1,200}$/.test(env.HA_SHOPPING_LIST || '') ? env.HA_SHOPPING_LIST! : '', // 🛒
     haAlerts: jsonList<{ entity: string; state: string; text: string }>(env.HA_ALERTS), // the app: alerts on the board
+    haNotify: jsonList<{ person: string; service: string }>(env.HA_NOTIFY), // 🙋 a phone for each grown-up
+    tomorrowAt: /^(1[6-9]|20):00$|^off$/.test(env.TOMORROW_AT || '') ? env.TOMORROW_AT! : '18:00',
     bind: env.BIND || '0.0.0.0',
     backupDir: env.BACKUP_DIR || path.join(dataDir, 'backup'), // snapshots, the key, and uploads (media/)
     // else the server's own time zone

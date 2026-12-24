@@ -141,3 +141,33 @@ test('🛒 a Home Assistant to-do list picked as the shopping list', async ({ as
   await expect(page.locator('#bfErr')).toContainText('Nothing changed');
   expect(sent.HA_SHOPPING_LIST).toBe('todo.shopping_list');
 });
+
+test('🙋 a phone for each grown-up, and when tomorrow’s events go out', async ({ as }) => {
+  const page = await as('admin', { path: '/admin' });
+  await settingsAs(page, { homeAssistant: true });
+  await page.route('**/api/board-settings/ha-notify', r =>
+    r.fulfill({
+      json: {
+        services: ['mobile_app_dads_phone', 'mobile_app_moms_phone'],
+        people: [
+          { id: 'dad', name: 'Dad' },
+          { id: 'mom', name: 'Mom' }
+        ]
+      }
+    })
+  );
+  await openBoardTab(page);
+  await page.locator('#bfNotifyList').click();
+  await page.getByLabel('Mom', { exact: true }).selectOption('mobile_app_moms_phone');
+  await page.locator('#bfTomorrow').selectOption({ label: '7pm' });
+  let sent: Record<string, string> = {};
+  await page.route('**/api/board-settings', async r => {
+    if (r.request().method() !== 'POST') return r.fallback();
+    sent = r.request().postDataJSON().values;
+    await r.fulfill({ json: { ok: true, restarting: false } });
+  });
+  await page.locator('#bfSave').click();
+  await expect(page.locator('#bfErr')).toContainText('Nothing changed');
+  expect(JSON.parse(sent.HA_NOTIFY)).toEqual([{ person: 'mom', service: 'mobile_app_moms_phone' }]);
+  expect(sent.TOMORROW_AT).toBe('19:00');
+});

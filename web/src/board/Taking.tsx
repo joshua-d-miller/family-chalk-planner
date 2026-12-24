@@ -10,15 +10,14 @@
  Purpose:
      🙋 Who's taking what, on the screens: who's taking each event (kept on
      the board, server/taking.ts), the little face of whoever it is on the
-     event (in their color; the event keeps its own), and the sheet that
-     gives it out: anyone on the family list, "I'll take it", or nobody,
-     and for a repeating one, just this one or every time. Signed-in
+     event (in their color; the event keeps its own), and the way to the
+     sheet that gives it out (TakeSheet.tsx). Signed-in
      grown-ups and family screens may give events out; the wall and a
      kid's tablet may not.
 
  Used by:
      web/src/board/Board.tsx, Month.tsx, MinimalPanel.tsx, Alerts.tsx,
-     EventEditor.tsx
+     EventEditor.tsx, TakeSheet.tsx; web/src/pages/Outlook.tsx
 ===============================================================================
  CHANGELOG
 ===============================================================================
@@ -29,16 +28,15 @@
 ===============================================================================
 */
 
-import { useState } from 'react';
+import { lazy, Suspense } from 'react';
 import { colorOf } from '../../../shared/chores.ts';
 import type { ChoresView, Person } from '../../../shared/chores.ts';
-import { eventKey, takerOf } from '../../../shared/taking.ts';
+import { takerOf } from '../../../shared/taking.ts';
 import type { Keyed, Taker } from '../../../shared/taking.ts';
-import { post } from '../lib/api.ts';
 import { useLive } from '../lib/live.ts';
 import { RANK, kidOf, useWho } from '../lib/who.ts';
-import { Btn, Segs } from '../ui/bits.tsx';
-import { Sheet } from '../ui/Sheet.tsx';
+import type { TakeProps } from './TakeSheet.tsx';
+import './taking.css';
 
 export type TakingView = { takers: Record<string, Taker>; me: string | null };
 export type Face = Person & { color: string };
@@ -80,69 +78,10 @@ export function FaceDot({ face }: { face: Face | null }) {
   );
 }
 
-// ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
-// ----------------------- //
-// | Who's taking it? | //
-// ----------------------- //
-export function TakeSheet({
-  ev,
-  title,
-  onClose
-}: {
-  ev: Keyed & { recurring?: boolean };
-  title: string; // the event's
-  onClose: () => void;
-}) {
-  const t = useTaking();
-  const now = takerOf(t.takers, ev);
-  const [every, setEvery] = useState<'one' | 'all'>('one');
-  const [err, setErr] = useState('');
-  const key = eventKey(ev);
-  async function give(who: string | null) {
-    setErr('');
-    try {
-      await post('api/taking', { key, who, every: !!ev.occ && every === 'all' });
-      t.reload();
-      onClose();
-    } catch (e) {
-      setErr((e as Error).message);
-    }
-  }
-  return (
-    <Sheet title="Who’s taking it?" onClose={onClose} id="takeSheet">
-      <p className="dim" translate="no">
-        {title}
-      </p>
-      {ev.occ && (
-        <Segs
-          value={every}
-          onChange={setEvery}
-          label="Which events"
-          options={[
-            ['one', 'Just this one'],
-            ['all', 'Every time']
-          ]}
-        />
-      )}
-      <div className="takers">
-        {t.me && (
-          <Btn kind="go" onClick={() => give(t.me)} aria-pressed={now === t.me}>
-            🙋 I’ll take it
-          </Btn>
-        )}
-        {t.people.map(p => (
-          <Btn key={p.id} onClick={() => give(p.id)} aria-pressed={now === p.id}>
-            <FaceDot face={t.face(p.id)} /> <span translate="no">{p.name}</span>
-          </Btn>
-        ))}
-        <Btn onClick={() => give(null)} aria-pressed={!now}>
-          Nobody
-        </Btn>
-      </div>
-      {!t.people.length && <p className="dim">Add the family in 🧹 Chores → ✎ Change the list first.</p>}
-      <div className="err" role="alert">
-        {err}
-      </div>
-    </Sheet>
-  );
-}
+// the sheet that gives one out: its own file, loaded when it's opened (the wall never opens it)
+const Sheet_ = lazy(() => import('./TakeSheet.tsx').then(m => ({ default: m.TakeSheet })));
+export const TakeSheet = (p: TakeProps) => (
+  <Suspense fallback={null}>
+    <Sheet_ {...p} />
+  </Suspense>
+);

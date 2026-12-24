@@ -65,15 +65,15 @@ didn't write.
 - *(done)* **2. 🎒 Packed lunches.** Per kid and school day, beside the school menu; their items go on the shopping list.
   Nobody is given one unless someone chooses to: it shows as "to pack" in every rundown, and whoever gets to it
   ticks it packed.
-- **3. 🙋 Who's taking what, and 📋 My rundown.** No organizer role: any grown-up gives an event to anyone, or
-  takes it. A swipe in a phone's list, a tap on the face on a tablet, and a **Who's taking it?** button for a
-  keyboard; who may follows the board's ranks (not the wall, not a kid's 🌟 My day). Giving out is optional: an
+- *(done)* **3. 🙋 Who's taking what, and 📋 My rundown.** No organizer role: any grown-up gives an event to anyone, or
+  takes it. A swipe in a phone's list, and a **Who's taking it?** button on the event's card (or in the day's
+  sheet, for a calendar link the board can't change); who may follows the board's ranks (not the wall, not a kid's 🌟 My day). Giving out is optional: an
   event nobody took is normal. The event keeps its own color with the taker's face on it; a repeating one asks
   "just this one, or every time?". Kept on the board (calendar, UID and occurrence date), never written into the
-  event, so read-only calendar links work too. Each grown-up says "I'm…" once in My account. The rundown: on a
+  event, so read-only calendar links work too. Each grown-up says "I'm…" once (⚙️ Settings → 🙋 I'm…). The rundown: on a
   phone, Minimal's List with **Mine | Everyone**; on a tablet, a page, a tab per grown-up; theirs first, the rest
   lighter. Being told: a Home Assistant notification to each grown-up's phone (picked in ⚙️ Board), "tomorrow" as
-  one evening message (6pm, changeable, never overnight); without Home Assistant, "new" in the rundown. Someone
+  one evening message (6pm, changeable, never overnight); and "new" in the rundown. Someone
   taken off the family list: what was theirs goes back to nobody. 🖨️ Print the month shows the faces too.
 - **3b. Closing the gaps from parts 0–2** (added 2026-12-23), built after part 3:
   1. Switching to Home Assistant's calendars matches events in the board's time zone, whatever zone Home
@@ -81,7 +81,7 @@ didn't write.
   2. 🛒 on the strip and in the Notes column, as 🥫 Pantry has.
   3. How much of each thing ("2 lb"), optional; Home Assistant's list keeps it as the item's description.
   4. The list grouped by aisle; the board remembers each thing's aisle by its name.
-  5. 🎒 "To pack" in every grown-up's rundown, and a lunch given to someone in theirs (built with part 3).
+  5. *(done)* 🎒 "To pack" in every grown-up's rundown, and a lunch given to someone in theirs (built with part 3).
   6. Same as last time: a kid's last packed lunch in one tap.
   7. Days off school (a holiday, a day the school menu has no lunch, or one marked "no school") aren't listed for
      packing.

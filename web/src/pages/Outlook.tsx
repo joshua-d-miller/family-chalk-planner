@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | Pages | Outlook.tsx
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.0
  Author:    Colby Way, Joshua D. Miller, Claude
  Created:   2026-12-13
- Updated:   2026-12-15
+ Updated:   2026-12-23
 
  Purpose:
      📆 6 month outlook (Colby Way's): this month and the next five (or
@@ -39,9 +39,14 @@
 
  1.6.0    2026-12-15   joshua    🖨️ Print a month: on white paper in the
                         claude    board's fonts, with its notes.
+
+ 1.7.0    2026-12-23   joshua    🙋 Who's taking each event, on the printed
+                        claude    month.
 ===============================================================================
 */
 
+import { FaceDot, useTaking } from '../board/Taking.tsx';
+import type { Face } from '../board/Taking.tsx';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { locale } from '../../../shared/i18n.ts';
@@ -138,7 +143,8 @@ function MiniMonth({
   canEdit,
   onOpenMonth,
   onDay,
-  onEvent
+  onEvent,
+  faceOf
 }: {
   data: MonthData;
   bg: number;
@@ -152,6 +158,7 @@ function MiniMonth({
   onOpenMonth?: () => void;
   onDay?: (ds: string, el: Element) => void;
   onEvent?: (ev: BoardEvent) => void;
+  faceOf?: (ev: BoardEvent) => Face | null; // 🙋 whoever is taking it (the printed month)
 }) {
   const g = data.grid;
   const ws = g.weekStart || 0;
@@ -253,6 +260,7 @@ function MiniMonth({
                     <span className="mini-mark" aria-hidden="true">
                       {mark}
                     </span>
+                    {faceOf && <FaceDot face={faceOf(ev)} />}
                     <span className="mini-txt">{label}</span>
                   </div>
                 );
@@ -398,6 +406,7 @@ function PrintMonth({ ym: asked, who }: { ym: string; who: Who | null }) {
     history.replaceState(null, '', '?print=' + next);
   };
   const lines = notes && notes.ym === ym ? notes.lines : [];
+  const taking = useTaking(); // 🙋 each event's face, on paper too
   return (
     <div className="page print-page" id="printMonth">
       <div className="print-bar">
@@ -426,6 +435,7 @@ function PrintMonth({ ym: asked, who }: { ym: string; who: Who | null }) {
             wrapNames
             showHeader={false}
             canEdit={false}
+            faceOf={taking.faceOf}
             paint={{ '--mini-line': readable(tv.lineC, 1, 1.8), '--ol-scale': 1.35 } as CSSProperties}
           />
           {lines.length > 0 && (

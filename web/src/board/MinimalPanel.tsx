@@ -33,8 +33,9 @@
 ===============================================================================
 */
 
-import { RundownList } from '../pages/Rundown.tsx';
-import { useRef, useState } from 'react';
+// 📋 Mine: loaded once it's picked (the wall never needs it)
+const RundownList = lazy(() => import('../pages/Rundown.tsx').then(m => ({ default: m.RundownList })));
+import { lazy, Suspense, useRef, useState } from 'react';
 import { FaceDot, TakeSheet, useTaking } from './Taking.tsx';
 import type { ChoresView } from '../../../shared/chores.ts';
 import { locale } from '../../../shared/i18n.ts';
@@ -243,7 +244,9 @@ export function Agenda(p1: Props) {
         </div>
       )}
       {me && mine ? (
-        <RundownList person={me} events={p.events} today={p.today} />
+        <Suspense fallback={null}>
+          <RundownList person={me} events={p.events} today={p.today} />
+        </Suspense>
       ) : (
         days.map((ds, i) => <DayList key={ds} ds={ds} label={label(ds, i)} p={p} />)
       )}

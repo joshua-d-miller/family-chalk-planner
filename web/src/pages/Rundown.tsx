@@ -119,9 +119,8 @@ export function RundownList({
                 <span className="mt" aria-hidden="true">
                   🎒
                 </span>
-                <span>
-                  <span translate="no">{kidName(l.kid)}</span>’s lunch: {l.who ? 'yours to pack' : 'to pack'}
-                </span>
+                <span translate="no">{kidName(l.kid)}</span>
+                <span>{l.who ? 'Lunch for you to pack' : 'Lunch to pack'}</span>
               </div>
             ))}
             {chore.map((en, k) => (

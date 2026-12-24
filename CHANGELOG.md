@@ -19,6 +19,13 @@ one also appear on the GitHub Releases page. Versions follow [semantic versionin
 - **New: 🎒 Packed lunches.** On the 🍎 School lunch page, the next school days with a line per kid, beside their
   school menu: what goes in it, and who's packing it only if someone chooses (else it's "to pack" for whoever gets
   to it). Tick it packed. What's still to pack goes on the shopping list in one tap.
+- **New: 🙋 Who's taking what.** Any grown-up gives an event to someone, or takes it: **🙋 Who's taking it?** on the
+  event, or a swipe to the left in a phone's list. Their face goes on the event (on the board, the phone and the
+  printed month); the event keeps its own color. A repeating one is given just this once or every time. Nobody has
+  to take anything. With Home Assistant, a message goes to their phone, and each evening what's theirs tomorrow.
+- **New: 📋 My rundown.** What's yours today and the next few days (your events, your chores, the lunches still to
+  pack) with everyone else's under it, lighter. On a tablet it's a page with a tab per grown-up; on a phone, **Mine**
+  in the List. Say who you are once in ⚙️ Settings → 🙋 I'm….
 
 ## 1.6.2 — The Docker image and the Home Assistant app
 1.6.1 for Docker and Home Assistant: their image for 1.6.1 failed to build, so they stayed on 1.6.0. Nothing you

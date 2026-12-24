@@ -125,6 +125,26 @@ what you tick goes in the pantry too, dated today.
   console → ⚙️ Board → **🛒 The shopping list**. That list *is* the board's: Home Assistant keeps it, so what's added
   with Assist or its app shows on the board (within a minute) and the other way around. The board keeps no copy.
 
+### 🙋 Who's taking what
+Any grown-up can give an event to someone, or take it. Tap the event and **🙋 Who's taking it?**, then pick who
+(**🙋 I'll take it** if it's you, or **Nobody**). On a phone's List, swipe an event to the left. Their face goes on the
+event: on the board, the phone and 🖨️ Print the month. The event keeps its own color. For one that repeats, choose
+**Just this one** or **Every time**. A calendar link the board can't change is given out the same way, from the day's
+sheet: the board keeps who's taking what, and the calendar is never touched. Nobody has to take anything.
+
+- **Who you are:** each grown-up says it once, in ⚙️ Settings → **🙋 I'm…** (the family list comes from 🧹 Chores).
+- **Messages to phones (Home Assistant):** in the admin console → ⚙️ Board → **🙋 Messages to phones**, press **List
+  the phones** and pick each grown-up's phone (its Home Assistant app). They get a message when someone else gives
+  them an event, and each evening (6pm unless changed) what's theirs tomorrow. Nothing goes out between 9pm and 7am:
+  it waits until 7 in the morning.
+- Someone taken off the family list: what was theirs goes back to nobody.
+
+### 📋 My rundown
+What's yours today and the next three days: the events given to you (marked **new** when someone else gave it to you
+since you last looked), your chores today, and the packed lunches still to pack. Everyone else's events are under
+yours, lighter, with who's taking them. On a tablet, **📋 My rundown** is in the ☰ menu, with a tab for each
+grown-up. On a phone, tap **Mine** above the List (**Everyone** goes back).
+
 ### 🍎 School lunch
 Each school day's lunch on its day: "🍽️ Walking Taco · Cheese Quesadilla", in the menu's color. Tap the day for the
 whole menu box (sides and all). **🍎 School lunch** (in the menu, once a menu is added) shows this month's menus;

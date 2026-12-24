@@ -362,6 +362,15 @@ button:disabled{opacity:.5;cursor:default}
         <div class="err" id="bfAlertErr"></div>
         <input type="hidden" id="bfAlertVal" data-k="HA_ALERTS">
       </div>
+      <div class="card" id="bfNotifyCard" hidden>
+        <h2>🙋 Messages to phones</h2>
+        <p class="dim">A message to a grown-up’s phone (its Home Assistant app) when they’re given an event with 🙋 Who’s taking it?, and each evening what’s theirs tomorrow. Nothing goes out between 9pm and 7am: it waits until 7 in the morning.</p>
+        <div class="actions" style="margin-top:4px"><button id="bfNotifyList">List the phones</button></div>
+        <div class="list" id="bfNotifies"></div>
+        <div style="margin-top:12px"><label for="bfTomorrow">Tomorrow’s events, at</label><select id="bfTomorrow" data-k="TOMORROW_AT"><option value="">(default: 6pm)</option><option value="16:00">4pm</option><option value="17:00">5pm</option><option value="18:00">6pm</option><option value="19:00">7pm</option><option value="20:00">8pm</option><option value="off">Never</option></select></div>
+        <div class="err" id="bfNotifyErr"></div>
+        <input type="hidden" id="bfNotifyVal" data-k="HA_NOTIFY">
+      </div>
       <div class="card">
         <h2>Calendar links</h2>
         <p class="dim">Read-only calendars from a link (iCal, “.ics” or “webcal://”): the school calendar, a sports team, your work calendar’s “publish” link. Checked every 15 minutes.</p>
@@ -806,6 +815,40 @@ button:disabled{opacity:.5;cursor:default}
     all.push({ entity: $('bfAlertEnt').value, state: state, text: text });
     setJson('bfAlertVal', all); $('bfAlertState').value = $('bfAlertText').value = ''; drawAlerts();
   });
+  // 🙋 a phone for each grown-up: messages when they're given an event (server/notify.ts)
+  var notifyAvail = null;
+  function drawNotify() {
+    var box = $('bfNotifies'); box.innerHTML = '';
+    var chosen = jsonVal('bfNotifyVal');
+    if (!notifyAvail) {
+      chosen.forEach(function (c) { box.appendChild(el('div', 'dim', c.person + ': ' + c.service)); });
+      box.appendChild(el('div', 'dim', 'Press “List the phones” to choose.'));
+      return;
+    }
+    if (!notifyAvail.people.length) box.appendChild(el('div', 'dim', 'Add the family (the grown-ups too) on the board first: 🧹 Chores → ✎ Change the list.'));
+    notifyAvail.people.forEach(function (p) {
+      var it = el('div', 'item'), line = el('div', 'line');
+      var lb = el('label', null, p.name); lb.htmlFor = 'bfNotify-' + p.id; lb.style.cssText = 'flex:1 1 120px';
+      var sel = el('select'); sel.id = 'bfNotify-' + p.id; sel.style.cssText = 'flex:2 1 200px';
+      sel.appendChild(new Option('No messages', ''));
+      var was = (chosen.filter(function (c) { return c.person === p.id; })[0] || {}).service || '';
+      var all = notifyAvail.services.slice();
+      if (was && all.indexOf(was) < 0) all.push(was);
+      all.forEach(function (s) { sel.appendChild(new Option('notify.' + s, s)); });
+      sel.value = was;
+      sel.addEventListener('change', function () {
+        var a = jsonVal('bfNotifyVal').filter(function (c) { return c.person !== p.id; });
+        if (sel.value) a.push({ person: p.id, service: sel.value });
+        setJson('bfNotifyVal', a);
+      });
+      line.appendChild(lb); line.appendChild(sel); it.appendChild(line); box.appendChild(it);
+    });
+  }
+  $('bfNotifyList').addEventListener('click', function () {
+    $('bfNotifyErr').textContent = '';
+    busy($('bfNotifyList'), api('api/board-settings/ha-notify')).then(function (r) { notifyAvail = r; drawNotify(); })
+      .catch(function (e) { $('bfNotifyErr').textContent = e.message; });
+  });
   function loadBoard() {
     api('api/board-settings').then(function (d) {
       bf.data = d; var F = d.fields;
@@ -835,6 +878,7 @@ button:disabled{opacity:.5;cursor:default}
       haAvail = null; drawHa();
       $('bfTodoCard').hidden = !d.homeAssistant; todoAvail = null; drawTodos();
       $('bfAlertCard').hidden = !d.homeAssistant; alertAvail = null; drawAlerts();
+      $('bfNotifyCard').hidden = !d.homeAssistant; notifyAvail = null; drawNotify();
       $('bfHaCard').hidden = !!d.haApp;
       drawHaSwitch(d.homeAssistant && !d.haApp);
       bfSetProv(bfDefaultProv());

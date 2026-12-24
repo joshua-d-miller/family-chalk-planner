@@ -31,8 +31,8 @@
  1.7.0    2026-12-23   joshua    The shopping list.
                         claude
 
- 1.7.0    2026-12-23   joshua    Packed lunches; who's taking what.
-                        claude
+ 1.7.0    2026-12-23   joshua    Packed lunches; who's taking what (and its
+                        claude    messages to phones).
 ===============================================================================
 */
 
@@ -83,6 +83,7 @@ import * as taking from '../server/taking.ts';
 import * as media from '../server/media.ts';
 import * as haTodos from '../server/ha-todos.ts';
 import * as haAlerts from '../server/haalerts.ts';
+import * as notify from '../server/notify.ts';
 import * as webclip from '../server/webclip.ts';
 import * as photos from '../server/photos/photos.ts';
 import { registerSettingsRoutes } from '../server/settings-routes.ts';
@@ -341,7 +342,20 @@ function assemble(opts: StartOptions, live: Live, stillAllowed: (req: Req) => bo
     broadcast
   });
   packed.setup({ app, db, shop, broadcast });
-  taking.setup({ app, db, userOf: req => who.userOf(req), broadcast });
+  const takingOn = taking.setup({ app, db, userOf: req => who.userOf(req), broadcast });
+  // (no messages to phones: the demo is never connected to Home Assistant)
+  notify.setup({
+    app,
+    ha,
+    rules: [],
+    at: 'off',
+    lang: cfg.language,
+    zoned: clock.zoned,
+    eventsForMonth: calendar.eventsForMonth,
+    takers: takingOn.takers,
+    people: takingOn.people,
+    everyMs: 0
+  });
   if (kv.get('monthinboard') === undefined || kv.get('monthinboard') === null)
     kv.set('monthinboard', db.prepare('SELECT 1 FROM users LIMIT 1').get() ? 'off' : 'on');
   favorites.setup({

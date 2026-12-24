@@ -77,6 +77,9 @@
 
  1.7.0    2026-12-23   joshua    The Home Assistant to-do list that is the
                         claude    shopping list.
+
+ 1.7.0    2026-12-23   joshua    🙋 HA_NOTIFY and TOMORROW_AT: Home Assistant
+                        claude    notifications for who's taking what.
 ===============================================================================
 */
 
@@ -168,6 +171,22 @@ export const FIELDS: Record<string, Field> = {
           isName(c.text, 80)
       )
   },
+  // 🙋 a message to a grown-up's phone when they're given an event, and their events tomorrow (server/notify.ts):
+  // [{ person, service }], the service a notify.… one
+  HA_NOTIFY: {
+    type: 'json',
+    check: v =>
+      jsonList(
+        v,
+        c =>
+          typeof c.person === 'string' &&
+          /^[a-z0-9]{1,16}$/.test(c.person) &&
+          typeof c.service === 'string' &&
+          /^[a-z0-9_]{1,200}$/.test(c.service)
+      )
+  },
+  // 🙋 when the message of tomorrow's events goes out (never 9pm to 7am)
+  TOMORROW_AT: { type: 'enum', values: ['16:00', '17:00', '18:00', '19:00', '20:00', 'off'] },
   // Home Assistant for a board that isn't its app: its address and a long-lived token (server/homeassistant.ts)
   HA_URL: { type: 'url' },
   HA_TOKEN: { type: 'secret' },

@@ -1,0 +1,29 @@
+/* 🙋 the face of whoever is taking an event (Taking.tsx): their first letter, in their color */
+.face {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 1.2em;
+  height: 1.2em;
+  margin-right: 0.25em;
+  border-radius: 50%;
+  color: #222;
+  -webkit-print-color-adjust: exact; /* its color on paper too */
+  print-color-adjust: exact;
+  font:
+    700 0.68em/1 system-ui,
+    sans-serif;
+  vertical-align: middle;
+}
+.takers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+}
+.taking {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
