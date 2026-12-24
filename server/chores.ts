@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Server | chores.ts
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-06
- Updated:   2026-12-15
+ Updated:   2026-12-23
 
  Purpose:
      Chores: the family's checklist, kept on the server so every screen
@@ -60,6 +60,9 @@
 
  1.6.0    2026-12-15   joshua    The days each daily chore was done this week,
                         claude    for the chore chart.
+
+ 1.7.0    2026-12-23   joshua    ⭐ A routine 7 days in a row earns a sticker.
+                        claude
 ===============================================================================
 */
 
@@ -235,6 +238,7 @@ export interface ChoresDeps {
   kidOf: (req: Request) => string | null; // on a kid's tablet: which kid
   who: (req: Request) => string | null; // a name for "done by"
   reward?: (person: string, n: 1 | -1) => void; // a piece into (or out of) the person's jar, if they have one
+  earned?: (person: string, routine: Routine, days: number) => void; // ⭐ a routine 7 (14, 21…) days in a row
 }
 
 // the day before 'YYYY-MM-DD'
@@ -435,7 +439,7 @@ function store(db: DatabaseSync) {
 // -------------- //
 // | The routes | //
 // -------------- //
-export function setup({ app, db, broadcast, today, weekStart, kidOf, who, reward }: ChoresDeps) {
+export function setup({ app, db, broadcast, today, weekStart, kidOf, who, reward, earned }: ChoresDeps) {
   const st = store(db);
   // a chore that rotates is, this period, only whose turn it is (everyone: all of them, for the editor)
   const turnNow = (c: Chore, per = periods(today(), weekStart)): Chore & { everyone?: string[] } =>
@@ -550,6 +554,10 @@ export function setup({ app, db, broadcast, today, weekStart, kidOf, who, reward
       if (now === was[i]) return;
       if (c.routine) st.finished(p, c.routine, today(), now);
       reward?.(p, now ? 1 : -1);
+      if (c.routine && now) {
+        const n = streak(st.days().get(p + ':' + c.routine) || new Set(), today());
+        if (n % 7 === 0) earned?.(p, c.routine, n);
+      }
     });
     changed();
     res.json(view());

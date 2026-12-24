@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Tests | kids.test.ts
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-12-06
- Updated:   2026-12-13
+ Updated:   2026-12-23
 
  Purpose:
      Kids' stickers (server/kids.ts): kept in data/kids-drawings.db, a
@@ -24,6 +24,9 @@
 
  1.6.0    2026-12-13   joshua    🎨 Our drawings, and a file from before them.
                         claude
+
+ 1.7.0    2026-12-23   joshua    ⭐ A sticker earned for 7 days of a
+                        claude    routine.
 ===============================================================================
 */
 
@@ -272,6 +275,38 @@ test('a drawings file from before grown-ups’ drawings: its drawings are the ki
   db.close();
   assert.equal((await list(ed)).drawings.find((x: { id: string }) => x.id === d.id).pack, 'kids');
   assert.equal((await ed.api(`/api/kids/${d.id}.svg`)).status, 200);
+});
+
+test('⭐ a routine done 7 days in a row: a sticker of the kid’s own, once', async () => {
+  // six days done before today (straight into the board's database), then today's
+  const today = (await (await ed.api('/api/chores')).json()).periods.day; // (the board's own day)
+  const db = new DatabaseSync(path.join(board.data, 'chalkboard.db'));
+  for (let i = 1; i <= 6; i++)
+    db.prepare('INSERT OR IGNORE INTO routine_days (person, routine, day) VALUES (?, ?, ?)').run(
+      'k1',
+      'bedtime',
+      new Date(Date.parse(today + 'T12:00:00Z') - i * 864e5).toISOString().slice(0, 10)
+    );
+  db.close();
+  await ed.post('/api/chores/item', {
+    chore: { id: 'rpj', title: 'Pajamas', who: ['k1'], every: 'day', routine: 'bedtime', at: '19:00' }
+  });
+  const stars = async () => (await list(ed)).drawings.filter(d => d.kid_id === 'k1' && /7 days/.test(d.name));
+  try {
+    const v = await (await theo.post('/api/chores/check', { id: 'rpj' })).json();
+    assert.equal(v.streaks['k1:bedtime'], 7);
+    const got = await stars();
+    assert.equal(got.length, 1);
+    assert.equal(got[0].name, '⭐ 7 days: Bedtime');
+    assert.equal(got[0].status, 'kept');
+    // undone and done again the same day: still one
+    await theo.post('/api/chores/check', { id: 'rpj', undo: true });
+    await theo.post('/api/chores/check', { id: 'rpj' });
+    assert.equal((await stars()).length, 1);
+    assert.equal((await list(theo)).drawings.filter(d => /7 days/.test(d.name)).length, 1, 'on their tablet');
+  } finally {
+    await ed.post('/api/chores/item/delete', { id: 'rpj' });
+  }
 });
 
 test('Kids’ stickers turned off: nothing made, what’s placed still shows', async () => {

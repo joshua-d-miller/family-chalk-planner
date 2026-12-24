@@ -35,7 +35,7 @@
                         claude    messages to phones).
 
  1.7.0    2026-12-23   joshua    🦷 Due for; a practice timer fills a jar;
-                        claude    📚 the reading log.
+                        claude    📚 the reading log; ⭐ stickers earned.
 ===============================================================================
 */
 
@@ -290,7 +290,7 @@ function assemble(opts: StartOptions, live: Live, stillAllowed: (req: Req) => bo
   const months = month.setup({ app, db, kv, broadcast, chalk: clipart.CHALK, pictureOk: pictures.pictureOk });
   art.setup({ app, db, month: months, broadcast });
   const kidName = db.prepare('SELECT name FROM people WHERE id = ? AND kid = 1');
-  kids.setup({
+  const stickers = kids.setup({
     app,
     dataDir: DATA_DIR,
     broadcast,
@@ -316,6 +316,9 @@ function assemble(opts: StartOptions, live: Live, stillAllowed: (req: Req) => bo
   chores.setup({
     app,
     reward: jarsOf.reward,
+    // ⭐ a routine 7 days in a row: a sticker of their own (shortcut: its name is in English, whatever the
+    // board's language; upgrade when a kid's sticker names are translated)
+    earned: (p, routine, n) => stickers.award(p, `⭐ ${n} days: ${routine === 'morning' ? 'Morning' : 'Bedtime'}`),
     broadcast,
     weekStart: cfg.weekStart,
     db,

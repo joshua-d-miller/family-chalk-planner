@@ -124,7 +124,7 @@
                         claude    taking what.
 
  1.7.0    2026-12-23   joshua    🦷 Due for; a practice timer fills a jar;
-                        claude    📚 the reading log.
+                        claude    📚 the reading log; ⭐ stickers earned.
 ===============================================================================
 */
 
@@ -476,7 +476,7 @@ const months = month.setup({ app, db, kv, broadcast, chalk: clipart.CHALK, pictu
 art.setup({ app, db, month: months, broadcast });
 // kids' stickers, in their own file (data/kids-drawings.db)
 const kidName = db.prepare('SELECT name FROM people WHERE id = ? AND kid = 1');
-kids.setup({
+const stickers = kids.setup({
   app,
   dataDir: DATA_DIR,
   broadcast,
@@ -504,6 +504,9 @@ const jarsOf = jars.setup({ app, db, broadcast });
 const choresOf = chores.setup({
   app,
   reward: jarsOf.reward,
+  // ⭐ a routine 7 days in a row: a sticker of their own (shortcut: its name is in English, whatever the
+  // board's language; upgrade when a kid's sticker names are translated)
+  earned: (p, routine, n) => stickers.award(p, `⭐ ${n} days: ${routine === 'morning' ? 'Morning' : 'Bedtime'}`),
   broadcast,
   weekStart: cfg.weekStart,
   db,

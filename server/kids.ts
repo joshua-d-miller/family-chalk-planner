@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Server | kids.ts
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-12-06
- Updated:   2026-12-13
+ Updated:   2026-12-23
 
  Purpose:
      Kids' stickers: a kid's drawing on paper, traced on the tablet into
@@ -20,6 +20,8 @@
        POST /api/kids/drawings/:id/name     (a grown-up)
        POST /api/kids/drawings/:id/delete   (a grown-up, or the kid's own)
        GET  /api/kids/:id.svg, /api/kids/:id--rrggbb.svg
+     A ⭐ sticker a kid earns (a routine 7 days in a row) is kept here too,
+     as theirs (award()).
 ===============================================================================
  CHANGELOG
 ===============================================================================
@@ -35,6 +37,9 @@
                                   with the kids' stickers off) keeps its
                                   colours (#rrggbb before a shape, nothing
                                   else). An older file gets the pack column.
+
+ 1.7.0    2026-12-23   joshua    ⭐ A sticker a kid earns, kept as theirs.
+                        claude
 ===============================================================================
 */
 
@@ -64,6 +69,11 @@ type Pack = 'kids' | 'family';
 type Row = Drawing & { fill: string; lines: string };
 const COLS = "id, name, kid_id, kid, made, status, width, height, COALESCE(pack, 'kids') AS pack";
 const CANT = 'Stickers can’t be kept right now';
+// ⭐ the sticker a kid earns: a star, with a smaller one inside it in chalk
+const STAR = {
+  fill: 'M500 60 L612 376 L947 385 L681 589 L776 910 L500 720 L224 910 L319 589 L53 385 L388 376 Z',
+  lines: 'M500 200 L579 421 L814 428 L628 572 L694 797 L500 665 L306 797 L372 572 L186 428 L421 421 Z'
+};
 const OFF = 'Kids’ stickers are turned off (admin console)';
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
@@ -326,5 +336,27 @@ export function setup({
       .send(svg);
   });
 
-  return { file };
+  // ⭐ a sticker a kid earned (7 days of a routine: server/chores.ts), kept, one a day for each reason (its id
+  // comes from them, so earning it again the same day adds nothing); none while the kids' stickers are off
+  function award(kidId: string, name: string) {
+    const kid = kidName(kidId);
+    if (!on() || !kid) return;
+    const made = today();
+    const h = crypto.createHash('sha256').update(`${kidId}|${name}|${made}`).digest();
+    const id = Array.from(h.subarray(0, 12), b => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('');
+    try {
+      withDb(true, d => {
+        const r = d!
+          .prepare(
+            `INSERT INTO drawings (id, name, kid_id, kid, made, status, width, height, fill, lines, pack)
+             SELECT ?, ?, ?, ?, ?, 'kept', 1000, 1000, ?, ?, 'kids' WHERE NOT EXISTS (SELECT 1 FROM drawings WHERE id = ?)`
+          ) // (not INSERT OR IGNORE: a file made by another program may have no key)
+          .run(id, name.slice(0, MAX.name), kidId, kid, made, STAR.fill, STAR.lines, id);
+        if (r.changes) changed();
+      });
+    } catch {
+      // (the file can't be read: no sticker, the routine still counts)
+    }
+  }
+  return { file, award };
 }
