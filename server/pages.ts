@@ -94,7 +94,8 @@
                         claude
 
  1.7.0    2026-12-23   joshua    🛒 The shopping list's page; 📋 My
-                        claude    rundown's; 📚 Reading.
+                        claude    rundown's; 📚 Reading (each with its app
+                                  manifest).
 ===============================================================================
 */
 
@@ -175,6 +176,9 @@ type Kind =
   | 'reminders'
   | 'timers'
   | 'pantry'
+  | 'shopping'
+  | 'rundown'
+  | 'reading'
   | 'jars'
   | 'albums'
   | 'stickers'
@@ -188,7 +192,8 @@ const app = (name: string, path: string) => ({
   orientation: 'any'
 });
 // the screens (React). The board as it was before them stays at classic/ for a while, just in case.
-export const APP_PAGES = [
+// (each a Kind, so the typecheck says when a page has no manifest below)
+export const APP_PAGES: Kind[] = [
   'week',
   'outlook',
   'myday',
@@ -216,6 +221,9 @@ const manifests = (title: string): Record<Kind, Record<string, string>> => ({
   reminders: app('Reminders', 'reminders'),
   timers: app('Timers', 'timers'),
   pantry: app('Pantry', 'pantry'),
+  shopping: app('Shopping list', 'shopping'),
+  rundown: app('My rundown', 'rundown'),
+  reading: app('Reading', 'reading'),
   jars: app('Reward jars', 'jars'),
   albums: app('Albums', 'albums'),
   stickers: app('My stickers', 'stickers'),
