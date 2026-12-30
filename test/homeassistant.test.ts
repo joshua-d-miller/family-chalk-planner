@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Tests | homeassistant.test.ts
 ===============================================================================
- Version:   1.6.0
+ Version:   1.6.3
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-14
- Updated:   2026-12-15
+ Updated:   2026-12-30
 
  Purpose:
      The board as the Home Assistant app, against a pretend Home Assistant
@@ -35,6 +35,9 @@
 
  1.6.0    2026-12-15   joshua    Home Assistant alerts.
                         claude
+
+ 1.6.3    2026-12-30   bear      A repeating event from a Google calendar in
+                        claude    Home Assistant (occurrence id <id>_<start>).
 ===============================================================================
 */
 
@@ -328,6 +331,65 @@ test('adding, changing and deleting go to Home Assistant', async () => {
   // nor can a made-up calendar be reached
   r = await post(admin, '/api/events/delete', { ref: { href: 'ha:calendar.secret', etag: 'x' } });
   assert.equal(r.status, 502);
+});
+
+test('a repeating event from a Google calendar in Home Assistant can be changed or deleted', async () => {
+  // Google gives each occurrence a recurrence id like <event id>_<start>, not a bare iCalendar date
+  const work = ha.state().calendars['calendar.work'];
+  const ev = (rid: string, day: number) => ({
+    uid: 'ev-practice',
+    recurrence_id: rid,
+    rrule: 'FREQ=WEEKLY',
+    summary: 'Practice',
+    start: { dateTime: `2026-10-${day}T18:00:00-04:00` },
+    end: { dateTime: `2026-10-${day}T19:00:00-04:00` }
+  });
+  const first = 'abc123def456_20261021T220000Z';
+  const second = 'abc123def456_20261028T220000Z';
+  // the board keeps a month for a minute; changing events through it makes it look again (deleting an
+  // event Home Assistant doesn't have changes nothing)
+  const lookAgain = () =>
+    post(admin, '/api/events/delete', { ref: { href: 'ha:calendar.work', etag: 'no-such-event' } });
+  work.events.push(ev(first, 21), ev(second, 28));
+  await lookAgain();
+  const practice = async () => (await month()).events.filter(e => e.title === 'Practice');
+  let occ = await practice();
+  assert.equal(occ.length, 2);
+  assert.ok(occ[0].ref, 'it can be changed from the board');
+  const change = { title: 'Practice (late)', date: '2026-10-21', allDay: false, time: '19:00', minutes: 60 };
+
+  // just this one: a plain event takes its place, only that occurrence is deleted
+  let r = await post(admin, '/api/events/update', { ref: occ[0].ref, scope: 'one', ...change });
+  assert.equal(r.status, 200, await r.clone().text());
+  assert.ok(ha.state().calls.includes('create calendar.work Practice (late)'));
+  assert.ok(ha.state().calls.includes(`delete calendar.work ev-practice ${first}`));
+  assert.equal(find(await month(), 'Practice (late)')?.start, '2026-10-21');
+  occ = await practice();
+  assert.deepEqual(
+    occ.map(e => e.start),
+    ['2026-10-28'],
+    'the other occurrence stays'
+  );
+
+  // the whole repeating event can't be made again from here: say so, change nothing
+  const calls = ha.state().calls.length;
+  r = await post(admin, '/api/events/update', { ref: occ[0].ref, scope: 'all', ...change });
+  assert.equal(r.status, 502);
+  assert.match((await r.json()).error, /whole repeating event/);
+  assert.equal(ha.state().calls.length, calls, 'nothing was sent to Home Assistant');
+  assert.equal((await practice()).length, 1);
+
+  // deleting: one occurrence, then the whole event
+  work.events.push(ev(first, 21));
+  await lookAgain();
+  occ = await practice();
+  assert.equal(occ.length, 2);
+  r = await post(admin, '/api/events/delete', { ref: occ[0].ref, scope: 'one', origDate: '2026-10-21' });
+  assert.equal(r.status, 200, await r.clone().text());
+  assert.equal((await practice()).length, 1, 'only that occurrence went');
+  r = await post(admin, '/api/events/delete', { ref: occ[1].ref, scope: 'all', origDate: '2026-10-28' });
+  assert.equal(r.status, 200);
+  assert.equal((await practice()).length, 0, 'the whole repeating event went');
 });
 
 // ------------------------------- //

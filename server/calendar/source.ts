@@ -5,7 +5,7 @@
  Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-06
- Updated:   2026-12-23
+ Updated:   2026-12-30
 
  Purpose:
      The family's calendar: any CalDAV server (iCloud, Nextcloud,
@@ -58,6 +58,13 @@
 
  1.7.0     2026-12-23   joshua    Home Assistant's events: their UID and a
                         claude    repeating one's own date.
+
+ 1.7.0     2026-12-30   bear      One occurrence of a repeating event in a
+                        claude    calendar that can only add and delete
+                                  (Google's, in Home Assistant) is changed
+                                  by adding a plain event and deleting the
+                                  occurrence; a whole repeating event says
+                                  it can't be changed there.
 ===============================================================================
 */
 
@@ -654,10 +661,17 @@ export function createCalendarSource(
         return void (await ha.deleteEvent(id, ref.etag, rid));
       }
       if (cal?.canUpdate) return void (await ha.updateEvent(id, ref.etag, rid, toHa(change)));
-      // a calendar that can only add and delete (Home Assistant's Google calendars): delete it, add it again
-      if (cal?.canCreate && cal.canDelete && !ref.rid) {
-        await ha.createEvent(id, toHa(change));
-        return void (await ha.deleteEvent(id, ref.etag, null));
+      // a calendar that can only add and delete (Home Assistant's Google calendars): add the changed event, delete
+      // the old one. One occurrence of a repeating event is the same: a plain event takes its place.
+      if (cal?.canCreate && cal.canDelete) {
+        if (!ref.rid || scope === 'one') {
+          await ha.createEvent(id, toHa(change));
+          return void (await ha.deleteEvent(id, ref.etag, scope === 'one' ? ref.rid || null : null));
+        }
+        // a whole repeating event: its repeat rule can't be made again from here
+        throw new Error(
+          'Home Assistant can’t change a whole repeating event in that calendar. Change just this one, or change it in the calendar’s own app.'
+        );
       }
       throw new Error('Home Assistant can’t change events in that calendar');
     }

@@ -54,6 +54,10 @@ one also appear on the GitHub Releases page. Versions follow [semantic versionin
   requests to start down to 44), and every part shows the same copy, so a change shows everywhere at once.
 - A tap on the wall in the moment it opens no longer counts as a double tap (which started the photo frame).
 - **Updated:** the libraries the board is built with, to their latest fixes.
+- **Fixed:** changing or deleting a repeating event from a Google calendar in Home Assistant said "bad event".
+  "Just this one" now works: a plain event takes its place and that day's repeat is deleted. Deleting one repeat
+  or the whole event works. Changing the whole repeating event isn't possible from the board in Google's calendars
+  (Home Assistant can't re-make its repeat rule), and the board now says so.
 
 ## 1.6.2 — The Docker image and the Home Assistant app
 1.6.1 for Docker and Home Assistant: their image for 1.6.1 failed to build, so they stayed on 1.6.0. Nothing you

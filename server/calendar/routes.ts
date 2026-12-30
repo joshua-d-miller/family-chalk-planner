@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Server | Calendar | routes.ts
 ===============================================================================
- Version:   1.6.0
+ Version:   1.6.3
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-06
- Updated:   2026-12-15
+ Updated:   2026-12-30
 
  Purpose:
      What the screens ask the calendar for: a month (with holidays and the
@@ -86,6 +86,10 @@
 
  1.6.0    2026-12-15   joshua    Keys a screen sends are checked against the
                         claude    board's own (CodeQL).
+
+ 1.6.3    2026-12-30   bear      A repeating event from a Home Assistant
+                        claude    calendar (Google's) can be changed or
+                                  deleted: its occurrence id is accepted.
 ===============================================================================
 */
 
@@ -130,6 +134,10 @@ const keyOf = (ref: EventRef) => `${ref.href}|${ref.rid || ''}`;
 // -------------------------------- //
 // | Checking what a screen sends | //
 // -------------------------------- //
+// A repeating event's occurrence: an iCalendar RECURRENCE-ID (20261127T150000Z) from a CalDAV server, or what
+// Home Assistant's calendar calls it (Google's is "<event id>_<start>", like abc123_20261127T150000Z).
+const RID_ICAL = /^[0-9TZ]{8,16}$/;
+const RID_HA = /^[A-Za-z0-9_.:+-]{1,200}$/;
 function validRef(ref: unknown): ref is EventRef {
   const r = ref as EventRef | null;
   return (
@@ -137,7 +145,7 @@ function validRef(ref: unknown): ref is EventRef {
     typeof r.href === 'string' &&
     r.href.length < 500 &&
     (r.etag == null || typeof r.etag === 'string') &&
-    (r.rid == null || /^[0-9TZ]{8,16}$/.test(r.rid))
+    (r.rid == null || (typeof r.rid === 'string' && (r.href.startsWith('ha:') ? RID_HA : RID_ICAL).test(r.rid)))
   );
 }
 // a ref sent with a color, size or countdown star

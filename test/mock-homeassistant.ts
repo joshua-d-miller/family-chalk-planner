@@ -5,7 +5,7 @@
  Version:   1.7.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-14
- Updated:   2026-12-23
+ Updated:   2026-12-30
 
  Purpose:
      A pretend Home Assistant, as the board sees it through the
@@ -50,6 +50,9 @@
 
  1.7.0     2026-12-23   joshua    🛒 A to-do item's description (how much).
                         claude
+
+ 1.7.0     2026-12-30   bear      Events can be occurrences of a repeating event (a
+                        claude    recurrence id); deleting one removes only it.
 ===============================================================================
 */
 
@@ -65,6 +68,8 @@ const TOKEN = 'test';
 // ------------------------------- //
 type Ev = {
   uid: string;
+  recurrence_id?: string; // one occurrence of a repeating event (Google's: "<event id>_<start>")
+  rrule?: string;
   summary: string;
   start: { date?: string; dateTime?: string };
   end: { date?: string; dateTime?: string };
@@ -331,8 +336,9 @@ export function start(port: number) {
       }
       if (m.type === 'calendar/event/delete') {
         if (!c || !(c.features & 2)) return fail('Calendar does not support event deletion');
-        c.events = c.events.filter(x => x.uid !== m.uid);
-        st.calls.push(`delete ${m.entity_id} ${m.uid}`);
+        // with a recurrence id only that occurrence goes; without one, the event and all its occurrences
+        c.events = c.events.filter(x => x.uid !== m.uid || (m.recurrence_id && x.recurrence_id !== m.recurrence_id));
+        st.calls.push(`delete ${m.entity_id} ${m.uid}${m.recurrence_id ? ' ' + m.recurrence_id : ''}`);
         return reply(null);
       }
       fail('Unknown command');
