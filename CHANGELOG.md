@@ -53,6 +53,7 @@ one also appear on the GitHub Releases page. Versions follow [semantic versionin
 - **Fewer trips to the board:** a screen asks for each thing once, however many parts of it show it (about 60
   requests to start down to 44), and every part shows the same copy, so a change shows everywhere at once.
 - A tap on the wall in the moment it opens no longer counts as a double tap (which started the photo frame).
+- **Updated:** the libraries the board is built with, to their latest fixes.
 
 ## 1.6.2 — The Docker image and the Home Assistant app
 1.6.1 for Docker and Home Assistant: their image for 1.6.1 failed to build, so they stayed on 1.6.0. Nothing you
