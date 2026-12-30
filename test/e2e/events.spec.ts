@@ -2,7 +2,7 @@
 ===============================================================================
  Family Chalk Planner | Tests | Browser | events.spec.ts
 ===============================================================================
- Version:   1.6.3
+ Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Updated:   2026-12-30
 
@@ -27,7 +27,7 @@
                                   /chores are the React board; the old one
                                   stays at /classic.
 
- 1.6.3    2026-12-30   bear      Adding an event focuses the title; opening
+ 1.7.0     2026-12-30   bear      Adding an event focuses the title; opening
                         claude    an existing one doesn't.
 
  1.7.0     2026-12-30   bear      On a short screen, the event card scrolls

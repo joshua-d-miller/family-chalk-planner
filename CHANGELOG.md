@@ -4,7 +4,7 @@ What changed in each release. `deploy/update.sh` installs the newest release; th
 one also appear on the GitHub Releases page. Versions follow [semantic versioning](https://semver.org/)
 (while below 1.0, a new minor version can change how things work).
 
-## 1.7.0 — Sharing the load (in progress)
+## 1.7.0 — Sharing the load
 - **New: Home Assistant from any install.** A board in Docker or installed by hand connects to Home Assistant with
   its address and a long-lived token (admin console → ⚙️ Board → 🏠 Home Assistant): its calendars, to-do lists,
   alerts, motion sensors and turning screens off, as the Home Assistant app has. Signing in stays the board's own.

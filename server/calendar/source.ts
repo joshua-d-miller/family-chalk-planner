@@ -65,6 +65,8 @@
                                   by adding a plain event and deleting the
                                   occurrence; a whole repeating event says
                                   it can't be changed there.
+ 1.7.0     2026-12-30   joshua    A Google occurrence's own date is read from
+                        claude    its id too (<event id>_<date>).
 ===============================================================================
 */
 
@@ -405,7 +407,8 @@ export function createCalendarSource(
     if (e.uid) be.uid = e.uid;
     // shortcut: a timed RECURRENCE-ID ("20270111T210000Z") is read as its date as written, not in the board's
     // time zone; fine unless Home Assistant's calendar is in a zone far from the board's
-    const rid = /^(\d{4})(\d{2})(\d{2})/.exec(e.recurrence_id || '');
+    // (an iCalendar date, 20261127T150000Z, or Google's <event id>_<that date>)
+    const rid = /(?:^|_)(\d{4})(\d{2})(\d{2})(?=T|$)/.exec(e.recurrence_id || '');
     if (rid) be.occ = `${rid[1]}-${rid[2]}-${rid[3]}`;
     else if (be.recurring) be.occ = be.start;
     // it can be changed from the board if its calendar can change events, or (one that doesn't repeat)

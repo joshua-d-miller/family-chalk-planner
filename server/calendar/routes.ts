@@ -2,7 +2,7 @@
 ===============================================================================
  Family Chalk Planner | Server | Calendar | routes.ts
 ===============================================================================
- Version:   1.6.3
+ Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-06
  Updated:   2026-12-30
@@ -87,7 +87,7 @@
  1.6.0    2026-12-15   joshua    Keys a screen sends are checked against the
                         claude    board's own (CodeQL).
 
- 1.6.3    2026-12-30   bear      A repeating event from a Home Assistant
+ 1.7.0     2026-12-30   bear      A repeating event from a Home Assistant
                         claude    calendar (Google's) can be changed or
                                   deleted: its occurrence id is accepted.
 ===============================================================================

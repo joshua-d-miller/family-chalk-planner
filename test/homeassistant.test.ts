@@ -2,7 +2,7 @@
 ===============================================================================
  Family Chalk Planner | Tests | homeassistant.test.ts
 ===============================================================================
- Version:   1.6.3
+ Version:   1.7.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-14
  Updated:   2026-12-30
@@ -36,7 +36,7 @@
  1.6.0    2026-12-15   joshua    Home Assistant alerts.
                         claude
 
- 1.6.3    2026-12-30   bear      A repeating event from a Google calendar in
+ 1.7.0     2026-12-30   bear      A repeating event from a Google calendar in
                         claude    Home Assistant (occurrence id <id>_<start>).
 ===============================================================================
 */
@@ -229,7 +229,15 @@ test('pages inside Home Assistant: its ingress path as the base, framed by Home 
 // ------------------------------- //
 // | Home Assistant's calendars | //
 // ------------------------------- //
-type Ev = { title: string; start: string; time: string | null; cal?: string; readOnly?: boolean; ref?: unknown };
+type Ev = {
+  title: string;
+  start: string;
+  time: string | null;
+  cal?: string;
+  readOnly?: boolean;
+  ref?: unknown;
+  occ?: string;
+};
 const month = async () =>
   (await (await admin('/api/month?ym=2026-10')).json()) as {
     events: Ev[];
@@ -390,6 +398,13 @@ test('a repeating event from a Google calendar in Home Assistant can be changed 
   r = await post(admin, '/api/events/delete', { ref: occ[1].ref, scope: 'all', origDate: '2026-10-28' });
   assert.equal(r.status, 200);
   assert.equal((await practice()).length, 0, 'the whole repeating event went');
+
+  // one moved from the 14th to the 15th keeps the 14th as its own date (who's taking it stays with it)
+  work.events.push(ev('abc123def456_20261014T220000Z', 15));
+  await lookAgain();
+  occ = await practice();
+  assert.equal(occ[0]?.occ, '2026-10-14');
+  await post(admin, '/api/events/delete', { ref: occ[0].ref, scope: 'all', origDate: '2026-10-15' });
 });
 
 // ------------------------------- //

@@ -4,7 +4,7 @@
 ===============================================================================
  Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
- Updated:   2026-12-23
+ Updated:   2026-12-30
 
  Purpose:
      The new screens (React): the meal plan, reminders, timers, the
@@ -95,6 +95,8 @@
 
  1.7.0     2026-12-23   joshua    🙋 I'm… in Settings.
                         claude
+ 1.7.0     2026-12-30   joshua    The outlook's event is looked for in this
+                        claude    month (near its end, the next shows it too).
 ===============================================================================
 */
 
@@ -1126,7 +1128,8 @@ test('📆 6 month outlook: six months, add an event, 4 months kept on the board
   await fam.locator('#evTitle').fill('Swim meet');
   await fam.locator('#evDate').fill(date);
   await fam.locator('#evSave').click();
-  const ev = fam.locator('.mini-ev', { hasText: 'Swim meet' });
+  // (this month's: near its end, the next month shows those days too)
+  const ev = fam.getByRole('region', { name: thisMonth().name }).locator('.mini-ev', { hasText: 'Swim meet' });
   await expect(ev).toBeVisible();
   await expect(ev).toHaveAttribute('translate', 'no'); // the family's own words are never translated
   // 4 months: kept on the board for this screen, so it's still 4 after a reload
