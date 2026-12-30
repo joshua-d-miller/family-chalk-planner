@@ -54,6 +54,7 @@ one also appear on the GitHub Releases page. Versions follow [semantic versionin
   requests to start down to 44), and every part shows the same copy, so a change shows everywhere at once.
 - A tap on the wall in the moment it opens no longer counts as a double tap (which started the photo frame).
 - **Updated:** the libraries the board is built with, to their latest fixes.
+- Security: the lint tools' copy of minimatch is updated past a slow pattern bug. It isn't part of the board itself.
 - **Fixed:** changing or deleting a repeating event from a Google calendar in Home Assistant said "bad event".
   "Just this one" now works: a plain event takes its place and that day's repeat is deleted. Deleting one repeat
   or the whole event works. Changing the whole repeating event isn't possible from the board in Google's calendars
