@@ -135,6 +135,8 @@
    ------------------------------------------------------------------------- */
 .sheet.setpop {
   width: min(1100px, 100%);
+  height: 780px;
+  height: min(780px, calc(100vh - 32px));
   height: min(780px, calc(100dvh - 32px));
   overflow: hidden;
   padding-bottom: 10px;

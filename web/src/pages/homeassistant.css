@@ -1,6 +1,7 @@
 /* 🏠 Home Assistant: the dashboard fills the page under its title (clear of the cork or tab bar: shell.css) */
 .page#home-assistant {
   max-width: none;
+  height: 100vh;
   height: 100dvh;
   box-sizing: border-box;
   display: flex;

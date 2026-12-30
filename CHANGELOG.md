@@ -60,6 +60,10 @@ one also appear on the GitHub Releases page. Versions follow [semantic versionin
   (Home Assistant can't re-make its repeat rule), and the board now says so.
 - **Fixed:** opening an existing event on a tablet no longer puts the cursor in its title, so the keyboard doesn't
   pop up over the event just to look at it. Adding a new event still starts in the title.
+- **Fixed:** on older tablets and wall displays (Android 8, Silk on an Echo Show) a card that was taller than the
+  screen ran off the bottom and couldn't be scrolled, so Save was out of reach. Cards now fit older browsers too
+  (including Chrome < 79), show a scrollbar so it's clear they scroll, and the event card keeps Save and Cancel
+  in view.
 
 ## 1.6.2 — The Docker image and the Home Assistant app
 1.6.1 for Docker and Home Assistant: their image for 1.6.1 failed to build, so they stayed on 1.6.0. Nothing you

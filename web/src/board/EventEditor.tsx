@@ -36,6 +36,9 @@
  1.7.0     2026-12-30   bear      Opening an existing event doesn't put the
                         claude    cursor in its title (a touch screen's
                                   keyboard covered the event).
+
+ 1.7.0     2026-12-30   bear      Save and Cancel stay in view on a short
+                        claude    screen (the card's pinned bottom row).
 ===============================================================================
 */
 
@@ -281,7 +284,7 @@ export function EventEditor({
         <div className="err" role="alert">
           {err}
         </div>
-        <div className="actions">
+        <div className="actions sfoot">
           {ev?.ref && (
             <Btn kind="warn" className="left" disabled={busy} onClick={remove} id="evDelete">
               Delete
