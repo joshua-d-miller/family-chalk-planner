@@ -2,9 +2,9 @@
 ===============================================================================
  Family Chalk Planner | Tests | Browser | events.spec.ts
 ===============================================================================
- Version:   0.13.0
+ Version:   1.6.3
  Author:    Joshua D. Miller, Colby Way, Claude
- Updated:   2026-11-07
+ Updated:   2026-12-30
 
  Purpose:
      Events on the tablet: add one, see it on its day, tap the day for the
@@ -26,6 +26,9 @@
                                   The new screens take over: /, /edit and
                                   /chores are the React board; the old one
                                   stays at /classic.
+
+ 1.6.3    2026-12-30   bear      Adding an event focuses the title; opening
+                        claude    an existing one doesn't.
 ===============================================================================
 */
 
@@ -39,6 +42,7 @@ test('add, open from the day list, change and delete an event', async ({ as }) =
   // an empty day goes straight to Add; this one may have events, so use the button
   await page.locator('#addBtn').click();
   await expect(page.locator('#evSheet')).toBeVisible();
+  await expect(page.locator('#evTitle')).toBeFocused(); // a new event: ready to type
   await page.locator('#evTitle').fill('Dentist for Nora');
   await page.locator('#evDate').fill(date);
   await page.locator('#evTime').fill('15:30');
@@ -54,6 +58,7 @@ test('add, open from the day list, change and delete an event', async ({ as }) =
   await page.locator('#dayView .daylist button', { hasText: 'Dentist for Nora' }).click();
   await expect(page.locator('#evSheet')).toBeVisible();
   await expect(page.locator('#evSheet h3')).toHaveText('Change this event');
+  await expect(page.locator('#evTitle')).not.toBeFocused(); // no cursor: a touch screen's keyboard would cover the event
   await page.locator('#evTitle').fill('Dentist for Nora and Theo');
   await page.locator('#evSave').click();
   await expect(day(page, date)).toContainText('Dentist for Nora and Theo');

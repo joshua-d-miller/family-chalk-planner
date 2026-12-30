@@ -58,6 +58,8 @@ one also appear on the GitHub Releases page. Versions follow [semantic versionin
   "Just this one" now works: a plain event takes its place and that day's repeat is deleted. Deleting one repeat
   or the whole event works. Changing the whole repeating event isn't possible from the board in Google's calendars
   (Home Assistant can't re-make its repeat rule), and the board now says so.
+- **Fixed:** opening an existing event on a tablet no longer puts the cursor in its title, so the keyboard doesn't
+  pop up over the event just to look at it. Adding a new event still starts in the title.
 
 ## 1.6.2 — The Docker image and the Home Assistant app
 1.6.1 for Docker and Home Assistant: their image for 1.6.1 failed to build, so they stayed on 1.6.0. Nothing you
