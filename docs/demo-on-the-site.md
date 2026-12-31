@@ -23,8 +23,10 @@ uploads.
 
 - The board's repository is public, so the workflow's own token is enough to download.
 - `gh release download` with no tag takes the newest release, so the site shows the newest board after its
-  next build. To update it right away when a release comes out, run the site's workflow by hand
-  (Actions → its workflow → Run workflow), or add a `schedule:` to it.
+  next build. The site builds every night, and the Release workflow starts its build as soon as a release
+  is published if the board's repository has the secret `SITE_REPO_TOKEN`: a fine-grained token for the
+  site's repository only, with **Actions: Read and write**. Without it, run the site's workflow by hand
+  (Actions → its workflow → Run workflow) or wait for the nightly build.
 - The demo's files sit at the top of `demo.zip` (`index.html`, `worker.js`, `edit/`, `admin/`...), so
   they unpack straight into the `demo/` folder.
 - The project page beside it (`/projects/family-chalk-planner/`) is where the demo's **Install your own**

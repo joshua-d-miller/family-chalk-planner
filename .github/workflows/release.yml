@@ -100,6 +100,15 @@ jobs:
         # (with the browser demo, for the project's site: docs/demo-on-the-site.md; skipped when an earlier
         # attempt of this run published it, so "Re-run failed jobs" can finish the image)
         run: gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" demo.zip --title "$TAG" --notes-file notes.md --verify-tag
+      # The project's site reads the newest release's version and demo.zip when it builds, which it does
+      # every night; with a token that may run its workflows (secret SITE_REPO_TOKEN), it rebuilds now
+      - name: Tell the project's site
+        env:
+          GH_TOKEN: ${{ secrets.SITE_REPO_TOKEN }}
+        run: |
+          [ -n "$GH_TOKEN" ] || { echo "No SITE_REPO_TOKEN: the site picks this release up on its nightly build"; exit 0; }
+          gh api "repos/${{ github.repository_owner }}/joshua-d-miller.github.io/actions/workflows/pages.yml/dispatches" -f ref=main \
+            || echo "::warning::Couldn't start the site's build; it picks this release up on its nightly build"
       # Docker's actions are pinned to the exact commit (the comment is the version it was), so a moved
       # tag can never change what runs with the token that publishes the image. GitHub's own actions
       # (actions/*, github/*) keep their version tags. Dependabot updates both.
