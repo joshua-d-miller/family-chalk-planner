@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | Board | MinimalPanel.tsx
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-12-15
- Updated:   2026-12-15
+ Updated:   2026-12-24
 
  Purpose:
      ▤ Minimal (an idea from Jon Schiavi): what's under the month on a
@@ -24,15 +24,28 @@
  -------   ----------   -------   --------------------------------------------
  1.6.0    2026-12-15   joshua    New file.
                         claude
+
+ 1.7.0     2026-12-23   joshua    🙋 Faces on events, and a swipe to give one
+                        claude    out; ⚠️ clashes.
+
+ 1.7.0     2026-12-23   joshua    📋 Mine | Everyone on a phone's List.
+                        claude
+ 1.7.0     2026-12-24   joshua    The chores counted from shared/chores.ts, so
+                        claude    the wall doesn't download the chores page to
+                                  start.
 ===============================================================================
 */
 
+// 📋 Mine: loaded once it's picked (the wall never needs it)
+const RundownList = lazy(() => import('../pages/Rundown.tsx').then(m => ({ default: m.RundownList })));
+import { lazy, Suspense, useRef, useState } from 'react';
+import { ClashMark, FaceDot, TakeSheet, useTaking } from './Taking.tsx';
 import type { ChoresView } from '../../../shared/chores.ts';
 import { locale } from '../../../shared/i18n.ts';
 import type { Meals } from '../../../shared/lists.ts';
 import { post } from '../lib/api.ts';
 import { useLive } from '../lib/live.ts';
-import { entries } from '../pages/Chores.tsx';
+import { entries } from '../../../shared/chores.ts';
 import { readable } from './color.ts';
 import { addDays } from './Month.tsx';
 import type { BoardEvent } from './Month.tsx';
@@ -47,6 +60,7 @@ export const eventsOn = (events: BoardEvent[], ds: string) =>
     .sort((a, b) => Number(!a.allDay) - Number(!b.allDay) || (a.hm || '').localeCompare(b.hm || ''));
 
 type Props = {
+  taking?: ReturnType<typeof useTaking>; // 🙋 (one lookup for the whole list)
   events: BoardEvent[];
   today: string;
   bg: number; // the board's background, for readable colors
@@ -56,6 +70,11 @@ type Props = {
 
 function DayList({ ds, label, p }: { ds: string; label: string; p: Props }) {
   const list = eventsOn(p.events, ds);
+  // 🙋 a swipe to the left on an event: who's taking it (its card has the button too)
+  const [take, setTake] = useState<BoardEvent | null>(null);
+  const swipe = useRef<{ x: number; y: number; done?: boolean } | null>(null);
+  const can = (e: BoardEvent) => !!(p.taking?.canGive && e.uid);
+  const clash = p.taking?.clashIn(list);
   return (
     <section className="mday">
       <h3 className="chalk" onClick={p.onDay && (() => p.onDay!(ds))}>
@@ -66,22 +85,41 @@ function DayList({ ds, label, p }: { ds: string; label: string; p: Props }) {
         {list.map((e, i) => {
           const c = e.color || e.calColor;
           return (
-            <li key={i} onClick={p.onEvent && (() => p.onEvent!(e))}>
+            <li
+              key={i}
+              onPointerDown={ev => (swipe.current = { x: ev.clientX, y: ev.clientY })}
+              onPointerUp={ev => {
+                const s = swipe.current;
+                if (s && can(e) && s.x - ev.clientX > 50 && Math.abs(ev.clientY - s.y) < 30) {
+                  ev.stopPropagation(); // the event's, not a swipe to the next page
+                  s.done = true;
+                  setTake(e);
+                }
+              }}
+              onClick={() => {
+                if (swipe.current?.done) return void (swipe.current = null); // (that was a swipe)
+                p.onEvent?.(e);
+              }}
+            >
               <span className="mt">{e.allDay || e.holiday ? '' : e.time}</span>
               <span className="mdot" style={{ background: c ? readable(c, p.bg) : 'currentColor' }} />
               <span className="mtt" translate={e.holiday ? undefined : 'no'}>
                 {e.holiday ? `${e.icon} ${e.title}` : e.title}
               </span>
+              {p.taking && <FaceDot face={p.taking.faceOf(e)} />}
+              {clash && <ClashMark on={clash(e)} />}
             </li>
           );
         })}
       </ul>
+      {take && <TakeSheet ev={take} title={take.title} onClose={() => setTake(null)} />}
     </section>
   );
 }
 
 // the panel under (or beside) the month
-export function MinimalPanel(p: Props) {
+export function MinimalPanel(p0: Props) {
+  const p = { ...p0, taking: useTaking() };
   const chores = useLive<ChoresView>('api/chores', ['chores']);
   const meals = useLive<Meals>('api/meals', ['meals']).data?.items || [];
   const d = chores.data;
@@ -161,7 +199,8 @@ export function MinimalPanel(p: Props) {
 }
 
 // the phone's List: today, then the next 14 days that have something
-export function Agenda(p0: Props) {
+export function Agenda(p1: Props) {
+  const p0 = { ...p1, taking: useTaking() };
   // (the month's grid ends with its last week: the next month's, for the days after)
   const next = addDays(p0.today.slice(0, 8) + '28', 7).slice(0, 7);
   const more = useLive<{ events?: BoardEvent[] }>('api/month?ym=' + next, ['calendar']).data?.events || [];
@@ -184,11 +223,38 @@ export function Agenda(p0: Props) {
             day: 'numeric',
             timeZone: 'UTC'
           });
+  // 📋 Mine: the rundown of whoever is signed in (once they've said who they are)
+  const me = p0.taking.me;
+  const [mine, setMine] = useState(() => localStorage.getItem('chalk.listMine') === '1');
+  const pickMine = (v: boolean) => {
+    setMine(v);
+    localStorage.setItem('chalk.listMine', v ? '1' : '0');
+  };
   return (
     <div className="agenda" id="agenda">
-      {days.map((ds, i) => (
-        <DayList key={ds} ds={ds} label={label(ds, i)} p={p} />
-      ))}
+      {me && (
+        <div className="segs" role="radiogroup" aria-label="Whose">
+          {[true, false].map(v => (
+            <button
+              key={String(v)}
+              type="button"
+              role="radio"
+              aria-checked={v === mine}
+              className={'seg' + (v === mine ? ' on' : '')}
+              onClick={() => pickMine(v)}
+            >
+              {v ? 'Mine' : 'Everyone'}
+            </button>
+          ))}
+        </div>
+      )}
+      {me && mine ? (
+        <Suspense fallback={null}>
+          <RundownList person={me} events={p.events} today={p.today} />
+        </Suspense>
+      ) : (
+        days.map((ds, i) => <DayList key={ds} ds={ds} label={label(ds, i)} p={p} />)
+      )}
     </div>
   );
 }

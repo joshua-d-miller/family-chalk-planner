@@ -4,6 +4,68 @@ What changed in each release. `deploy/update.sh` installs the newest release; th
 one also appear on the GitHub Releases page. Versions follow [semantic versioning](https://semver.org/)
 (while below 1.0, a new minor version can change how things work).
 
+## 1.7.0 — Sharing the load
+- **New: Home Assistant from any install.** A board in Docker or installed by hand connects to Home Assistant with
+  its address and a long-lived token (admin console → ⚙️ Board → 🏠 Home Assistant): its calendars, to-do lists,
+  alerts, motion sensors and turning screens off, as the Home Assistant app has. Signing in stays the board's own.
+  Check connections says whether it's reached, and why not.
+- **New: switch to Home Assistant's calendars, and back.** A board that already reads iCloud or Google, connected
+  to a Home Assistant with the same calendars, offers to use Home Assistant's copies (found by their events, whatever
+  they're called there). Your own account is kept, switched off, with **↩︎ Switch back**.
+- **New: 🛒 Shopping list.** One list for the family, on every screen and phone. Each meal remembers its
+  ingredients by name, and the meal plan adds them to the list, leaving out what's there and what 🥫 Pantry has.
+  What's ticked off at the store can go in the pantry. Each thing can say how much, and the list is grouped by
+  aisle (the board remembers each thing's aisle). It can be a page in the Notes column, or a button on the strip.
+  With Home Assistant, one of its to-do lists is the list (never two copies).
+- **New: 🎒 Packed lunches.** On the 🍎 School lunch page, the next school days with a line per kid, beside their
+  school menu: what goes in it, and who's packing it only if someone chooses (else it's "to pack" for whoever gets
+  to it). Tick it packed, or pack one the same as last time in one tap. Days off school are left out. What's
+  still to pack goes on the shopping list in one tap.
+- **New: 🙋 Who's taking what.** Any grown-up gives an event to someone, or takes it: **🙋 Who's taking it?** on the
+  event, or a swipe to the left in a phone's list. Their face goes on the event (on the board, the phone and the
+  printed month); the event keeps its own color. A repeating one is given just this once or every time. Nobody has
+  to take anything. With Home Assistant, a message goes to their phone, and each evening what's theirs tomorrow.
+- **New: 📋 My rundown.** What's yours today and the next few days (your events, your chores, the lunches still to
+  pack) with everyone else's under it, lighter. On a tablet it's a page with a tab per grown-up; on a phone, **Mine**
+  in the List. Say who you are once in ⚙️ Settings → 🙋 I'm….
+- **New: ⚠️ two at once.** One person's two events at the same time (their name in it, or given to them) are
+  marked on the day, the phone's List and the rundown. Never a pop-up.
+- **New: 🦷 Due for.** Check-ups that come round (the dentist every 6 months), on the Reminders page: when none is
+  on the calendar in that time, it says so there and in the Notes column. Nothing is booked by itself.
+- **New: 📅 Just the month.** One tick in ⚙️ Settings → This screen takes the month's Notes column off that screen
+  (for the wall: 📺 Screens → 🗒️ Notes on the month → Off (just the month)).
+- **New: ⏲️ practice timers.** A timer with a kid's name on it ("Piano, 20 min") puts a piece in their jar when it
+  runs out.
+- **New: 📚 Reading.** Each book a kid reads is a small book on their shelf (a page of its own, and on 🌟 My day). A
+  kid's tablet adds to its own.
+- **New: ⭐ stickers they earn.** A routine finished 7 days in a row gives the kid a star sticker of their own.
+- **New: 😄 joke of the day.** A Notes column page: a joke one day, a question for the family the next, in English
+  or Spanish, shipped with the board.
+- The admin console can give a screen the 🛒 shopping list page in its Notes column too.
+- **New: 🎀 the board decorates itself** (off unless turned on in 🎨 Style). The week before a holiday with a
+  ready-made border, that border and a few of its pictures go up, and come down after; birthdays too, if picked.
+  Never in your drawings, never over a border you set, and one tap takes them down for that holiday.
+- **The wall downloads less to start** (498 KB down to 435): Settings and the chores and reminders pages come
+  only when they're opened. Settings is fetched as the ☰ menu opens, so it still opens without a wait.
+- **Screens start faster:** the board's surfaces (chalk dust, wear, the seasonal patterns) are pictures made
+  ahead of time, not painted each time a screen starts, which took most of a second on a tablet. They look
+  the same, and as sharp as before on every screen (a 4K wall or a phone gets a sharper set).
+- **Fewer trips to the board:** a screen asks for each thing once, however many parts of it show it (about 60
+  requests to start down to 44), and every part shows the same copy, so a change shows everywhere at once.
+- A tap on the wall in the moment it opens no longer counts as a double tap (which started the photo frame).
+- **Updated:** the libraries the board is built with, to their latest fixes.
+- Security: the lint tools' copy of minimatch is updated past a slow pattern bug. It isn't part of the board itself.
+- **Fixed:** changing or deleting a repeating event from a Google calendar in Home Assistant said "bad event".
+  "Just this one" now works: a plain event takes its place and that day's repeat is deleted. Deleting one repeat
+  or the whole event works. Changing the whole repeating event isn't possible from the board in Google's calendars
+  (Home Assistant can't re-make its repeat rule), and the board now says so.
+- **Fixed:** opening an existing event on a tablet no longer puts the cursor in its title, so the keyboard doesn't
+  pop up over the event just to look at it. Adding a new event still starts in the title.
+- **Fixed:** on older tablets and wall displays (Android 8, Silk on an Echo Show) a card that was taller than the
+  screen ran off the bottom and couldn't be scrolled, so Save was out of reach. Cards now fit older browsers too
+  (including Chrome < 79), show a scrollbar so it's clear they scroll, and the event card keeps Save and Cancel
+  in view.
+
 ## 1.6.2 — The Docker image and the Home Assistant app
 1.6.1 for Docker and Home Assistant: their image for 1.6.1 failed to build, so they stayed on 1.6.0. Nothing you
 do on the board changes, and a board updated with `deploy/update.sh` has had 1.6.1 already.

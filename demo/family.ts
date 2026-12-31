@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Demo | family.ts
 ===============================================================================
- Version:   1.5.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-12-07
- Updated:   2026-12-07
+ Updated:   2026-12-23
 
  Purpose:
      The sample family (the Millers: Mom, Dad, Lily and Sam), put on a new
@@ -20,6 +20,11 @@
  -------   ----------   -------   --------------------------------------------
  1.5.0     2026-12-07   joshua    New file.
                         claude
+
+ 1.7.0     2026-12-23   joshua    A shopping list, the meals' ingredients
+                        claude    and packed lunches; 🦷 check-ups due; 📚
+                                  books read; 🎀 the board decorating
+                                  itself.
 ===============================================================================
 */
 
@@ -175,6 +180,36 @@ export async function seedFamily(board: DemoBoard, today: string): Promise<void>
     { name: 'Peas', loc: 'freezer' }
   ])
     await post('/api/pantry/item', { item });
+  // 🛒 what the tacos and the soup need, and what's on the list already
+  await post('/api/meals/ingredients', { meal: 'Tacos', items: ['Tortillas', 'Ground beef', 'Cheese', 'Salsa'] });
+  await post('/api/meals/ingredients', {
+    meal: 'Chicken soup',
+    items: ['Chicken', 'Carrots', 'Celery', 'Egg noodles']
+  });
+  for (const name of ['Bananas', 'Coffee', 'Tortillas']) await post('/api/shopping/item', { name });
+  // 🎒 the next school day's packed lunches: Lily's, with Dad packing it; Sam's, to pack by whoever gets to it
+  let school = today;
+  while ([0, 6].includes(new Date(school + 'T12:00:00Z').getUTCDay())) school = addDays(school, 1);
+  await post('/api/packed', {
+    kid: 'lily',
+    date: school,
+    items: ['Turkey wrap', 'Grapes', 'Cheese stick'],
+    who: 'dad'
+  });
+  await post('/api/packed', { kid: 'sam', date: school, items: ['PB&J', 'Apple', 'Pretzels'] });
+  // 🎀 the board decorates itself for the holidays and birthdays (off on a real board until turned on)
+  await post('/api/decorate', { on: true, birthdays: true });
+  // 📚 a few books on each shelf
+  for (const [kid, title] of [
+    ['sam', 'Dog Man'],
+    ['lily', 'The Very Hungry Caterpillar'],
+    ['sam', 'Charlotte’s Web'],
+    ['lily', 'Where the Wild Things Are']
+  ])
+    await post('/api/books', { kid, title });
+  // 🦷 the dentist, due (nothing on the sample calendar), and haircuts every 6 weeks
+  await post('/api/duefor', { title: 'Dentist', words: 'dentist, dental', every: 6, unit: 'months' });
+  await post('/api/duefor', { title: 'Haircuts', words: 'haircut', every: 6, unit: 'weeks' });
   await post('/api/chalknotes', { text: 'Sam: great job on your spelling test! ⭐' });
   // a sticker Lily drew (a rocket), kept on her tablet
   await post('/api/kids/drawings', {

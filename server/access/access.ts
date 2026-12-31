@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Server | Access | access.ts
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Jon Schiavi, Claude
  Created:   2026-11-06
- Updated:   2026-12-15
+ Updated:   2026-12-23
 
  Purpose:
      Who may do what.
@@ -179,6 +179,22 @@
 
  1.6.0    2026-12-15   joshua    /minimal is a family screen's own.
                         claude
+
+ 1.7.0     2026-12-23   joshua    Home Assistant's people and their roles stay
+                        claude    the app's, on a board connected by token too.
+
+ 1.7.0     2026-12-23   joshua    The shopping list.
+                        claude
+
+ 1.7.0     2026-12-23   joshua    Packed lunches.
+                        claude
+
+ 1.7.0     2026-12-23   joshua    Who's taking what.
+                        claude
+
+ 1.7.0     2026-12-23   joshua    🛒 How much and aisles; 🦷 due for; 📚
+                        claude    the reading log (a kid's tablet its own,
+                                  and its page); 🎀 a holiday taken down.
 ===============================================================================
 */
 
@@ -660,7 +676,7 @@ export function setup(
   const CSP_APP =
     "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; media-src 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; base-uri 'self'";
   const APP_PATHS =
-    /^\/(|edit|week|outlook|chores|myday|note|settings|meals|lunch|home-assistant|reminders|timers|pantry|jars|albums|stickers|next\/[a-z-]+)$/; // (every page: test/smoke.test.ts)
+    /^\/(|edit|week|outlook|chores|myday|note|settings|meals|lunch|home-assistant|reminders|timers|pantry|shopping|rundown|reading|jars|albums|stickers|next\/[a-z-]+)$/; // (every page: test/smoke.test.ts)
   // 🏠 the Home Assistant page: the one other site shown inside the pages, the address the admin gave
   const appCsp = () => {
     const ha = haOrigin(kv);
@@ -774,6 +790,7 @@ export function setup(
     '/art/delete',
     '/art/undo',
     '/theme',
+    '/decorate', // 🎀 the board decorating itself, part of the board style (server/decorate.ts)
     '/styles', // the styles saved by name
     '/meta',
     '/photos/settings',
@@ -795,6 +812,21 @@ export function setup(
     '/pantry',
     '/pantry/item',
     '/pantry/item/delete',
+    '/shopping/item', // 🛒 the shopping list (server/shopping.ts)
+    '/shopping/check',
+    '/shopping/change', // how much, its aisle
+    '/shopping/clear',
+    '/shopping/from-meals',
+    '/meals/ingredients',
+    '/books', // 📚 the reading log (server/books.ts)
+    '/decorate/down',
+    '/books/delete',
+    '/duefor', // 🦷 check-ups that come round (server/duefor.ts)
+    '/duefor/delete',
+    '/packed', // 🎒 packed lunches (server/packed.ts)
+    '/packed/check',
+    '/packed/shop',
+    '/taking', // 🙋 who's taking an event (server/taking.ts)
     '/right-pages',
     '/favorites', // a view-only screen (the wall) has no strip, so it never sends any
     '/notesbottom', // (the wall's is set in the admin console)
@@ -863,6 +895,7 @@ export function setup(
     const have = rankOf(req);
     if (have >= need) return next();
     if (write && at === '/chores/check' && kidOf(req)) return next(); // a kid's tablet: only their own (checked in the route)
+    if (write && (at === '/books' || at === '/books/delete') && kidOf(req)) return next(); // (their own shelf: books.ts)
     // a kid's tablet: a sticker of its own (it waits for a grown-up), and deleting its own (server/kids.ts)
     if (write && (at === '/kids/drawings' || /^\/kids\/drawings\/[a-z0-9]{12}\/delete$/.test(at)) && kidOf(req))
       return next();
@@ -971,7 +1004,7 @@ export function setup(
   // login, the role each has on the board (its admins are always admins),  //
   // and the role for anyone not set yet.                                    //
   app.get('/api/ha/people', async (_req, res) => {
-    if (!ha) return res.status(404).json({ error: 'Only as the Home Assistant app' });
+    if (!ha || !haApp()) return res.status(404).json({ error: 'Only as the Home Assistant app' });
     try {
       const roles = haRoles();
       res.json({
@@ -988,7 +1021,7 @@ export function setup(
     }
   });
   app.post('/api/ha/people', (req, res) => {
-    if (!ha) return res.status(404).json({ error: 'Only as the Home Assistant app' });
+    if (!ha || !haApp()) return res.status(404).json({ error: 'Only as the Home Assistant app' });
     const b = req.body || {};
     const ok = (r: unknown): r is HaRole => typeof r === 'string' && r in RANK;
     if (b.default !== undefined) {

@@ -328,6 +328,16 @@ button:disabled{opacity:.5;cursor:default}
           <label for="bfGred">Sign-in return address (optional, HTTPS setups only — see the guide)</label><input id="bfGred" data-k="GOOGLE_REDIRECT_URI" autocomplete="off" spellcheck="false" placeholder="https://board.example/oauth/google/callback">
         </div>
       </div>
+      <div class="card" id="bfHaCard" hidden>
+        <h2>🏠 Home Assistant</h2>
+        <p class="dim">Connect the board to your Home Assistant for its calendars, to-do lists, alerts, motion sensors and turning screens off. Signing in stays the board’s own. In Home Assistant: your profile → Security → <b>Long-lived access tokens</b> → Create token, and paste it here.</p>
+        <div class="row">
+          <div><label for="bfHaUrl">Home Assistant address</label><input id="bfHaUrl" data-k="HA_URL" autocomplete="off" spellcheck="false" placeholder="http://homeassistant.local:8123"></div>
+          <div><label for="bfHaToken">Long-lived access token</label><input id="bfHaToken" type="password" data-k="HA_TOKEN" autocomplete="new-password"></div>
+        </div>
+        <div id="bfHaSwitch" hidden></div>
+        <div class="err" id="bfHaErr"></div>
+      </div>
       <div class="card" id="bfTodoCard" hidden>
         <h2>Home Assistant to-do lists</h2>
         <p class="dim">Shown on the Chores page under the board’s own chores, and ticked off from there (Shopping List, Local To-do, Google Tasks…). Home Assistant keeps them.</p>
@@ -335,6 +345,8 @@ button:disabled{opacity:.5;cursor:default}
         <div class="list" id="bfTodos"></div>
         <div class="err" id="bfTodoErr"></div>
         <input type="hidden" id="bfTodoVal" data-k="HA_TODO_LISTS">
+        <div style="margin-top:12px"><label for="bfShop">🛒 The shopping list</label><select id="bfShop" data-k="HA_SHOPPING_LIST"><option value="">The board’s own list</option></select></div>
+        <p class="dim">A Home Assistant list picked here is the board’s shopping list: Home Assistant keeps it, and the board keeps no copy.</p>
       </div>
       <div class="card" id="bfAlertCard" hidden>
         <h2>Home Assistant alerts</h2>
@@ -349,6 +361,15 @@ button:disabled{opacity:.5;cursor:default}
         <div class="actions" id="bfAlertAddBtns" hidden><button id="bfAlertAddBtn">+ Add alert</button></div>
         <div class="err" id="bfAlertErr"></div>
         <input type="hidden" id="bfAlertVal" data-k="HA_ALERTS">
+      </div>
+      <div class="card" id="bfNotifyCard" hidden>
+        <h2>🙋 Messages to phones</h2>
+        <p class="dim">A message to a grown-up’s phone (its Home Assistant app) when they’re given an event with 🙋 Who’s taking it?, and each evening what’s theirs tomorrow. Nothing goes out between 9pm and 7am: it waits until 7 in the morning.</p>
+        <div class="actions" style="margin-top:4px"><button id="bfNotifyList">List the phones</button></div>
+        <div class="list" id="bfNotifies"></div>
+        <div style="margin-top:12px"><label for="bfTomorrow">Tomorrow’s events, at</label><select id="bfTomorrow" data-k="TOMORROW_AT"><option value="">(default: 6pm)</option><option value="16:00">4pm</option><option value="17:00">5pm</option><option value="18:00">6pm</option><option value="19:00">7pm</option><option value="20:00">8pm</option><option value="off">Never</option></select></div>
+        <div class="err" id="bfNotifyErr"></div>
+        <input type="hidden" id="bfNotifyVal" data-k="HA_NOTIFY">
       </div>
       <div class="card">
         <h2>Calendar links</h2>
@@ -751,6 +772,13 @@ button:disabled{opacity:.5;cursor:default}
       });
       line.appendChild(cb); line.appendChild(nm); it.appendChild(line); box.appendChild(it);
     });
+    // 🛒 the shopping list: any of them (the one picked before stays listed)
+    var shop = $('bfShop'), was = shop.value;
+    while (shop.options.length > 1) shop.remove(1);
+    var lists = (todoAvail || []).slice();
+    if (was && !lists.some(function (l) { return l.id === was; })) lists.push({ id: was, name: was });
+    lists.forEach(function (l) { shop.appendChild(new Option(l.name, l.id)); });
+    shop.value = was;
     if (!all.length) box.appendChild(el('div', 'dim', todoAvail ? 'Home Assistant has no to-do lists yet (Settings → Devices & services → Add integration → Local To-do).' : 'Press “List Home Assistant’s to-do lists” to choose.'));
   }
   $('bfTodoList').addEventListener('click', function () {
@@ -787,6 +815,40 @@ button:disabled{opacity:.5;cursor:default}
     all.push({ entity: $('bfAlertEnt').value, state: state, text: text });
     setJson('bfAlertVal', all); $('bfAlertState').value = $('bfAlertText').value = ''; drawAlerts();
   });
+  // 🙋 a phone for each grown-up: messages when they're given an event (server/notify.ts)
+  var notifyAvail = null;
+  function drawNotify() {
+    var box = $('bfNotifies'); box.innerHTML = '';
+    var chosen = jsonVal('bfNotifyVal');
+    if (!notifyAvail) {
+      chosen.forEach(function (c) { box.appendChild(el('div', 'dim', c.person + ': ' + c.service)); });
+      box.appendChild(el('div', 'dim', 'Press “List the phones” to choose.'));
+      return;
+    }
+    if (!notifyAvail.people.length) box.appendChild(el('div', 'dim', 'Add the family (the grown-ups too) on the board first: 🧹 Chores → ✎ Change the list.'));
+    notifyAvail.people.forEach(function (p) {
+      var it = el('div', 'item'), line = el('div', 'line');
+      var lb = el('label', null, p.name); lb.htmlFor = 'bfNotify-' + p.id; lb.style.cssText = 'flex:1 1 120px';
+      var sel = el('select'); sel.id = 'bfNotify-' + p.id; sel.style.cssText = 'flex:2 1 200px';
+      sel.appendChild(new Option('No messages', ''));
+      var was = (chosen.filter(function (c) { return c.person === p.id; })[0] || {}).service || '';
+      var all = notifyAvail.services.slice();
+      if (was && all.indexOf(was) < 0) all.push(was);
+      all.forEach(function (s) { sel.appendChild(new Option('notify.' + s, s)); });
+      sel.value = was;
+      sel.addEventListener('change', function () {
+        var a = jsonVal('bfNotifyVal').filter(function (c) { return c.person !== p.id; });
+        if (sel.value) a.push({ person: p.id, service: sel.value });
+        setJson('bfNotifyVal', a);
+      });
+      line.appendChild(lb); line.appendChild(sel); it.appendChild(line); box.appendChild(it);
+    });
+  }
+  $('bfNotifyList').addEventListener('click', function () {
+    $('bfNotifyErr').textContent = '';
+    busy($('bfNotifyList'), api('api/board-settings/ha-notify')).then(function (r) { notifyAvail = r; drawNotify(); })
+      .catch(function (e) { $('bfNotifyErr').textContent = e.message; });
+  });
   function loadBoard() {
     api('api/board-settings').then(function (d) {
       bf.data = d; var F = d.fields;
@@ -796,6 +858,8 @@ button:disabled{opacity:.5;cursor:default}
       }
       var ima = F.IMMICH_ALBUM && F.IMMICH_ALBUM.value, ims = $('bfImAlbum');   // an album picked before: keep it listed
       if (ima && !Array.prototype.some.call(ims.options, function (o) { return o.value === ima; })) ims.appendChild(new Option('Album: ' + ima, ima));
+      var shp = F.HA_SHOPPING_LIST && F.HA_SHOPPING_LIST.value;   // the shopping list picked before: keep it listed
+      if (shp && !Array.prototype.some.call($('bfShop').options, function (o) { return o.value === shp; })) $('bfShop').appendChild(new Option(shp, shp));
       Array.prototype.forEach.call(document.querySelectorAll('#tBoard [data-k]'), function (inp) {
         var f = F[inp.dataset.k]; if (!f) return;
         delete inp.dataset.typed;   // (what was typed is saved now: a password manager's fill later isn't typing)
@@ -814,6 +878,9 @@ button:disabled{opacity:.5;cursor:default}
       haAvail = null; drawHa();
       $('bfTodoCard').hidden = !d.homeAssistant; todoAvail = null; drawTodos();
       $('bfAlertCard').hidden = !d.homeAssistant; alertAvail = null; drawAlerts();
+      $('bfNotifyCard').hidden = !d.homeAssistant; notifyAvail = null; drawNotify();
+      $('bfHaCard').hidden = !!d.haApp;
+      drawHaSwitch(d.homeAssistant && !d.haApp);
       bfSetProv(bfDefaultProv());
       bfPhotoShow();
       if ($('bfPick').value === 'picked') bfPickLoad().catch(function () {});
@@ -975,6 +1042,36 @@ button:disabled{opacity:.5;cursor:default}
     ['keydown', 'paste', 'drop', 'cut'].forEach(function (ev) { inp.addEventListener(ev, function () { inp.dataset.typed = '1'; }); });
   });
   $('bfSave').addEventListener('click', function () { saveBoard().catch(function () {}); });
+
+  // ---- connected after the fact: Home Assistant's copies of the board's calendars, and switching back ----
+  function drawHaSwitch(on) {
+    var box = $('bfHaSwitch'); box.innerHTML = ''; box.hidden = !on; $('bfHaErr').textContent = '';
+    if (!on) return;
+    api('api/board-settings/ha-switch').then(function (r) {
+      var restarted = function () { $('bfHaErr').innerHTML = ''; $('bfHaErr').appendChild(el('span', 'ok', 'Saved. Restarting the board…')); setTimeout(loadBoard, 6000); };
+      if (r.before) {
+        box.appendChild(el('p', 'dim', 'The board reads Home Assistant’s calendars. Your own calendar account is kept, switched off.'));
+        var back = el('button', '', '↩︎ Switch back'); back.id = 'bfHaBack';
+        back.addEventListener('click', function () { busy(back, api('api/board-settings/ha-switch-back', {})).then(restarted, function (e) { $('bfHaErr').textContent = e.message; }); });
+        box.appendChild(back);
+        return;
+      }
+      var found = r.pairs.filter(function (p) { return p.ha; });
+      if (!found.length) return;
+      box.appendChild(el('h3', '', 'Home Assistant has these calendars too'));
+      var list = el('ul', 'dim');
+      r.pairs.forEach(function (p) { list.appendChild(el('li', '', p.ha ? p.name + ' → ' + p.haName : p.name + ': not in Home Assistant, so it won’t show until you add it there')); });
+      box.appendChild(list);
+      box.appendChild(el('p', 'dim', 'Your own calendar account is kept, switched off, so you can switch back. Calendar links stay as they are.'));
+      var use = el('button', 'go', 'Use Home Assistant’s calendars'); use.id = 'bfHaUse';
+      use.addEventListener('click', function () {
+        var hasMain = found.some(function (p) { return p.board === 'main'; });
+        var cals = found.map(function (p, i) { return { id: p.ha, name: p.haName, color: PALETTE[i % PALETTE.length], main: hasMain ? p.board === 'main' : i === 0 }; });
+        busy(use, api('api/board-settings/ha-switch', { calendars: cals })).then(restarted, function (e) { $('bfHaErr').textContent = e.message; });
+      });
+      box.appendChild(use);
+    }).catch(function (e) { $('bfHaErr').textContent = e.message; });
+  }
   // save ⚙️ Board's fields; resolves once the board is running with them (or nothing changed)
   function saveBoard() {
     return new Promise(function (done, failed) {
@@ -1253,7 +1350,7 @@ button:disabled{opacity:.5;cursor:default}
   }
   // a screen's own Notes column on the month and the week: like the rest of the board, or its own (shown with its
   // pages and the bottom's switch, or off), the same as 🗒️ Notes on the screen itself
-  var NOTE_PAGES = { info: '🌤️ Weather', meals: '🍽️ Meals', jars: '🫙 Jars', upnext: '📅 Up next', today: '☀️ Today', reminders: '🔔 Reminders', chores: '🧹 Chores', timers: '⏲️ Timers', pantry: '🥫 Pantry', photos: '📷 Photos' };
+  var NOTE_PAGES = { info: '🌤️ Weather', meals: '🍽️ Meals', jars: '🫙 Jars', upnext: '📅 Up next', today: '☀️ Today', reminders: '🔔 Reminders', chores: '🧹 Chores', timers: '⏲️ Timers', pantry: '🥫 Pantry', shopping: '🛒 Shopping', photos: '📷 Photos', joke: '😄 Joke of the day' };
   function colLine(x, cur, boardNotes) {
     var wrap = el('div');
     ['month', 'week'].forEach(function (view) {
@@ -1261,7 +1358,7 @@ button:disabled{opacity:.5;cursor:default}
       var box = el('div', 'nbot'); box.id = 'nc-' + view + '-' + x.id;
       box.appendChild(el('span', 'dim', view === 'week' ? '🗒️ Notes on the week:' : '🗒️ Notes on the month:'));
       var sel = el('select'); sel.setAttribute('aria-label', 'Notes column on the ' + view + ' on ' + x.name);
-      [['', 'Like the rest of the board'], ['on', 'Its own'], ['off', 'Off']].forEach(function (p) {
+      [['', 'Like the rest of the board'], ['on', 'Its own'], ['off', view === 'month' ? 'Off (just the month)' : 'Off']].forEach(function (p) {
         var o = el('option', null, p[1]); o.value = p[0]; sel.appendChild(o);
       });
       box.appendChild(sel);

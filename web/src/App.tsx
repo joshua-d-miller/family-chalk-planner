@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | App.tsx
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-07
- Updated:   2026-12-13
+ Updated:   2026-12-24
 
  Purpose:
      Which page this is, and whether this screen may see it (else: sign
@@ -79,13 +79,22 @@
  1.6.0    2026-12-13   colby     📆 The 6 month outlook (Colby Way's).
                         joshua
                         claude
+
+ 1.7.0     2026-12-23   joshua    🛒 The shopping list; 📋 My rundown; 📚
+                        claude    Reading.
+ 1.7.0     2026-12-24   joshua    Settings is fetched when it's opened, like
+                        claude    the other pages.
+ 1.7.0     2026-12-24   joshua    The slate behind every page is a picture
+                        claude    painted ahead of time, not painted as the
+                                  screen starts.
 ===============================================================================
 */
 
 import { useEffect } from 'react';
 import type { ComponentType } from 'react';
 import { later } from './lib/later.tsx';
-import { paintSurface, surfaceOf } from './lib/surface.ts';
+import { surfaceOf } from './lib/surface.ts';
+import { surfaceBg } from './lib/surfaceBg.ts';
 import { RANK, kidOf, useWho } from './lib/who.ts';
 import { PAGES, homeHref } from './routes.ts';
 import { navigate, useHere } from './lib/nav.ts';
@@ -94,7 +103,6 @@ import { Shell, usePins } from './ui/Shell.tsx';
 import { pagesAfter, swipedFrom, useSwipePages } from './lib/swipePages.ts';
 import { SwipeDots } from './ui/SwipeDots.tsx';
 import { Board } from './board/Board.tsx';
-import { Settings } from './pages/Settings.tsx';
 import { SignIn } from './ui/SignIn.tsx';
 import { Pair } from './ui/Pair.tsx';
 import type { Who } from './lib/who.ts';
@@ -116,6 +124,9 @@ const LATER = {
   meals: later(() => import('./pages/Meals.tsx').then(m => m.Meals)),
   lunch: later(() => import('./pages/Lunch.tsx').then(m => m.Lunch)),
   pantry: later(() => import('./pages/Pantry.tsx').then(m => m.Pantry)),
+  shopping: later(() => import('./pages/Shopping.tsx').then(m => m.Shopping)),
+  rundown: later(() => import('./pages/Rundown.tsx').then(m => m.Rundown)),
+  reading: later(() => import('./pages/Reading.tsx').then(m => m.Reading)),
   reminders: later(() => import('./pages/Reminders.tsx').then(m => m.Reminders)),
   timers: later(() => import('./pages/Timers.tsx').then(m => m.Timers)),
   albums: later(() => import('./pages/Albums.tsx').then(m => m.Albums)),
@@ -143,22 +154,19 @@ const VIEWS: Record<string, Page> = {
   // the week: changes it where this screen may change the calendar
   week: p => <Board {...p} edit={(p.who?.rank || 0) >= RANK.family && !kidOf(p.who)} weekly />,
   ...LATER,
-  settings: Settings
+  settings: later(() => import('./pages/Settings.tsx').then(m => m.Settings))
 };
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
 // ------------------------------- //
 // | The slate behind every page | //
 // ------------------------------- //
-// The slate behind every page, as sharp as the screen (2× or 3× on phones   //
-// and 4K walls)                                                             //
+// The slate behind every page (painted ahead of time: lib/surfaceBg.ts), as //
+// sharp as the screen: it covers the screen, at the screen's pixel ratio    //
 function useSlate() {
   useEffect(() => {
-    try {
-      document.body.style.backgroundImage = paintSurface(surfaceOf('slate'), '', Math.min(3, devicePixelRatio || 1));
-    } catch {
-      /* plain dark background */
-    }
+    const res = Math.max(innerWidth / 1252, innerHeight / 642) * (devicePixelRatio || 1);
+    document.body.style.backgroundImage = surfaceBg(surfaceOf('slate'), '', 0, false, res);
   }, []);
 }
 

@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | Board | Month.tsx
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-07
- Updated:   2026-12-15
+ Updated:   2026-12-23
 
  Purpose:
      The month: its name, the weekdays, and a box per day with its events,
@@ -97,9 +97,15 @@
 
  1.6.0    2026-12-15   joshua    An event's title on it, for a pen line
                         claude    through it.
+
+ 1.7.0     2026-12-23   joshua    🙋 The face of whoever is taking an event;
+                        claude    ⚠️ a clash; 🎀 the board's own pictures on
+                                  a holiday.
 ===============================================================================
 */
 
+import { ClashMark, FaceDot } from './Taking.tsx';
+import type { Face } from './Taking.tsx';
 import { useLayoutEffect, useRef } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { handGrid } from '../lib/chalk.ts';
@@ -134,6 +140,8 @@ export interface BoardEvent {
   cal?: string; // which calendar, when there are several
   ref?: { href: string; etag: string | null; rid?: string | null };
   lunch?: { name: string; box: string[] }; // a day's school lunch (lib/lunch.ts): its whole box, in the day list
+  uid?: string; // 🙋 who's taking it is kept by these (shared/taking.ts)
+  occ?: string;
 }
 export type WritableCal = { id: string; name: string; color: string | null; main: boolean };
 export interface MonthData {
@@ -262,7 +270,10 @@ export function Month({
   height = 642,
   wide = false,
   evScale = 1,
-  handGrid
+  handGrid,
+  faceOf,
+  clashOf,
+  decor
 }: {
   data: MonthData;
   bins: Bins | null;
@@ -280,6 +291,9 @@ export function Month({
   onEvent?: (ev: BoardEvent) => void;
   title?: ReactNode;
   handGrid?: { color: string; res: number }; // the grid drawn by hand in chalk (🎨 Board style → Chalk)
+  faceOf?: (ev: BoardEvent) => Face | null; // 🙋 whoever is taking it (Taking.tsx)
+  clashOf?: (ev: BoardEvent) => boolean; // ⚠️ one person's two at once
+  decor?: { date: string; pictures: string[] } | null; // 🎀 the board's own pictures on a holiday (lib/decorate.ts)
 }) {
   const g = data.grid;
   // a week starts on its own first day (today, on a screen whose 🗓️ Week starts today)
@@ -426,12 +440,21 @@ export function Month({
                   })
                 }
               >
+                {faceOf && <FaceDot face={faceOf(ev)} />}
+                {clashOf && <ClashMark on={clashOf(ev)} />}
                 <span className="tt">{at > 0 ? full.slice(0, at) : full}</span>
                 {at > 0 && <span className="tm">{full.slice(at)}</span>}
               </div>
             );
           })}
           {list.length > show && <div className="more">+{list.length - show} more</div>}
+          {decor?.date === ds && (
+            <span className="decor" role="img" aria-label="The board’s decorations">
+              {decor.pictures.map(n => (
+                <img key={n} src={clipSrc(n, '#EDEAE0')} alt="" draggable={false} />
+              ))}
+            </span>
+          )}
         </button>
       );
     }

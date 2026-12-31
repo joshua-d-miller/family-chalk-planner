@@ -1,0 +1,11 @@
+/* 😄 the joke or question of the day (JokePage.tsx) */
+.slate .npage.joke .jq {
+  margin: 4px 0;
+  font-size: 1.05em;
+  line-height: 1.3;
+}
+.slate .npage.joke .ja {
+  margin: 6px 0 0;
+  opacity: 0.75;
+  font-size: 0.95em;
+}

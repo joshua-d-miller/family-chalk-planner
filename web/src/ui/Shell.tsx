@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | UI | Shell.tsx
 ===============================================================================
- Version:   1.5.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-07
- Updated:   2026-12-05
+ Updated:   2026-12-24
 
  Purpose:
      The bar that stays at the bottom while the pages change. A family
@@ -75,6 +75,8 @@
 
  1.5.0    2026-12-05   joshua    🍎 School lunch only once a menu is added.
                         claude
+ 1.7.0     2026-12-24   joshua    The Settings card's host from
+                        claude    lib/settingsOpen.tsx.
 ===============================================================================
 */
 
@@ -86,7 +88,7 @@ import { useWallScreen } from '../lib/wallScreen.ts';
 import { useHiddenPages } from '../lib/albums.ts';
 import type { DockBtn } from '../lib/menuStyle.ts';
 import { applyUiLook, useUiLook } from '../lib/uiLook.ts';
-import { SettingsHost } from '../pages/Settings.tsx';
+import { SettingsHost } from '../lib/settingsOpen.tsx';
 import type { Who } from '../lib/who.ts';
 import { PAGES, homeHref, isHome } from '../routes.ts';
 import { Menu } from './Menu.tsx';

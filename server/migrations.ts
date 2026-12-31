@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Server | migrations.ts
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-07
- Updated:   2026-12-15
+ Updated:   2026-12-23
 
  Purpose:
      Numbered changes to the database, run once each at start-up, in
@@ -46,6 +46,18 @@
 
  1.6.0    2026-12-15   joshua    The days each daily chore was done (chore
                         claude    chart).
+
+ 1.7.0     2026-12-23   joshua    The shopping list and meals' ingredients.
+                        claude
+
+ 1.7.0     2026-12-23   joshua    Packed lunches.
+                        claude
+
+ 1.7.0     2026-12-23   joshua    Who's taking what.
+                        claude
+
+ 1.7.0     2026-12-23   joshua    🛒 How much and aisles; 🦷 due for;
+                        claude    practice timers; the reading log.
 ===============================================================================
 */
 
@@ -201,6 +213,71 @@ export const STEPS: Step[] = [
       db.exec(
         'CREATE TABLE chore_days (person TEXT NOT NULL, chore TEXT NOT NULL, day TEXT NOT NULL, PRIMARY KEY (person, chore, day))'
       );
+    }
+  },
+  {
+    // 1.7.0: the board's own shopping list, and each meal's ingredients (by the meal's name)
+    name: 'shopping list',
+    run(db) {
+      db.exec(`
+        CREATE TABLE shopping (id TEXT PRIMARY KEY, name TEXT NOT NULL, done INTEGER NOT NULL DEFAULT 0,
+          sort INTEGER NOT NULL);
+        CREATE TABLE meal_ingredients (meal TEXT PRIMARY KEY COLLATE NOCASE, items TEXT NOT NULL);
+      `);
+    }
+  },
+  {
+    // 1.7.0: 🎒 packed lunches, per kid per school day (server/packed.ts)
+    name: 'packed lunches',
+    run(db) {
+      db.exec(`
+        CREATE TABLE packed (kid TEXT NOT NULL, date TEXT NOT NULL, items TEXT NOT NULL,
+          packed INTEGER NOT NULL DEFAULT 0, who TEXT, PRIMARY KEY (kid, date));
+      `);
+    }
+  },
+  {
+    // 1.7.0: 🙋 who's taking each event (server/taking.ts), and who each signed-in person is ("I'm…")
+    name: 'who is taking what',
+    run(db) {
+      db.exec(`
+        CREATE TABLE taking (key TEXT PRIMARY KEY, who TEXT NOT NULL, by TEXT, at INTEGER NOT NULL);
+        CREATE TABLE me (account TEXT PRIMARY KEY, person TEXT NOT NULL);
+      `);
+    }
+  },
+  {
+    // 🛒 how much of each thing, and each thing's aisle, remembered by its name
+    name: 'shopping amounts and aisles',
+    run(db) {
+      db.exec(`
+        ALTER TABLE shopping ADD COLUMN amount TEXT;
+        CREATE TABLE aisles (name TEXT PRIMARY KEY COLLATE NOCASE, aisle TEXT NOT NULL);
+      `);
+    }
+  },
+  {
+    // 🦷 check-ups that come round: how often, and the words that find one on the calendar
+    name: 'due for',
+    run(db) {
+      db.exec(`
+        CREATE TABLE duefor (id TEXT PRIMARY KEY, title TEXT NOT NULL, words TEXT NOT NULL,
+          every INTEGER NOT NULL, unit TEXT NOT NULL);
+      `);
+    }
+  },
+  {
+    // ⏲️ a practice timer: the kid whose jar gets a piece when it runs out
+    name: 'practice timers',
+    run(db) {
+      db.exec('ALTER TABLE timers ADD COLUMN kid TEXT');
+    }
+  },
+  {
+    // 📚 the books each kid has read
+    name: 'reading log',
+    run(db) {
+      db.exec('CREATE TABLE books (id TEXT PRIMARY KEY, kid TEXT NOT NULL, title TEXT NOT NULL, date TEXT NOT NULL)');
     }
   }
 ];

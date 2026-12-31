@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | Board | EventEditor.tsx
 ===============================================================================
- Version:   1.2.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-07
- Updated:   2026-11-21
+ Updated:   2026-12-30
 
  Purpose:
      Adding or changing an event: what, when, how long (or all day,
@@ -29,9 +29,20 @@
 
  1.2.0    2026-11-21   joshua    "Discard your changes?" when it's closed
                         claude    with changes.
+
+ 1.7.0     2026-12-23   joshua    🙋 Who's taking it? on the event's card.
+                        claude
+
+ 1.7.0     2026-12-30   bear      Opening an existing event doesn't put the
+                        claude    cursor in its title (a touch screen's
+                                  keyboard covered the event).
+
+ 1.7.0     2026-12-30   bear      Save and Cancel stay in view on a short
+                        claude    screen (the card's pinned bottom row).
 ===============================================================================
 */
 
+import { FaceDot, TakeSheet, useTaking } from './Taking.tsx';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { ApiError, post } from '../lib/api.ts';
@@ -88,6 +99,8 @@ export function EventEditor({
   const changed = useChanged({ title, day, allDay, time, len, thru, count, cdIcon, color, size, cal }); // (✕ with changes: "Discard your changes?")
   const lens = LENGTHS.some(([m]) => m === len) ? LENGTHS : [...LENGTHS, [len, `${len} minutes`] as [number, string]];
   const sc = ev?.recurring ? scope : 'all';
+  const taking = useTaking(); // 🙋
+  const [take, setTake] = useState(false);
 
   async function save(e: FormEvent) {
     e.preventDefault();
@@ -148,7 +161,13 @@ export function EventEditor({
   }
 
   return (
-    <Sheet title={ev ? 'Change this event' : 'Add to the calendar'} onClose={onClose} dirty={changed} id="evSheet">
+    <Sheet
+      title={ev ? 'Change this event' : 'Add to the calendar'}
+      onClose={onClose}
+      dirty={changed}
+      id="evSheet"
+      focus={!ev} // a new event is typed straight away; opening an existing one mustn't bring up a touch screen's keyboard over it
+    >
       <form className="evform" onSubmit={save}>
         <label className="field">
           <span>What</span>
@@ -243,6 +262,14 @@ export function EventEditor({
             ]}
           />
         </div>
+        {ev?.uid && taking.canGive && (
+          <div className="taking">
+            <FaceDot face={taking.faceOf(ev)} />
+            <Btn id="evTake" onClick={() => setTake(true)}>
+              🙋 Who’s taking it?
+            </Btn>
+          </div>
+        )}
         {ev?.recurring && (
           <Segs
             value={scope}
@@ -257,7 +284,7 @@ export function EventEditor({
         <div className="err" role="alert">
           {err}
         </div>
-        <div className="actions">
+        <div className="actions sfoot">
           {ev?.ref && (
             <Btn kind="warn" className="left" disabled={busy} onClick={remove} id="evDelete">
               Delete
@@ -269,6 +296,7 @@ export function EventEditor({
           </Btn>
         </div>
       </form>
+      {take && ev && <TakeSheet ev={ev} title={ev.title} onClose={() => setTake(false)} />}
     </Sheet>
   );
 }

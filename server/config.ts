@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Server | config.ts
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-06
- Updated:   2026-12-15
+ Updated:   2026-12-23
 
  Purpose:
      The board's settings, read once at start-up: the environment (.env),
@@ -43,6 +43,15 @@
                                   read only when NODE_ENV=test).
 
  1.6.0    2026-12-15   joshua    HA_ALERTS.
+                        claude
+
+ 1.7.0     2026-12-23   joshua    Home Assistant's calendars on a board
+                        claude    connected with an address and token.
+
+ 1.7.0     2026-12-23   joshua    The shopping list's Home Assistant list.
+                        claude
+
+ 1.7.0     2026-12-23   joshua    🙋 haNotify, tomorrowAt.
                         claude
 ===============================================================================
 */
@@ -86,14 +95,17 @@ export function readConfig(env: NodeJS.ProcessEnv, appDir: string, dataDir: stri
   const provider =
     asked === 'google'
       ? ('google' as const)
-      : asked === 'homeassistant' && env.SUPERVISOR_TOKEN
+      : asked === 'homeassistant' && (env.SUPERVISOR_TOKEN || (env.HA_URL && env.HA_TOKEN))
         ? ('homeassistant' as const)
         : ('caldav' as const);
   const faceDir = env.FACE_DIR || path.join(appDir, 'face');
   const cfg = {
     port: num(env.PORT, 3002),
     haTodoLists: jsonList<{ id: string; name: string }>(env.HA_TODO_LISTS), // the Home Assistant app: on the Chores page
+    haShoppingList: /^todo\.[a-z0-9_]{1,200}$/.test(env.HA_SHOPPING_LIST || '') ? env.HA_SHOPPING_LIST! : '', // 🛒
     haAlerts: jsonList<{ entity: string; state: string; text: string }>(env.HA_ALERTS), // the app: alerts on the board
+    haNotify: jsonList<{ person: string; service: string }>(env.HA_NOTIFY), // 🙋 a phone for each grown-up
+    tomorrowAt: /^(1[6-9]|20):00$|^off$/.test(env.TOMORROW_AT || '') ? env.TOMORROW_AT! : '18:00',
     bind: env.BIND || '0.0.0.0',
     backupDir: env.BACKUP_DIR || path.join(dataDir, 'backup'), // snapshots, the key, and uploads (media/)
     // else the server's own time zone

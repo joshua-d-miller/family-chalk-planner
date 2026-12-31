@@ -115,3 +115,30 @@
   border-radius: 8px;
   background: #fff;
 }
+
+/* 📋 the rundown (Rundown.tsx): theirs, then everyone else's, lighter */
+.rundown .rline {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding: 3px 0;
+}
+.rundown .rline .mt {
+  flex: 0 0 4.2em;
+  opacity: 0.8;
+}
+.rundown .rothers {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed currentColor;
+}
+.rundown .light {
+  opacity: 0.55;
+}
+.rundown .new {
+  padding: 0 6px;
+  border-radius: 8px;
+  background: #f2d479;
+  color: #222;
+  font-size: 0.75em;
+}

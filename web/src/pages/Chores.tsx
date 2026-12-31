@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | Pages | Chores.tsx
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-07
- Updated:   2026-12-15
+ Updated:   2026-12-24
 
  Purpose:
      Chores: today's, this week's and this month's, a column per person
@@ -65,6 +65,8 @@
 
  1.6.0    2026-12-15   joshua    📋 Chart: the week's daily chores, each person
                         claude    down the side, the days across.
+ 1.7.0     2026-12-24   joshua    What's on the page (entries) moved to
+                        claude    shared/chores.ts.
 ===============================================================================
 */
 
@@ -72,7 +74,8 @@ import { backToBoard, swipedFrom } from '../lib/swipePages.ts';
 import { useShell } from '../ui/Shell.tsx';
 import { useEffect, useMemo, useState } from 'react';
 import type { Chore, ChoreProgress, ChoresView, Every, HaTodoView, Person } from '../../../shared/chores.ts';
-import { colorOf, whoseTurn } from '../../../shared/chores.ts';
+import { colorOf, entries, whoseTurn } from '../../../shared/chores.ts';
+import type { Entry } from '../../../shared/chores.ts';
 import { locale } from '../../../shared/i18n.ts';
 import { post } from '../lib/api.ts';
 import { useCountdowns, useSleeps } from '../lib/countdowns.ts';
@@ -108,26 +111,6 @@ const TABS: [Every, string][] = [
 // ---------------------- //
 // | What's on the page | //
 // ---------------------- //
-interface Entry {
-  c: ChoreProgress;
-  who: string[];
-  person?: string; // an "each their own" chore: whose this one is
-  done: number;
-}
-// what's on the page: shared chores once, "each their own" chores once per person
-export function entries(d: ChoresView, every: Every): Entry[] {
-  const out: Entry[] = [];
-  for (const c of d.chores) {
-    if (c.every !== every || (d.mine && !c.who.includes(d.mine))) continue;
-    if ('doneEach' in c)
-      for (const id of c.who) {
-        if (!d.mine || id === d.mine) out.push({ c, who: [id], person: id, done: c.doneEach[id] || 0 });
-      }
-    else out.push({ c, who: c.who, done: c.done || 0 });
-  }
-  return out;
-}
-
 // on the page's lists: routine steps are in their routines, above the lists
 const listed = (d: ChoresView, every: Every) => entries(d, every).filter(en => !en.c.routine);
 

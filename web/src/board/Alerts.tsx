@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | Board | Alerts.tsx
 ===============================================================================
- Version:   1.5.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-07
- Updated:   2026-12-05
+ Updated:   2026-12-24
 
  Purpose:
      What pops up on the board: a reminder whose time has come (from Colby
@@ -45,17 +45,25 @@
 
  1.5.0    2026-12-05   joshua    The day list: a day's school lunch, its
                         claude    whole box.
+
+ 1.7.0     2026-12-23   joshua    🙋 Who's taking each event, in the day's
+                        claude    sheet; a calendar link's given out there;
+                                  ⚠️ clashes.
+ 1.7.0     2026-12-24   joshua    Settings and reminders' helpers from their
+                        claude    small homes, so the wall doesn't download
+                                  those pages to start.
 ===============================================================================
 */
 
+import { ClashMark, FaceDot, TakeSheet, useTaking } from './Taking.tsx';
 import { useEffect, useRef, useState } from 'react';
 import type { Reminder, RemindersView } from '../../../shared/lists.ts';
 import { post } from '../lib/api.ts';
 import { useLive } from '../lib/live.ts';
 import { useTimers } from '../lib/timers.ts';
 import { fmtTime } from '../lib/today.ts';
-import { isDone } from '../pages/Reminders.tsx';
-import { showSettings } from '../pages/Settings.tsx';
+import { isDone } from '../../../shared/lists.ts';
+import { showSettings } from '../lib/settingsOpen.tsx';
 import { locale } from '../../../shared/i18n.ts';
 import { Btn } from '../ui/bits.tsx';
 import { Sheet } from '../ui/Sheet.tsx';
@@ -191,6 +199,10 @@ export function DayView({
   }, [onClose, onEvent, hello]);
   const p = date.split('-').map(Number);
   const list = events.filter(e => e.start <= date && e.end >= date);
+  // 🙋 an event the board can't change (a calendar link) is still given out, from here
+  const taking = useTaking();
+  const [take, setTake] = useState<BoardEvent | null>(null);
+  const clash = taking.clashIn(list);
   return (
     <Sheet
       title={new Date(p[0], p[1] - 1, p[2]).toLocaleDateString(locale() || 'en-US', {
@@ -222,9 +234,13 @@ export function DayView({
                     ? () => showSettings('holidays') // hide it every year
                     : !e.readOnly
                       ? () => onEvent(e)
-                      : undefined
+                      : taking.canGive && e.uid
+                        ? () => setTake(e)
+                        : undefined
               }
             >
+              <FaceDot face={taking.faceOf(e)} />
+              <ClashMark on={clash(e)} />
               <span translate={e.holiday ? undefined : 'no'}>{evText(e, cake)}</span>
               {e.cal ? ' · ' + e.cal : ''}
               {e.lunch && (
@@ -241,6 +257,7 @@ export function DayView({
         })}
         {!list.length && <div className="empty">Nothing planned</div>}
       </div>
+      {take && <TakeSheet ev={take} title={take.title} onClose={() => setTake(null)} />}
       {onEvent ? (
         <div className="actions">
           <Btn onClick={onClose}>Close</Btn>

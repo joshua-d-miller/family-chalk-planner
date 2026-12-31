@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Server | homeassistant.ts
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-14
- Updated:   2026-12-15
+ Updated:   2026-12-23
 
  Purpose:
      Talking to Home Assistant, when the board runs as its app: who its
@@ -38,8 +38,22 @@
 
  1.6.0    2026-12-15   joshua    Any change of state, and every entity's state
                         claude    (Home Assistant alerts).
+
+ 1.7.0     2026-12-23   joshua    Which Home Assistant: the app's own, or an
+                        claude    address and token typed in the console.
+
+ 1.7.0     2026-12-23   joshua    Adding to a to-do list and clearing its
+                        claude    ticked items (the shopping list).
+
+ 1.7.0     2026-12-23   joshua    🙋 notifyServices: the notify services.
+                        claude
+
+ 1.7.0     2026-12-23   joshua    🛒 How much: a to-do item's description.
+                        claude
 ===============================================================================
 */
+
+import { checkedAddress, safeFetch } from './address.ts';
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
 // --------- //
@@ -83,6 +97,7 @@ export interface HaTodoItem {
   summary: string;
   status: 'needs_action' | 'completed';
   due?: string | null;
+  description?: string | null; // 🛒 how much
 }
 
 // calendar entity features (Home Assistant's CalendarEntityFeature)
@@ -97,23 +112,26 @@ const CREATE = 1,
 export function makeHomeAssistant({
   token,
   api = 'http://supervisor/core/api',
-  ws = 'ws://supervisor/core/websocket'
+  ws = 'ws://supervisor/core/websocket',
+  safe = false
 }: {
   token: string;
   api?: string;
   ws?: string;
+  safe?: boolean; // an address an admin typed: through safeFetch() (where its name leads, every redirect)
 }) {
   // ---------- //
   // | REST | //
   // ---------- //
   async function rest<T>(p: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
-    const r = await fetch(api + p, {
+    const req = {
       method: init.method || 'GET',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
       body: init.body === undefined ? undefined : JSON.stringify(init.body),
       signal: AbortSignal.timeout(20000)
-    });
-    if (r.status === 401) throw new Error('Home Assistant didn’t accept the app’s token');
+    };
+    const r = safe ? await safeFetch(api + p, req) : await fetch(api + p, req);
+    if (r.status === 401) throw new Error('Home Assistant didn’t accept the token');
     if (!r.ok)
       throw new Error(`Home Assistant answered ${r.status}${p.startsWith('/calendars/') ? ' for that calendar' : ''}`);
     return (await r.json()) as T;
@@ -152,8 +170,7 @@ export function makeHomeAssistant({
           return;
         }
         if (m.type === 'auth_required') sock.send(JSON.stringify({ type: 'auth', access_token: token }));
-        else if (m.type === 'auth_invalid')
-          done(() => reject(new Error('Home Assistant didn’t accept the app’s token')));
+        else if (m.type === 'auth_invalid') done(() => reject(new Error('Home Assistant didn’t accept the token')));
         else if (m.type === 'auth_ok') sock.send(JSON.stringify({ id: 1, ...msg }));
         else if (m.type === 'result')
           done(() =>
@@ -255,6 +272,16 @@ export function makeHomeAssistant({
       method: 'POST',
       body: { entity_id: entity, item: uid, status: done ? 'completed' : 'needs_action' }
     });
+  // the 🛒 shopping list (server/shopping.ts)
+  const addTodo = (entity: string, summary: string, description = '') =>
+    rest('/services/todo/add_item', {
+      method: 'POST',
+      body: { entity_id: entity, item: summary, ...(description ? { description } : {}) }
+    });
+  const describeTodo = (entity: string, uid: string, description: string) =>
+    rest('/services/todo/update_item', { method: 'POST', body: { entity_id: entity, item: uid, description } });
+  const clearTodos = (entity: string) =>
+    rest('/services/todo/remove_completed_items', { method: 'POST', body: { entity_id: entity } });
 
   // ---------------------------------- //
   // | Motion sensors, as they turn on | //
@@ -357,7 +384,17 @@ export function makeHomeAssistant({
   // a service call: { domain: 'homeassistant', name: 'turn_off', data: { entity_id } }
   const service = (domain: string, name: string, data: Record<string, unknown>) =>
     rest(`/services/${domain}/${name}`, { method: 'POST', body: data });
+  // 🙋 the notify services (each phone with the Home Assistant app is one: mobile_app_…)
+  async function notifyServices(): Promise<string[]> {
+    const all = await rest<{ domain: string; services: Record<string, unknown> }[]>('/services');
+    return Object.keys(all.find(d => d.domain === 'notify')?.services || {})
+      .filter(s => /^[a-z0-9_]{1,200}$/.test(s))
+      .sort();
+  }
+  // its version, for Check connections
+  const config = () => rest<{ version: string }>('/config');
   return {
+    config,
     service,
     watchOn,
     binarySensors,
@@ -371,7 +408,50 @@ export function makeHomeAssistant({
     deleteEvent,
     todoLists,
     todoItems,
-    setTodo
+    setTodo,
+    addTodo,
+    describeTodo,
+    clearTodos,
+    notifyServices
   };
 }
 export type HomeAssistant = ReturnType<typeof makeHomeAssistant>;
+
+// What went wrong talking to Home Assistant, in plain words (Check connections): a certificate it made itself
+// (https:// at home) isn't one the board can trust, so its http:// address is the one to use there.
+const CERT = ['SELF_SIGNED_CERT_IN_CHAIN', 'DEPTH_ZERO_SELF_SIGNED_CERT', 'UNABLE_TO_VERIFY_LEAF_SIGNATURE'];
+export function haProblem(e: Error): string {
+  const code = (e.cause as { code?: string } | undefined)?.code || '';
+  if (CERT.includes(code))
+    return 'Home Assistant’s certificate isn’t trusted: use its http:// address on your home network';
+  if (e.message === 'fetch failed') return 'Couldn’t reach Home Assistant at that address';
+  return e.message;
+}
+
+// ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
+// ------------------------------- //
+// | Which Home Assistant, if any | //
+// ------------------------------- //
+// The app's own, through the Supervisor (its token wins); else the address //
+// and long-lived token typed in the admin console (⚙️ Board → Home         //
+// Assistant), checked like every address the board fetches from; a home   //
+// address is fine. Typed with a trailing / or /api, it's the same place.   //
+export function haConnection(
+  env: NodeJS.ProcessEnv
+): { ha: HomeAssistant; app: boolean; api: string; ws: string } | null {
+  if (env.SUPERVISOR_TOKEN) {
+    const api = env.HA_API_URL || 'http://supervisor/core/api',
+      ws = env.HA_WS_URL || 'ws://supervisor/core/websocket';
+    return { ha: makeHomeAssistant({ token: env.SUPERVISOR_TOKEN, api, ws }), app: true, api, ws };
+  }
+  if (!env.HA_URL || !env.HA_TOKEN) return null;
+  const base = checkedAddress(
+    env.HA_URL.trim()
+      .replace(/\/+$/, '')
+      .replace(/\/api$/, '')
+  );
+  if (!base) return null;
+  const api = base.replace(/\/$/, '') + '/api',
+    ws = api.replace(/^http/, 'ws') + '/websocket';
+  return { ha: makeHomeAssistant({ token: env.HA_TOKEN, api, ws, safe: true }), app: false, api, ws };
+}

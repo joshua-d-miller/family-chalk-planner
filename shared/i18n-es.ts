@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Shared | i18n-es.ts
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-21
- Updated:   2026-12-15
+ Updated:   2026-12-23
 
  Purpose:
      The board in Spanish: each piece of English on the screens and in the
@@ -77,6 +77,11 @@
 
  1.6.0    2026-12-15   joshua    ▤ Minimal.
                         claude
+
+ 1.7.0     2026-12-23   joshua    Home Assistant from any install; switching
+                        claude    to its calendars and back. The shopping
+                                  list. Packed lunches. Who's taking what; my
+                                  rundown.
 ===============================================================================
 */
 
@@ -651,6 +656,42 @@ const ES: Dict = {
   '{0} days ago': 'hace {0} días',
   'Change it': 'Cambiarlo',
   'Add to the pantry': 'Agregar a la despensa',
+  'Shopping list': 'Lista de la compra',
+  'Packed lunches': 'Almuerzos para llevar',
+  'Which day?': '¿Qué día?',
+  'Pack {0}’s lunch': 'Preparar el almuerzo de {0}',
+  'Change {0}’s lunch': 'Cambiar el almuerzo de {0}',
+  '{0}’s lunch: {1}': 'Almuerzo de {0}: {1}',
+  '{0}’s lunch, {1}': 'Almuerzo de {0}, {1}',
+  '{0} is packing it': '{0} lo prepara',
+  'to pack': 'por preparar',
+  packed: 'preparado',
+  'What goes in it': 'Qué lleva',
+  'PB&J, apple, crackers': 'sándwich, manzana, galletas',
+  'Who’s packing it': 'Quién lo prepara',
+  'Whoever gets to it': 'Quien llegue primero',
+  'Whose lunch?': '¿De quién es el almuerzo?',
+  'Who’s packing it?': '¿Quién lo prepara?',
+  'That lunch isn’t on the board': 'Ese almuerzo no está en el tablero',
+  'The shopping list': 'La lista de la compra',
+  'milk…': 'leche…',
+  'Clear the ticked ones': 'Quitar las marcadas',
+  'Kept in Home Assistant’s list.': 'Se guarda en la lista de Home Assistant.',
+  'Nothing on the list.': 'No hay nada en la lista.',
+  'Put what I tick in the pantry': 'Poner en la despensa lo que marque',
+  'Add to the shopping list': 'Agregar a la lista de la compra',
+  'Added {0}': 'Agregado: {0}',
+  'Nothing new to add': 'Nada nuevo que agregar',
+  'In the pantry: {0}': 'En la despensa: {0}',
+  'On the list already: {0}': 'Ya en la lista: {0}',
+  'Ingredients (for the shopping list)': 'Ingredientes (para la lista de la compra)',
+  'tortillas, cheese, beef': 'tortillas, queso, carne',
+  'That isn’t on the list': 'Eso no está en la lista',
+  'Up to {0} things on the shopping list': 'Hasta {0} cosas en la lista de la compra',
+  'Which meal?': '¿Qué comida?',
+  'The board’s own list': 'La lista del propio tablero',
+  'A Home Assistant list picked here is the board’s shopping list: Home Assistant keeps it, and the board keeps no copy.':
+    'Una lista de Home Assistant elegida aquí es la lista de la compra del tablero: Home Assistant la guarda y el tablero no guarda ninguna copia.',
   Where: 'Dónde',
   'How much': 'Cuánto',
   '2 cans': '2 latas',
@@ -1155,7 +1196,12 @@ const ES: Dict = {
   'Home Assistant didn’t take it:': 'Home Assistant no lo aceptó:',
   'Only in the Home Assistant app': 'Solo en la app de Home Assistant',
   'Home Assistant didn’t answer:': 'Home Assistant no respondió:',
-  'Home Assistant didn’t accept the app’s token': 'Home Assistant no aceptó el token de la app',
+  'Home Assistant didn’t accept the token': 'Home Assistant no aceptó el token',
+  'Connected (Home Assistant {0})': 'Conectado (Home Assistant {0})',
+  'Home Assistant’s certificate isn’t trusted: use its http:// address on your home network':
+    'El certificado de Home Assistant no es de confianza: usa su dirección http:// en la red de tu casa',
+  'Couldn’t reach Home Assistant at that address': 'No se pudo llegar a Home Assistant en esa dirección',
+  'The board isn’t connected to Home Assistant': 'El tablero no está conectado a Home Assistant',
   'Home Assistant answered {0}{1}': 'Home Assistant respondió {0}{1}',
   'Home Assistant didn’t answer': 'Home Assistant no respondió',
   'Couldn’t reach Home Assistant': 'No se pudo llegar a Home Assistant',
@@ -1361,6 +1407,21 @@ const ES: Dict = {
   'Client secret': 'Secreto del cliente',
   'Sign-in return address (optional, HTTPS setups only — see the guide)':
     'Dirección de regreso del inicio de sesión (opcional, solo con HTTPS: consulta la guía)',
+  'Connect the board to your Home Assistant for its calendars, to-do lists, alerts, motion sensors and turning screens off. Signing in stays the board’s own. In Home Assistant: your profile → Security →':
+    'Conecta el tablero a tu Home Assistant para sus calendarios, listas de pendientes, alertas, sensores de movimiento y apagar las pantallas. Para entrar se sigue usando la cuenta del tablero. En Home Assistant: tu perfil → Seguridad →',
+  'Long-lived access tokens': 'Tokens de acceso de larga duración',
+  '→ Create token, and paste it here.': '→ Crear token, y pégalo aquí.',
+  'Home Assistant address': 'Dirección de Home Assistant',
+  'Long-lived access token': 'Token de acceso de larga duración',
+  'Home Assistant has these calendars too': 'Home Assistant también tiene estos calendarios',
+  '{0}: not in Home Assistant, so it won’t show until you add it there':
+    '{0}: no está en Home Assistant, así que no se verá hasta que lo añadas allí',
+  'Your own calendar account is kept, switched off, so you can switch back. Calendar links stay as they are.':
+    'Tu propia cuenta de calendario se guarda, apagada, para que puedas volver a ella. Los enlaces de calendario quedan como están.',
+  'Use Home Assistant’s calendars': 'Usar los calendarios de Home Assistant',
+  'The board reads Home Assistant’s calendars. Your own calendar account is kept, switched off.':
+    'El tablero lee los calendarios de Home Assistant. Tu propia cuenta de calendario se guarda, apagada.',
+  '↩︎ Switch back': '↩︎ Volver al de antes',
   'Home Assistant to-do lists': 'Listas de pendientes de Home Assistant',
   'Shown on the Chores page under the board’s own chores, and ticked off from there (Shopping List, Local To-do, Google Tasks…). Home Assistant keeps them.':
     'Se muestran en la página de Tareas, debajo de las tareas del tablero, y se marcan desde ahí (Lista de compras, Pendientes locales, Google Tasks…). Home Assistant las guarda.',
@@ -2224,7 +2285,89 @@ const ES: Dict = {
   'All months': 'Todos los meses',
   'Changes are for': 'Los cambios son para',
   'Changes here are just for {0}. Like one enough to keep? Tap ↻ Keep for all months beside it.':
-    'Los cambios aquí son solo para {0}. ¿Te gusta uno lo suficiente para mantenerlo? Toca ↻ Mantener todos los meses a su lado.'
+    'Los cambios aquí son solo para {0}. ¿Te gusta uno lo suficiente para mantenerlo? Toca ↻ Mantener todos los meses a su lado.',
+  // 🙋 who's taking what, and 📋 my rundown (1.7.0)
+  'Who’s taking it?': '¿Quién se encarga?',
+  'Every time': 'Cada vez',
+  'I’ll take it': 'Yo me encargo',
+  '{0} is taking it': '{0} se encarga',
+  'That isn’t an event on the board': 'Ese no es un evento del tablero',
+  'Pick someone on the family list': 'Elige a alguien de la lista de la familia',
+  'My rundown': 'Mi resumen',
+  'Lunch for you to pack': 'Almuerzo que te toca preparar',
+  'Lunch to pack': 'Almuerzo por preparar',
+  'Nothing of yours': 'Nada tuyo',
+  'Everyone else’s': 'Lo de los demás',
+  'Whose rundown': 'De quién es el resumen',
+  'Add the family (the grown-ups too) in 🧹 Chores → ✎ Change the list.':
+    'Agrega a la familia (también a los adultos) en 🧹 Tareas → ✎ Cambiar la lista.',
+  Mine: 'Lo mío',
+  Everyone: 'Todos',
+  Whose: 'De quién',
+  'I’m…': 'Soy…',
+  'I’m': 'Soy',
+  '(not picked)': '(sin elegir)',
+  'Who you are on the family list: your 📋 rundown is yours, and 🙋 I’ll take it gives an event to you.':
+    'Quién eres en la lista de la familia: tu 📋 resumen es el tuyo, y 🙋 Yo me encargo te da un evento.',
+  'Add the family in 🧹 Chores → ✎ Change the list first.':
+    'Primero agrega a la familia en 🧹 Tareas → ✎ Cambiar la lista.',
+  new: 'nuevo',
+  // 🛒 in the Notes column
+  'Shopping List': 'Lista de la Compra',
+  '🛒 Shopping list': '🛒 Lista de la compra',
+  Aisle: 'Pasillo',
+  'At the same time as another': 'Al mismo tiempo que otro',
+  // 🦷 due for
+  'Just the month: no Notes column beside it on this screen':
+    'Solo el mes: sin columna de notas al lado en esta pantalla',
+  // ⏲️ practice timers
+  'Whose practice': 'De quién es la práctica',
+  'Nobody’s': 'De nadie',
+  // 📚 the reading log
+  Reading: 'Lectura',
+  'Books read': 'Libros leídos',
+  'A book read': 'Un libro leído',
+  '+ Book': '+ Libro',
+  'Take {0} off': 'Quitar {0}',
+  'No books on the shelf yet': 'Todavía no hay libros en el estante',
+  '{0}’s shelf': 'El estante de {0}',
+  'Mark the kids in Chores (Change the list) to give them a shelf.':
+    'Marca a los niños en Tareas (Cambiar la lista) para darles un estante.',
+  'Only your own shelf': 'Solo tu propio estante',
+  'Whose book? (a kid on the family list)': '¿De quién es el libro? (un niño de la familia)',
+  'What was the book called?': '¿Cómo se llamaba el libro?',
+  // 😄 the joke or question of the day
+  'Joke of the day': 'Chiste del día',
+  'Just for Fun': 'Para divertirse',
+  // 🎀 the board decorating itself
+  'The board decorates itself': 'La pizarra se decora sola',
+  'The week before a holiday: its border, and a few of its pictures on the day (never in your drawings)':
+    'La semana antes de una fiesta: su borde, y algunos de sus dibujos en el día (nunca en tus dibujos)',
+  'Birthdays too': 'Cumpleaños también',
+  'Take down the board’s decorations': 'Quitar las decoraciones de la pizarra',
+  'The board’s decorations': 'Las decoraciones de la pizarra',
+  'Which one?': '¿Cuál?',
+  'Due for': 'Toca cita',
+  'is due': 'ya toca',
+  'is due (last {0})': 'ya toca (la última: {0})',
+  'next {0}': 'la próxima: {0}',
+  'last {0}': 'la última: {0}',
+  'Check-ups that come round. When none is on the calendar in time, it says so here.':
+    'Citas que se repiten. Cuando no hay ninguna en el calendario a tiempo, aquí lo dice.',
+  '+ Check-up': '+ Cita',
+  'Change the check-up': 'Cambiar la cita',
+  'A check-up that comes round': 'Una cita que se repite',
+  'Found on the calendar by': 'Se encuentra en el calendario por',
+  'Weeks or months': 'Semanas o meses',
+  Every: 'Cada',
+  weeks: 'semanas',
+  months: 'meses',
+  'How often? Every 1 to 52 weeks, or 1 to 12 months': '¿Cada cuánto? Cada 1 a 52 semanas, o 1 a 12 meses',
+  'Up to {0} check-ups': 'Hasta {0} citas',
+  'The calendar didn’t answer': 'El calendario no respondió',
+  'Same as last time for {0}: {1}': 'Igual que la última vez para {0}: {1}',
+  'The aisle is remembered for next time.': 'El pasillo se recuerda para la próxima vez.',
+  'Nothing on the shopping list': 'No hay nada en la lista de la compra'
 };
 
 export default ES;

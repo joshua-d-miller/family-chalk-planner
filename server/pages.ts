@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Server | pages.ts
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-06
- Updated:   2026-12-13
+ Updated:   2026-12-23
 
  Purpose:
      The pages themselves: the board page (wall, tablet and phone chores),
@@ -92,6 +92,10 @@
  1.6.0    2026-12-13   colby     📆 The 6 month outlook (Colby Way's) at
                         joshua    /outlook.
                         claude
+
+ 1.7.0     2026-12-23   joshua    🛒 The shopping list's page; 📋 My
+                        claude    rundown's; 📚 Reading (each with its app
+                                  manifest).
 ===============================================================================
 */
 
@@ -172,6 +176,9 @@ type Kind =
   | 'reminders'
   | 'timers'
   | 'pantry'
+  | 'shopping'
+  | 'rundown'
+  | 'reading'
   | 'jars'
   | 'albums'
   | 'stickers'
@@ -185,7 +192,8 @@ const app = (name: string, path: string) => ({
   orientation: 'any'
 });
 // the screens (React). The board as it was before them stays at classic/ for a while, just in case.
-export const APP_PAGES = [
+// (each a Kind, so the typecheck says when a page has no manifest below)
+export const APP_PAGES: Kind[] = [
   'week',
   'outlook',
   'myday',
@@ -196,6 +204,9 @@ export const APP_PAGES = [
   'reminders',
   'timers',
   'pantry',
+  'shopping',
+  'rundown',
+  'reading',
   'jars',
   'albums',
   'stickers',
@@ -210,6 +221,9 @@ const manifests = (title: string): Record<Kind, Record<string, string>> => ({
   reminders: app('Reminders', 'reminders'),
   timers: app('Timers', 'timers'),
   pantry: app('Pantry', 'pantry'),
+  shopping: app('Shopping list', 'shopping'),
+  rundown: app('My rundown', 'rundown'),
+  reading: app('Reading', 'reading'),
   jars: app('Reward jars', 'jars'),
   albums: app('Albums', 'albums'),
   stickers: app('My stickers', 'stickers'),

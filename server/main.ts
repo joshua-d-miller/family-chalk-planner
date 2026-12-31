@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Server | main.ts (the start)
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-06
- Updated:   2026-12-15
+ Updated:   2026-12-23
 
  Purpose:
      Family Chalk Planner: a chalkboard-style family wall calendar. This
@@ -110,6 +110,22 @@
 
  1.6.0    2026-12-15   joshua    Home Assistant alerts.
                         claude
+
+ 1.7.0     2026-12-23   joshua    Home Assistant on a board that isn't its app
+                        claude    (an address and token), not only as the app.
+
+ 1.7.0     2026-12-23   joshua    The shopping list.
+                        claude
+
+ 1.7.0     2026-12-23   joshua    Packed lunches; who's taking what.
+                        claude
+
+ 1.7.0     2026-12-23   joshua    🙋 Home Assistant notifications for who's
+                        claude    taking what.
+
+ 1.7.0     2026-12-23   joshua    🦷 Due for; a practice timer fills a jar;
+                        claude    📚 the reading log; ⭐ stickers earned; 🎀
+                                  the board decorating itself.
 ===============================================================================
 */
 
@@ -149,10 +165,19 @@ import * as chalkNotes from './chalknotes.ts';
 import * as screenPower from './screenpower.ts';
 import * as motion from './motion.ts';
 import * as pantry from './pantry.ts';
+import * as shopping from './shopping.ts';
+import * as packed from './packed.ts';
+import * as taking from './taking.ts';
 import * as media from './media.ts';
-import { makeHomeAssistant } from './homeassistant.ts';
+import { haConnection } from './homeassistant.ts';
+import { pairsWithHa } from './calendar/match.ts';
+import { haApp } from './access/ingress.ts';
 import * as haTodos from './ha-todos.ts';
 import * as haAlerts from './haalerts.ts';
+import * as notify from './notify.ts';
+import * as duefor from './duefor.ts';
+import * as books from './books.ts';
+import * as decorate from './decorate.ts';
 import * as webclip from './webclip.ts';
 import * as photos from './photos/photos.ts';
 import * as pages from './pages.ts';
@@ -248,7 +273,11 @@ const clock = makeClock({
   southern: cfg.lat !== null && cfg.lat < 0
 });
 const live = createLive();
-const broadcast = live.broadcast;
+const onCalendar: (() => void)[] = []; // what keeps its own copy of the calendar forgets it on a change (duefor.ts)
+const broadcast = (event: string, data: unknown) => {
+  if (event === 'calendar') for (const f of onCalendar) f();
+  live.broadcast(event, data);
+};
 // a new day where the board is: every screen moves to it by itself (server/newday.ts)
 watchDay(() => clock.today(), broadcast);
 
@@ -289,19 +318,14 @@ app.use(
 // (server/access/). Registered first: its rules run before every other      //
 // route.                                                                    //
 // The Home Assistant app: Home Assistant's people, calendars and to-do lists, through its Supervisor
-const ha = ENV.SUPERVISOR_TOKEN
-  ? makeHomeAssistant({
-      token: ENV.SUPERVISOR_TOKEN,
-      ...(ENV.HA_API_URL ? { api: ENV.HA_API_URL } : {}),
-      ...(ENV.HA_WS_URL ? { ws: ENV.HA_WS_URL } : {})
-    })
-  : null;
+// (or, on a board that isn't the app, with the address and token typed in the console)
+const ha = haConnection(ENV)?.ha ?? null;
 const who = access.setup(app, { db, kv, dataDir: DATA_DIR, env: ENV, title: cfg.title, broadcast, ha });
 limitKeyOf = who.limitKeyOf;
 if (process.argv.includes('--reset-admin')) {
   // deploy/reset-admin.sh
   const code = who.resetAll();
-  if (ha)
+  if (haApp())
     // the app: Home Assistant's admins are the board's admins, so there's no setup code to use
     console.log('Removed every paired screen. Pair them again from the admin console (in Home Assistant’s sidebar).');
   else {
@@ -454,7 +478,7 @@ const months = month.setup({ app, db, kv, broadcast, chalk: clipart.CHALK, pictu
 art.setup({ app, db, month: months, broadcast });
 // kids' stickers, in their own file (data/kids-drawings.db)
 const kidName = db.prepare('SELECT name FROM people WHERE id = ? AND kid = 1');
-kids.setup({
+const stickers = kids.setup({
   app,
   dataDir: DATA_DIR,
   broadcast,
@@ -465,6 +489,7 @@ kids.setup({
   today: clock.today
 });
 theme.setup({ app, kv, broadcast });
+decorate.setup({ app, kv, broadcast }); // 🎀 the board decorating itself
 meals.setup({ app, db, broadcast });
 // school lunch: its pictures kept with the uploads, so they ride along with the backups
 lunch.setup({
@@ -482,6 +507,9 @@ const jarsOf = jars.setup({ app, db, broadcast });
 const choresOf = chores.setup({
   app,
   reward: jarsOf.reward,
+  // ⭐ a routine 7 days in a row: a sticker of their own (shortcut: its name is in English, whatever the
+  // board's language; upgrade when a kid's sticker names are translated)
+  earned: (p, routine, n) => stickers.award(p, `⭐ ${n} days: ${routine === 'morning' ? 'Morning' : 'Bedtime'}`),
   broadcast,
   weekStart: cfg.weekStart,
   db,
@@ -499,7 +527,8 @@ haAlerts.setup({ app, ha, rules: cfg.haAlerts, broadcast });
 // ----------------- //
 // Reminders, timers and the pantry (from Colby Way's board).                //
 reminders.setup({ app, db, clock, broadcast });
-timers.setup({ app, db, broadcast });
+timers.setup({ app, db, broadcast, reward: jarsOf.reward }); // (a practice timer fills a kid's jar)
+books.setup({ app, db, today: () => clock.today(), kidOf: req => who.kidOf(req), broadcast }); // 📚
 chalkNotes.setup({ app, db, broadcast, who: req => who.whoOf(req) }); // chalk notes from a phone
 // a screen's overnight "turn the screen off", through Home Assistant or FreeKiosk
 const power = screenPower.setup({
@@ -520,7 +549,34 @@ motion.setup({
   wakeNow: power.wakeNow,
   ...(ENV.HA_RECONNECT_MS ? { reconnectMs: +ENV.HA_RECONNECT_MS } : {})
 });
-pantry.setup({ app, db, today: clock.today, broadcast });
+const inPantry = pantry.setup({ app, db, today: clock.today, broadcast });
+const haShop = ha && cfg.haShoppingList ? shopping.haStore(ha, cfg.haShoppingList) : null;
+const shop = shopping.setup({
+  app,
+  db,
+  store: haShop || shopping.boardStore(db),
+  ha: !!haShop,
+  toPantry: inPantry.add,
+  broadcast
+});
+packed.setup({ app, db, shop, broadcast });
+onCalendar.push(
+  duefor.setup({ app, db, today: () => clock.today(), eventsForMonth: calendar.eventsForMonth, broadcast }).forget
+); // 🦷
+// 🙋 who's taking what, and a message to a grown-up's phone when they're given one (server/notify.ts)
+let onGive: (g: notify.Given) => unknown = () => {};
+const takingOn = taking.setup({ app, db, userOf: req => who.userOf(req), broadcast, onGive: g => onGive(g) });
+onGive = notify.setup({
+  app,
+  ha,
+  rules: cfg.haNotify,
+  at: cfg.tomorrowAt,
+  lang: cfg.language,
+  zoned: clock.zoned,
+  eventsForMonth: calendar.eventsForMonth,
+  takers: takingOn.takers,
+  people: takingOn.people
+}).given;
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
 // -------------------------- //
@@ -592,7 +648,8 @@ registerCheck({
     return !!(c.user && c.password && c.calendarName);
   },
   photos: photoChecks.check,
-  outage
+  outage,
+  ha
 });
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
@@ -625,7 +682,27 @@ registerSettingsRoutes(app, {
   }),
   proxySeen: who.proxySeen,
   keyInfo,
-  audit: who.audit
+  audit: who.audit,
+  connected: !!ha,
+  calendarSwitch: {
+    provider: cfg.calendar.provider,
+    kv,
+    pairs: ha
+      ? () => {
+          const ym = clock.today().slice(0, 7),
+            [y, m] = ym.split('-').map(Number);
+          const next = m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, '0')}`;
+          return pairsWithHa({
+            ha,
+            eventsForMonth: calendar.eventsForMonth,
+            months: [ym, next],
+            main: cfg.calendar.calendarName || 'Calendar',
+            others: cfg.calendar.extraCalendars.map(c => c.name),
+            zoned: clock.zoned
+          });
+        }
+      : null
+  }
 });
 updates.setup({ app, db, dataDir: DATA_DIR, version: VERSION, updater: ENV.UPDATER, audit: who.audit });
 live.serve(app, { version: site.boardVersion, stillAllowed: req => who.stillAllowed(req) });

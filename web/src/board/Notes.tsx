@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | Board | Notes.tsx
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Jon Schiavi, Claude
  Created:   2026-11-07
- Updated:   2026-12-15
+ Updated:   2026-12-24
 
  Purpose:
      The right-hand column: up to 3 pages, chosen in ⚙️ Settings (weather,
@@ -86,6 +86,13 @@
 
  1.6.0    2026-12-15   joshua    Home Assistant alerts at the top.
                         claude
+
+ 1.7.0     2026-12-23   joshua    🛒 The shopping list page; 🦷 a check-up
+                        claude    that's due, in Reminders; 😄 the joke of
+                                  the day.
+ 1.7.0     2026-12-24   joshua    Settings, chores and reminders' helpers from
+                        claude    their small homes, so the wall doesn't
+                                  download those pages to start.
 ===============================================================================
 */
 
@@ -97,9 +104,10 @@ import { post } from '../lib/api.ts';
 import type { ReactNode } from 'react';
 import type { ChoresView } from '../../../shared/chores.ts';
 import type { Jar, Meals, PantryItem, RemindersView } from '../../../shared/lists.ts';
+import { later } from '../lib/later.tsx';
 import { SectionHeading, useSectionNames } from '../lib/sectionNames.tsx';
 import { useScrolling } from '../lib/weekFrom.ts';
-import { entries } from '../pages/Chores.tsx';
+import { entries } from '../../../shared/chores.ts';
 import { JarRow } from '../ui/JarArt.tsx';
 import { useBigJar } from '../ui/JarZoom.tsx';
 import { readable } from './color.ts';
@@ -113,8 +121,8 @@ import { HaAlerts } from './HaAlerts.tsx';
 import { useLive } from '../lib/live.ts';
 import { fmtLeft, left, useTimers } from '../lib/timers.ts';
 import { fmtTime } from '../lib/today.ts';
-import { isDone } from '../pages/Reminders.tsx';
-import { showSettings } from '../pages/Settings.tsx';
+import { isDone } from '../../../shared/lists.ts';
+import { showSettings } from '../lib/settingsOpen.tsx';
 import { useLunch } from '../lib/lunch.ts';
 import { RANK, useWho } from '../lib/who.ts';
 import { locale } from '../../../shared/i18n.ts';
@@ -470,8 +478,41 @@ export function PantryPage() {
     </div>
   );
 }
+// 😄 the joke or question of the day (its list loads only on a screen that shows it)
+const JokePage = later(() => import('./JokePage.tsx').then(m => m.JokePage));
+
+// 🛒 the shopping list: what's still to get
+// shortcut: a list Home Assistant keeps shows changes made there at the next change on the board (or a reload);
+// the 🛒 page itself checks every minute
+export function ShoppingPage() {
+  const v = useLive<{ items: { id: string; name: string; done: boolean; amount?: string }[] }>('api/shopping', [
+    'shopping'
+  ]).data;
+  const names = useSectionNames();
+  if (!v) return null;
+  const left = v.items.filter(i => !i.done);
+  return (
+    <div className="npage grow">
+      <SectionHeading k="shopping" names={names} />
+      <ul className="upnext">
+        {left.map(it => (
+          <li key={it.id} className="chalk">
+            {it.amount && <span className="t">{it.amount}</span>}
+            <span translate="no">{it.name}</span>
+          </li>
+        ))}
+        {!left.length && <li className="none">Nothing on the shopping list</li>}
+      </ul>
+    </div>
+  );
+}
 export function RemindersPage({ time24 }: { time24: boolean }) {
   const r = useLive<RemindersView>('api/reminders', ['reminders']);
+  // 🦷 a check-up that's due (web/src/pages/DueFor.tsx), first
+  const due = (
+    useLive<{ items: { id: string; title: string; due: boolean }[] }>('api/duefor', ['duefor', 'calendar']).data
+      ?.items || []
+  ).filter(d => d.due);
   const names = useSectionNames();
   const scrolls = useScrolling();
   const v = r.data;
@@ -479,6 +520,11 @@ export function RemindersPage({ time24 }: { time24: boolean }) {
     <div className="npage">
       <SectionHeading k="reminders" names={names} />
       <ul className="nlist">
+        {due.map(d => (
+          <li key={d.id}>
+            🦷 <span translate="no">{d.title}</span> <span>is due</span>
+          </li>
+        ))}
         {(v?.items || [])
           .filter(x => !isDone(x, v!.today))
           .slice(0, scrolls ? undefined : 6)
@@ -576,6 +622,7 @@ const OPENS: Record<string, string> = {
   reminders: 'reminders',
   timers: 'timers',
   pantry: 'pantry',
+  shopping: 'shopping',
   chores: 'chores'
 };
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
@@ -733,6 +780,8 @@ export function Notes({
                 {p === 'photos' && <PhotoPage />}
                 {p === 'chores' && <ChoresPage />}
                 {p === 'pantry' && <PantryPage />}
+                {p === 'shopping' && <ShoppingPage />}
+                {p === 'joke' && <JokePage />}
                 {p === 'reminders' && <RemindersPage time24={time24} />}
                 {p === 'timers' && <TimersPage />}
                 {p === 'monthnotes' && <MonthNotesPage ym={ym} edit={edit && !drawing} />}

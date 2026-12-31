@@ -65,6 +65,10 @@ The admin can add **more calendars from the same account** (kids' activities, wo
 ### 🗒️ The Notes column, per screen
 Each screen can have its own Notes column, separately **on the month and on the week**: whether it shows at all, its pages (up to 3, from the top) and what the little switch at the bottom can flip to. Tap **🗒️ Notes** on the cork (it sets the view you're on), or go to **⚙️ Settings → Notes column → 🖥️ This screen**. Turn the column off and the calendar takes the whole board; art on the days moves across with them, so it stays on its day. Tick just one switch page for no switch; **Like the rest of the board** goes back to the board's. **⚙️ Settings → Notes column → 🏠 Every screen** sets the board's own, for every screen that hasn't set its own. The wall can't change anything, so its choice is in the admin console: **📺 Screens → 🗒️ Notes on the month / on the week** on its row.
 
+**📅 Just the month:** for a screen that should show nothing but the month, tick **Just the month** in ⚙️ Settings →
+This screen (for the wall: 📺 Screens → 🗒️ Notes on the month → **Off (just the month)**, also where the first-run
+setup ends). Untick it and the screen has the board's Notes column again.
+
 ### Automatic on the calendar (nothing to do)
 - **Birthdays:** ⚙️ Settings → **Birthdays** can put a 🎂 on birthdays (events with "birthday" or "bday" in their name) and count down to every one in Notes. Both are off to start; a birthday you star for a countdown always counts down.
 - **US holidays** appear in light blue italics with an icon (board only, never written to your calendar). **Tap a holiday** to see the whole list and hide the ones you don't want (every year, from the calendar and the countdowns); tap a hidden one to bring it back. Family screens can do this too. When no holiday is showing to tap, open the same list from ⚙️ Settings → **Holidays** (everyone signed in on a tablet has ⚙️; the calendar, trash and Notes settings in it are for admins).
@@ -107,14 +111,85 @@ When a stamp, clipart, words or a drawing blanks out events, the board asks once
 - **Every year in October** (ticked by default) brings it back each year. Untick it to make it just for this year; **No border** with it unticked turns the border off for this year only.
 - The days get a little smaller to make room, and everything drawn on the calendar (drawings, stamps, clipart, words) moves and shrinks with them, so it stays on the same day. Turning the border off or changing its size moves it back. Things beside the calendar (the title, the Notes column) stay where they are. A tablet or family screen does the moving the first time it shows the month.
 - Family screens can set borders too.
+- **🎀 The board decorates itself** (off unless you turn it on: 🎨 Style → **All months**, at the bottom of the first
+  tab). The week before a holiday that has a ready-made border (New Year's Day, Valentine's, St. Patrick's, Easter,
+  Independence Day, Halloween, Thanksgiving, Christmas), that border goes up, with three of its pictures in the
+  holiday's corner, and they come down the day after. **🎂 Birthdays too** does the same for a birthday on the
+  calendar. A holiday you've hidden is left out, and one without a border of its own is skipped. What it puts up is
+  the board's, never yours: it isn't in your drawings or stamps, it's never saved, and it comes down while you
+  decorate. A border you set yourself (or **No border** for that month) always wins. **🎀 Take down the board's
+  decorations** on the cork takes them down for that holiday only.
 
 ### Meal Plan
 - Tap **Meal Plan** in Notes. Add meals (Enter adds the next line), tick ones that are done (they get crossed out), **Clear all** for a new week. A long list shrinks to fit, then ends with "+N more".
+
+### 🛒 Shopping list
+**🛒 Shopping list** (in the ☰ menu) is one list for the whole family, live on every screen and phone. Type what's
+needed and **+ Add**; something already on it isn't added twice. Tick things off at the store, and **Clear the ticked
+ones** when you're home. With **🥫 Put what I tick in the pantry** on (each screen remembers its own choice),
+what you tick goes in the pantry too, dated today.
+
+- **How much, and where:** type how much beside the name ("2 lb"), or tap **✎** on a thing for **How much** and
+  its **Aisle**. The list is grouped by aisle, and the board remembers each thing's aisle by its name, so milk is
+  in Dairy next week too. With Home Assistant's list, how much is the item's description there.
+- **In the Notes column and on the strip:** pick **🛒 Shopping list** as a page of the Notes column (⚙️ Settings →
+  🗒️ Notes column) to show what's still to get, or as one of the buttons on the strip.
+
+- **From the meal plan:** each meal can have its **🧾 Ingredients** (in the meal's ✎ sheet: "tortillas, cheese,
+  beef"). The board remembers them by the meal's name, so the next time tacos are planned they're there already.
+  **🛒 Add to the shopping list** on the meal plan adds the ingredients of the meals not ticked off yet. It leaves out
+  what's on the list already and what 🥫 Pantry says is in the house, and says which.
+- **With Home Assistant:** pick one of its to-do lists (Shopping List, Local To-do, Google Tasks…) in the admin
+  console → ⚙️ Board → **🛒 The shopping list**. That list *is* the board's: Home Assistant keeps it, so what's added
+  with Assist or its app shows on the board (within a minute) and the other way around. The board keeps no copy.
+
+### 🙋 Who's taking what
+Any grown-up can give an event to someone, or take it. Tap the event and **🙋 Who's taking it?**, then pick who
+(**🙋 I'll take it** if it's you, or **Nobody**). On a phone's List, swipe an event to the left. Their face goes on the
+event: on the board, the phone and 🖨️ Print the month. The event keeps its own color. For one that repeats, choose
+**Just this one** or **Every time**. A calendar link the board can't change is given out the same way, from the day's
+sheet: the board keeps who's taking what, and the calendar is never touched. Nobody has to take anything.
+
+- **Who you are:** each grown-up says it once, in ⚙️ Settings → **🙋 I'm…** (the family list comes from 🧹 Chores).
+- **Messages to phones (Home Assistant):** in the admin console → ⚙️ Board → **🙋 Messages to phones**, press **List
+  the phones** and pick each grown-up's phone (its Home Assistant app). They get a message when someone else gives
+  them an event, and each evening (6pm unless changed) what's theirs tomorrow. Nothing goes out between 9pm and 7am:
+  it waits until 7 in the morning.
+- Someone taken off the family list: what was theirs goes back to nobody.
+
+### ⚠️ Two at once
+When one person has two events at the same time (theirs by their name in it, like "Ivy dentist", or given to them),
+both get a ⚠️: on the board, the day's sheet, the phone's List and 📋 My rundown. Only events with a time; back to
+back is fine. Nothing pops up.
+
+### 🦷 Due for
+Check-ups that come round, under the reminders on the **Reminders** page. **+ Check-up**: what it is, the words that
+find it on the calendar ("dentist, dental"), and how often (every 6 months, every 6 weeks). When nothing on the
+calendar matches it in that time, back or ahead, it says **is due**, there and in the Notes column's Reminders.
+Book one and it says when; nothing is booked by itself.
+
+### 📋 My rundown
+What's yours today and the next three days: the events given to you (marked **new** when someone else gave it to you
+since you last looked), your chores today, and the packed lunches still to pack. Everyone else's events are under
+yours, lighter, with who's taking them. On a tablet, **📋 My rundown** is in the ☰ menu, with a tab for each
+grown-up. On a phone, tap **Mine** above the List (**Everyone** goes back).
 
 ### 🍎 School lunch
 Each school day's lunch on its day: "🍽️ Walking Taco · Cheese Quesadilla", in the menu's color. Tap the day for the
 whole menu box (sides and all). **🍎 School lunch** (in the menu, once a menu is added) shows this month's menus;
 a PDF menu as the page the school sent.
+
+**🎒 Packed lunches** are at the top of that page (it's in the menu once a kid is added in 🧹 Chores → **✎ Change the list**, school menu or not):
+the next five school days, a line for each kid with their school menu beside it. **🎒** packs one: what goes in
+it ("PB&J, apple, crackers") and, only if you want, **Who's packing it**. Nobody is given one unless someone
+chooses: until then it's "to pack" for whoever gets to it. Tap it to tick it packed. **🛒 Add to the shopping
+list** puts what's in the ones still to pack on the shopping list, leaving out what's there already and what 🥫
+Pantry has. **↻** packs a kid's lunch the same as last time, in one tap. A grown-up taken off the board leaves
+their lunches to nobody.
+
+Days off school aren't listed: weekends, the public holidays schools close for (Thanksgiving, Christmas, New
+Year's Day and the like, not Valentine's Day), and the days the school menu leaves out or says "No school". A
+district's own days off (a break, a teacher day) are skipped once its menu leaves them out.
 
 Add a menu in **⚙️ Settings → 🍎 School lunch → + Add a menu**: the school's name, whose school it is (from
 🧹 Chores), a color, and the menu itself, then **Save**. Up to 8 menus, so kids at different schools each have
@@ -162,7 +237,7 @@ A swipe on the dashboard is Home Assistant's; use **📅 Calendar** (or swipe on
 to goes back to the calendar after the screen's quiet minutes (at least 10 minutes on this page), counted from the first
 tap into the dashboard.
 
-### 🚨 Home Assistant alerts (the Home Assistant app)
+### 🚨 Home Assistant alerts (the Home Assistant app, or a board connected to it)
 Words at the top of the Notes column on every screen while something in Home Assistant is in a state: "🚗 The
 garage is open" while the garage door is **open**, "🧺 Laundry's done" while the washer is **off**, "🏠 Josh is
 home" while a person is **home**. They wait there in chalk, with how long it's been, and go by themselves when
@@ -216,15 +291,25 @@ A checklist for the whole family that lives on the board, so the wall, the table
 - **✎ Change the list** (signed-in people, on a tablet or phone): add the family (mark the kids), then chores under **Every day / Every week / Every month**: what needs doing, who (tap names), how many times, and for chores with several people either **Done once, by any of them** (“load the dishwasher”) or **Each does their own** (“put dirty clothes in the hamper”: a checkbox for each person). **Start with an example** fills in a typical family schedule to rename and change.
 - **Kids’ tablets:** pair the tablet in the admin console as **🧒 Kid’s tablet** and pick the kid. It opens on *their* chores (“Theo’s chores”, with *Just me* and *With Nora*), big and easy to tick, and comes back to them after 3 quiet minutes. Swiping right shows the calendar (view only). A jar can also fill by itself (below).
 - **Stickers from a kid's tablet:** **📷 Make a sticker** makes a sticker from their drawing (as in ⭐ Pictures → 🖍️ Kids' drawings), and it waits for a grown-up to put it on the board. **🖍️ My stickers** shows theirs, newest first, the waiting ones marked. A kid can delete their own, after saying yes twice. **Kids' stickers** in the admin console → ⚙️ Board turns all of this off (stickers already on the board stay). The stickers are kept in their own file, `data/kids-drawings.db`, never in the board's database: it's in the nightly backups, in a whole-board download, and ⚙️ Board → 💾 Backup → **The kids’ drawings** downloads and restores it on its own (without restarting the board, and undoable).
+- **⭐ Stickers they earn:** a morning or bedtime routine finished 7 days in a row (and 14, 21…) gives the kid a ⭐ star
+  sticker of their own, "⭐ 7 days: Bedtime", in 🖍️ My stickers and their sticker library, ready to put on the board.
+  Not while Kids' stickers is turned off.
+- **😄 Joke of the day** (a Notes column page: ⚙️ Settings → Notes column): a joke one day with its answer under it,
+  a question for the family the next ("What would you name a pet dragon?"). The same on every screen all day, in the
+  screen's language (the Spanish jokes are their own). Shipped with the board: nothing is fetched.
 - **Morning and bedtime routines:** in ✎ Change the list, a chore under **Every day** can be part of the **🌅 Morning** or **🌙 Bedtime** routine, **at** a time. A routine shows above the lists as its steps in order, the next one marked with a dashed line; the one for this time of day comes first. Each day it's all done counts toward a streak (“⭐ 5 mornings in a row”); a day not finished yet doesn't break it until the day is over.
 - **Pictures, for kids who can't read yet:** any chore can have a picture from ⭐ Pictures (**🖼 A picture**, then search). Pick a style, **Colorful** or **Chalk** (drawings in chalk white), and keep to it so a routine's steps match. It shows next to the chore, and big in a routine on a kid's tablet.
 - **Jars that fill themselves:** open a jar (✎) and pick whose it is under **Fills by itself**. Each chore that person finishes drops a piece in, and so does each whole routine (a step alone doesn't). Undoing it takes the piece back out. A chore shared by several people counts for the kid whose tablet ticked it, or for its only person.
 - **🌟 My day** (☰ Menu or More): one kid's day, extra large: the date, the next countdown in sleeps, today's events that are theirs, and their routines to tick off. An event is theirs when their name is a word in its title (“Theo's soccer”, “Dentist - Theo”) or it's on a calendar named for them; events for *everyone* or the *family* show too. On a kid's tablet it's always theirs; anywhere else, tap a kid's name at the top.
 - **Countdowns between activities:** in ⏲️ Timers, **+ Timer** → **Until a time** counts down to a clock time (“We leave” until 8:15). Every timer shows as a ring of chalk that shrinks as the time runs out, and a kid's tablet shows the running ones big above their chores and on 🌟 My day, so they can see how long is left without reading a clock.
+- **⏲️ Practice timers:** in **+ Timer**, pick whose practice it is (a kid with a 🫙 jar of their own): "Piano", 20
+  min, 🫙 Theo. When it runs out, a piece goes in their jar. Stopped early, it doesn't count.
+- **📚 Reading** (☰ Menu): each book a kid reads is a small book on their shelf, a tab for each kid. Type the book
+  and **+ Book**. A kid's tablet adds to its own shelf, and 🌟 My day shows it. ✕ on a book takes it off.
 - **Big days** (⚙️ Settings → Birthdays → **Big days**, off until you turn it on): on a birthday (an event with “birthday” or “bday” in its name), or a day starred ⭐ for a countdown, the board gets a border of chalk colors, the Notes heading becomes the name, big (“🎂 Nora — Happy birthday!”), and a little confetti falls once on each screen. No confetti with the screen's “reduce motion” setting, or overnight (9 pm to 6 am).
 - **The screen off for real, overnight:** a screen whose overnight choice is **Turn the screen off** can be turned off and on again through **FreeKiosk** or a **Home Assistant** switch (admin console → 📺 Screens → 📴 Screen off through). How: [the wall screens guide](kiosk.md#android-freekiosk).
 - **🚶 When nobody's around** (admin console → 📺 Screens, or a family screen's own ⚙️ Settings → This screen; off until you pick it): a wall or family screen turns its display off after 5, 15, 30 or 60 quiet minutes (no touch, no motion), **any time**, **except in the overnight hours** (its overnight look stays all night), or **only in the overnight hours**. A tap wakes it and opens nothing else. It never goes off while someone is drawing or changing something. It's off for real where something can turn it back on (Fully Kiosk, or a Home Assistant motion sensor with 📴 Screen off through Home Assistant); otherwise it goes black.
-- **🚶 Wakes on motion** (admin console → 📺 Screens → **Wakes on motion from**): **Fully Kiosk's motion detection**, **a Home Assistant motion sensor** (the board as the Home Assistant app), or **this screen's camera** (the picture is compared on the screen itself; nothing is kept or sent anywhere, and the console says the camera is in use; it needs HTTPS). Someone walking in wakes a screen that's off with nobody around, and shows the calendar on a screen in its overnight look for the same minutes (5 when it never turns off), as a tap does. How to set up each: [the wall screens guide](kiosk.md#wake-on-motion).
+- **🚶 Wakes on motion** (admin console → 📺 Screens → **Wakes on motion from**): **Fully Kiosk's motion detection**, **a Home Assistant motion sensor** (the board as the Home Assistant app, or connected to Home Assistant), or **this screen's camera** (the picture is compared on the screen itself; nothing is kept or sent anywhere, and the console says the camera is in use; it needs HTTPS). Someone walking in wakes a screen that's off with nobody around, and shows the calendar on a screen in its overnight look for the same minutes (5 when it never turns off), as a tap does. How to set up each: [the wall screens guide](kiosk.md#wake-on-motion).
 - **✏️ Chalk note** (☰ Menu or More, on a phone or tablet): write a few words or draw with your finger, pick a chalk color, and **Send to the wall**. The newest note shows at the top of the Notes column on every screen (“+1 more” when there are others), and each one is wiped by itself a day after it was sent. The notes on the wall now are listed under the pad, with ✕ to wipe one sooner. Up to 6 at once (the oldest goes).
 
 ## A family touch screen

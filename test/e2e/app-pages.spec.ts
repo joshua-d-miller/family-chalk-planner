@@ -2,9 +2,9 @@
 ===============================================================================
  Family Chalk Planner | Tests | Browser | app-pages.spec.ts
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
- Updated:   2026-12-13
+ Updated:   2026-12-30
 
  Purpose:
      The new screens (React): the meal plan, reminders, timers, the
@@ -92,6 +92,11 @@
                                   style over.
                                   📆 The outlook on a small tablet and a phone,
                                   each month in its own style.
+
+ 1.7.0     2026-12-23   joshua    🙋 I'm… in Settings.
+                        claude
+ 1.7.0     2026-12-30   joshua    The outlook's event is looked for in this
+                        claude    month (near its end, the next shows it too).
 ===============================================================================
 */
 
@@ -460,6 +465,21 @@ test('🗒️ Notes column in ⚙️ Settings: this screen’s own on the month 
   expect(page.errors).toEqual([]);
 });
 
+test('📅 Just the month: one tick in This screen takes the month’s Notes column off this screen', async ({ as }) => {
+  const page = await as('tablet', { path: '/settings' });
+  const mine = async () => page.evaluate(async () => (await fetch('api/notescol')).json());
+  await page.locator('#justMonth').check();
+  await expect.poll(async () => (await mine()).month?.on).toBe(false);
+  const tab = await as('tablet');
+  await expect(tab.locator('.slate .cal')).toBeVisible();
+  await expect(tab.locator('.slate .notes')).toHaveCount(0);
+  // unticked: the board's again
+  await page.locator('#justMonth').uncheck();
+  await expect.poll(async () => (await mine()).month).toBe(null);
+  await expect(tab.locator('.slate .notes')).toBeVisible();
+  expect(page.errors.concat(tab.errors)).toEqual([]);
+});
+
 test('⚙️ Settings on a computer: a card over the board, its parts down the side; ✕ goes back', async ({
   as,
   board
@@ -485,7 +505,8 @@ test('⚙️ Settings on a computer: a card over the board, its parts down the s
     '🗓️ Week',
     '🏷️ Section names',
     '✍️ Writing in the days',
-    '🖥️ This screen'
+    '🖥️ This screen',
+    '🙋 I’m…'
   ]);
   await expect(card.getByRole('tabpanel')).toContainText('Showing “Family”');
   // a switch and a slider save
@@ -1107,7 +1128,8 @@ test('📆 6 month outlook: six months, add an event, 4 months kept on the board
   await fam.locator('#evTitle').fill('Swim meet');
   await fam.locator('#evDate').fill(date);
   await fam.locator('#evSave').click();
-  const ev = fam.locator('.mini-ev', { hasText: 'Swim meet' });
+  // (this month's: near its end, the next month shows those days too)
+  const ev = fam.getByRole('region', { name: thisMonth().name }).locator('.mini-ev', { hasText: 'Swim meet' });
   await expect(ev).toBeVisible();
   await expect(ev).toHaveAttribute('translate', 'no'); // the family's own words are never translated
   // 4 months: kept on the board for this screen, so it's still 4 after a reload

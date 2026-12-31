@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | Board | Slideshow.tsx
 ===============================================================================
- Version:   1.5.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-07
- Updated:   2026-12-06
+ Updated:   2026-12-24
 
  Purpose:
      The overnight slideshow on the wall: a photo, or a collage of 2-3,
@@ -58,6 +58,9 @@
 
  1.5.0     2026-12-06   joshua    A wake at night lasts the screen's chosen
                         claude    minutes; motion wakes it too.
+ 1.7.0     2026-12-24   joshua    A reminder done, from shared/lists.ts, so the
+                        claude    wall doesn't download the reminders page to
+                                  start.
 ===============================================================================
 */
 
@@ -66,7 +69,7 @@ import type { PointerEvent } from 'react';
 import type { RemindersView } from '../../../shared/lists.ts';
 import { useLive } from '../lib/live.ts';
 import { fmtTime } from '../lib/today.ts';
-import { isDone } from '../pages/Reminders.tsx';
+import { isDone } from '../../../shared/lists.ts';
 import { frameFor, photoSrc, videoSrc } from './photos.ts';
 import { CountdownCard } from './Countdown.tsx';
 import { useCountdowns, useSleeps } from '../lib/countdowns.ts';

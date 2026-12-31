@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Server | Calendar | source.ts
 ===============================================================================
- Version:   1.2.8
+ Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-06
- Updated:   2026-11-24
+ Updated:   2026-12-30
 
  Purpose:
      The family's calendar: any CalDAV server (iCloud, Nextcloud,
@@ -55,6 +55,18 @@
 
                                   A calendar problem goes into the log
                                   without line breaks (oneLine()).
+
+ 1.7.0     2026-12-23   joshua    Home Assistant's events: their UID and a
+                        claude    repeating one's own date.
+
+ 1.7.0     2026-12-30   bear      One occurrence of a repeating event in a
+                        claude    calendar that can only add and delete
+                                  (Google's, in Home Assistant) is changed
+                                  by adding a plain event and deleting the
+                                  occurrence; a whole repeating event says
+                                  it can't be changed there.
+ 1.7.0     2026-12-30   joshua    A Google occurrence's own date is read from
+                        claude    its id too (<event id>_<date>).
 ===============================================================================
 */
 
@@ -392,6 +404,13 @@ export function createCalendarSource(
       };
     }
     be.recurring = !!(e.rrule || e.recurrence_id);
+    if (e.uid) be.uid = e.uid;
+    // shortcut: a timed RECURRENCE-ID ("20270111T210000Z") is read as its date as written, not in the board's
+    // time zone; fine unless Home Assistant's calendar is in a zone far from the board's
+    // (an iCalendar date, 20261127T150000Z, or Google's <event id>_<that date>)
+    const rid = /(?:^|_)(\d{4})(\d{2})(\d{2})(?=T|$)/.exec(e.recurrence_id || '');
+    if (rid) be.occ = `${rid[1]}-${rid[2]}-${rid[3]}`;
+    else if (be.recurring) be.occ = be.start;
     // it can be changed from the board if its calendar can change events, or (one that doesn't repeat)
     // delete and add them, which is how a change is made there
     const canChange = !!cal && (cal.canUpdate || (!be.recurring && cal.canCreate && cal.canDelete));
@@ -645,10 +664,17 @@ export function createCalendarSource(
         return void (await ha.deleteEvent(id, ref.etag, rid));
       }
       if (cal?.canUpdate) return void (await ha.updateEvent(id, ref.etag, rid, toHa(change)));
-      // a calendar that can only add and delete (Home Assistant's Google calendars): delete it, add it again
-      if (cal?.canCreate && cal.canDelete && !ref.rid) {
-        await ha.createEvent(id, toHa(change));
-        return void (await ha.deleteEvent(id, ref.etag, null));
+      // a calendar that can only add and delete (Home Assistant's Google calendars): add the changed event, delete
+      // the old one. One occurrence of a repeating event is the same: a plain event takes its place.
+      if (cal?.canCreate && cal.canDelete) {
+        if (!ref.rid || scope === 'one') {
+          await ha.createEvent(id, toHa(change));
+          return void (await ha.deleteEvent(id, ref.etag, scope === 'one' ? ref.rid || null : null));
+        }
+        // a whole repeating event: its repeat rule can't be made again from here
+        throw new Error(
+          'Home Assistant can’t change a whole repeating event in that calendar. Change just this one, or change it in the calendar’s own app.'
+        );
       }
       throw new Error('Home Assistant can’t change events in that calendar');
     }

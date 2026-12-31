@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Tests | mock-homeassistant.ts
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-14
- Updated:   2026-12-15
+ Updated:   2026-12-30
 
  Purpose:
      A pretend Home Assistant, as the board sees it through the
@@ -38,6 +38,21 @@
 
  1.6.0    2026-12-15   joshua    Entities that change state, for alerts.
                         claude
+
+ 1.7.0     2026-12-23   joshua    Its version (/api/config), for Check
+                        claude    connections.
+
+ 1.7.0     2026-12-23   joshua    Adding to a to-do list and clearing its
+                        claude    ticked items.
+
+ 1.7.0     2026-12-23   joshua    🙋 The notify services, and a message sent
+                        claude    to one.
+
+ 1.7.0     2026-12-23   joshua    🛒 A to-do item's description (how much).
+                        claude
+
+ 1.7.0     2026-12-30   bear      Events can be occurrences of a repeating event (a
+                        claude    recurrence id); deleting one removes only it.
 ===============================================================================
 */
 
@@ -53,6 +68,8 @@ const TOKEN = 'test';
 // ------------------------------- //
 type Ev = {
   uid: string;
+  recurrence_id?: string; // one occurrence of a repeating event (Google's: "<event id>_<start>")
+  rrule?: string;
   summary: string;
   start: { date?: string; dateTime?: string };
   end: { date?: string; dateTime?: string };
@@ -112,7 +129,10 @@ export function freshState() {
           { uid: 't-dog', summary: 'Feed the dog', status: 'completed' }
         ]
       }
-    } as Record<string, { name: string; items: { uid: string; summary: string; status: string }[] }>,
+    } as Record<
+      string,
+      { name: string; items: { uid: string; summary: string; status: string; description?: string }[] }
+    >,
     calls: [] as string[]
   };
 }
@@ -176,6 +196,20 @@ export function start(port: number) {
     const json = (code: number, o: unknown) =>
       res.writeHead(code, { 'Content-Type': 'application/json' }).end(JSON.stringify(o));
     if (!authed(req.headers.authorization)) return json(401, { message: 'Unauthorized' });
+    if (url.pathname === '/api/config') return json(200, { version: '2026.12.0', time_zone: 'America/New_York' });
+    // 🙋 the notify services (a phone with the app), and a message sent to one (server/notify.ts)
+    if (url.pathname === '/api/services' && req.method !== 'POST')
+      return json(200, [{ domain: 'notify', services: { mobile_app_mira: {}, notify: {} } }]);
+    const note = /^\/api\/services\/notify\/([a-z0-9_]+)$/.exec(url.pathname);
+    if (note && req.method === 'POST') {
+      let body = '';
+      req.on('data', d => (body += d));
+      req.on('end', () => {
+        st.calls.push(`notify ${note[1]} ${JSON.parse(body || '{}').message}`);
+        json(200, []);
+      });
+      return;
+    }
     if (url.pathname === '/api/states') {
       return json(200, [
         ...Object.entries(st.calendars).map(([id, c]) => ({
@@ -221,6 +255,25 @@ export function start(port: number) {
       });
       return;
     }
+    if (/^\/api\/services\/todo\/(add_item|remove_completed_items)$/.test(url.pathname) && req.method === 'POST') {
+      let body = '';
+      req.on('data', d => (body += d));
+      req.on('end', () => {
+        const b = JSON.parse(body || '{}');
+        const list = st.todos[b.entity_id];
+        if (!list) return json(400, { message: 'Entity not found' });
+        if (url.pathname.endsWith('add_item'))
+          list.items.push({
+            uid: 't-' + Math.random().toString(36).slice(2, 10),
+            summary: b.item,
+            status: 'needs_action',
+            ...(b.description ? { description: b.description } : {})
+          });
+        else list.items = list.items.filter(i => i.status !== 'completed');
+        json(200, []);
+      });
+      return;
+    }
     if (url.pathname === '/api/services/todo/update_item' && req.method === 'POST') {
       let body = '';
       req.on('data', d => (body += d));
@@ -228,8 +281,9 @@ export function start(port: number) {
         const b = JSON.parse(body || '{}');
         const item = st.todos[b.entity_id]?.items.find(i => i.uid === b.item);
         if (!item) return json(400, { message: 'Unable to find to-do list item' });
-        item.status = b.status;
-        st.calls.push(`todo ${b.entity_id} ${b.item} ${b.status}`);
+        if (b.status) item.status = b.status;
+        if (b.description !== undefined) item.description = b.description;
+        st.calls.push(`todo ${b.entity_id} ${b.item} ${b.status ?? 'description ' + b.description}`);
         json(200, []);
       });
       return;
@@ -282,8 +336,9 @@ export function start(port: number) {
       }
       if (m.type === 'calendar/event/delete') {
         if (!c || !(c.features & 2)) return fail('Calendar does not support event deletion');
-        c.events = c.events.filter(x => x.uid !== m.uid);
-        st.calls.push(`delete ${m.entity_id} ${m.uid}`);
+        // with a recurrence id only that occurrence goes; without one, the event and all its occurrences
+        c.events = c.events.filter(x => x.uid !== m.uid || (m.recurrence_id && x.recurrence_id !== m.recurrence_id));
+        st.calls.push(`delete ${m.entity_id} ${m.uid}${m.recurrence_id ? ' ' + m.recurrence_id : ''}`);
         return reply(null);
       }
       fail('Unknown command');

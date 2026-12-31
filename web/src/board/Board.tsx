@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | Board | Board.tsx
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-07
- Updated:   2026-12-15
+ Updated:   2026-12-24
 
  Purpose:
      The board: the month, the art on it, and the right-hand column, on
@@ -210,9 +210,21 @@
  1.6.0    2026-12-15   joshua    ▤ Minimal (an idea from Jon Schiavi): the
                         claude    board at the screen's own size, the month and
                                   today; Plain's colors.
+
+ 1.7.0     2026-12-23   joshua    🙋 Who's taking each event, on it; ⚠️
+                        claude    clashes; 🎀 the board decorating itself.
+ 1.7.0     2026-12-24   joshua    Opening Settings comes from
+                        claude    lib/settingsOpen.tsx, so the wall doesn't
+                                  download Settings to start.
+ 1.7.0     2026-12-24   joshua    The board's surface is pictures painted ahead
+                        claude    of time (lib/surfaceBg.ts), not painted as
+                                  the screen starts.
+ 1.7.0     2026-12-26   joshua    A tap in the page's first moment isn't a
+                        claude    double tap.
 ===============================================================================
 */
 
+import { useTaking } from './Taking.tsx';
 import { MonthDrawsIn } from './MonthDrawsIn.tsx';
 import { useMonthDrawsIn } from '../lib/monthDrawsIn.ts';
 import { Waiting } from './draw/KidsPack.tsx';
@@ -220,12 +232,13 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import type { PointerEvent } from 'react';
 import { useLive, useOnline } from '../lib/live.ts';
 import { useWeekFrom, useWeekView } from '../lib/weekFrom.ts';
-import { showSettings } from '../pages/Settings.tsx';
+import { showSettings } from '../lib/settingsOpen.tsx';
 import { Split } from './Split.tsx';
 import { useHideZoom } from '../lib/zoomControls.ts';
 import { useBoardFit } from '../lib/boardFit.ts';
 import { useMinimal } from '../lib/minimal.ts';
-import { paintSurface, photoBackground, seasonOf, surfaceOf } from '../lib/surface.ts';
+import { photoBackground, seasonOf, surfaceOf } from '../lib/surface.ts';
+import { surfaceBg } from '../lib/surfaceBg.ts';
 import type { Who } from '../lib/who.ts';
 import { Art } from './Art.tsx';
 import type { ArtItem } from './Art.tsx';
@@ -268,6 +281,8 @@ import type { Stamp } from './draw/Library.tsx';
 import { useArt } from './draw/useArt.ts';
 import { coveredBy, writingOn } from './cover.ts';
 import type { Writing } from './cover.ts';
+import { upNow } from '../lib/decorate.ts';
+import type { DecorSetting } from '../lib/decorate.ts';
 import { BORDER_PAD, CAL, CAL_WIDE, SLATE_H, relayout, stretchX, stretchY, unionBox, xform } from './geom.ts';
 import { post, url as apiUrl } from '../lib/api.ts';
 import { CLIENT } from './draw/useArt.ts';
@@ -324,6 +339,7 @@ export type MonthMeta = {
   side?: Side;
   border?: Border;
   borderYearly?: boolean;
+  borderOff?: boolean; // none this year, picked by the family (so none of the board's either)
   artPad: number;
   boardPad?: number;
   look?: Record<string, string>; // this month's own colors, over the board style's
@@ -729,14 +745,10 @@ export function Board({
   const gloss = tv.chalk === 'marker';
   // pictures, unless each says otherwise: colored in with chalk marker, or in stick chalk, with the board
   const picLook = tv.chalk === 'marker' ? 'marker' : tv.chalk === 'stick' ? 'chalk' : '';
-  const bg = useMemo(() => {
-    if (photoBg) return photoBackground(apiUrl(photoBg));
-    try {
-      return paintSurface(sf, season, res, wear, gloss);
-    } catch {
-      return 'none';
-    }
-  }, [sf, season, res, photoBg, wear, gloss]);
+  const bg = useMemo(
+    () => (photoBg ? photoBackground(apiUrl(photoBg)) : surfaceBg(sf, season, wear, gloss, res)),
+    [sf, season, photoBg, wear, gloss, res]
+  );
   const grain = tv.chalk === 'stick' && !boardFit.low ? grainTile(res, tv.grain) : null;
   // school lunch: the menus this screen shows, on their days (lib/lunch.ts)
   const lunchMenus = useShownMenus();
@@ -896,7 +908,7 @@ export function Board({
   // ----------------------- //
   // On the wall: tap a day = everything on it; double tap = the photo frame //
   // (during a night-time peek, back to the slideshow)                       //
-  const lastTap = useRef(0);
+  const lastTap = useRef(-Infinity); // (not 0: a tap is timed from when the page opened, and the first tap is never a double)
   const single = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastDouble = useRef(0);
   // a swipe to the left across the board (not while drawing) goes to the first pinned page (Chores if none)
@@ -919,10 +931,10 @@ export function Board({
       // Only taps on the board itself: not the strip, the zoom or a card.
       // (nor the month or week arrows: › › skips ahead, it doesn't start the photo frame)
       if (!(e.target as Element).closest?.('.slate') || (e.target as Element).closest?.('button.nav'))
-        return void (lastTap.current = 0);
-      if (drawing || slides.on || slides.justChanged()) return void (lastTap.current = 0);
+        return void (lastTap.current = -Infinity);
+      if (drawing || slides.on || slides.justChanged()) return void (lastTap.current = -Infinity);
       if (e.timeStamp - lastTap.current < 450) {
-        lastTap.current = 0;
+        lastTap.current = -Infinity;
         if (single.current) clearTimeout(single.current);
         lastDouble.current = Date.now();
         slides.doubleTap();
@@ -930,11 +942,11 @@ export function Board({
       return;
     }
     if (edit) return;
-    if (day) return (setDay(null), void (lastTap.current = 0));
-    if (slides.on || slides.justChanged()) return void (lastTap.current = 0);
+    if (day) return (setDay(null), void (lastTap.current = -Infinity));
+    if (slides.on || slides.justChanged()) return void (lastTap.current = -Infinity);
     if (single.current) clearTimeout(single.current);
     if (e.timeStamp - lastTap.current < 450) {
-      lastTap.current = 0;
+      lastTap.current = -Infinity;
       slides.doubleTap();
       return;
     }
@@ -1009,8 +1021,21 @@ export function Board({
   // The art was placed on the layout the month had then (artPad); shown on  //
   // the layout it has now                                                   //
   const realPad = mm?.border ? BORDER_PAD[mm.border.size] || BORDER_PAD.m : 0;
+  // 🎀 the board's own decorations (lib/decorate.ts), on this month only while today is in it; a border the
+  // family set wins, and none while someone decorates, so their art is always changed on their own layout
+  // (shortcut: a holiday in the first days of next month shows only once its grid has that day)
+  const decorSet = useLive<DecorSetting>('api/decorate', ['decorate']).data;
+  const decor = m && decorSet && !week && m.ym === m.today.slice(0, 7) ? upNow(m.today, m.events, decorSet) : null;
+  const boardBorder =
+    decor && !drawing && !mm?.border && !mm?.borderOff && borderDraft === undefined ? decor.border : null;
   const shownPad =
-    borderDraft !== undefined ? (borderDraft ? BORDER_PAD[borderDraft.size] || BORDER_PAD.m : 0) : realPad;
+    borderDraft !== undefined
+      ? borderDraft
+        ? BORDER_PAD[borderDraft.size] || BORDER_PAD.m
+        : 0
+      : boardBorder
+        ? BORDER_PAD[boardBorder.size]
+        : realPad; // (the board's border moves the art over on screen only: it's never saved that way)
   const placed = mm?.artPad || 0;
   const laidOut = useMemo(() => relayout(ed.items, placed, shownPad), [ed.items, placed, shownPad]);
   // a tablet saves the move once, for everyone (not while a border is still being picked)
@@ -1101,7 +1126,7 @@ export function Board({
   };
   const titleStyle = titleDraft?.style || mm?.title || mm?.defaultTitle || DEFAULT_TITLE;
   const hand = titleDraft ? titleDraft.hand : !!mm?.hideTitle;
-  const border = borderDraft !== undefined ? borderDraft : mm?.border || null;
+  const border = borderDraft !== undefined ? borderDraft : mm?.border || boardBorder;
   const go = (n: number) => (week ? setWk(addDays(week, 7 * n)) : shown && setYm(addMonths(shown, n)));
   // ----------------------- //
   // | Tapping on a tablet | //
@@ -1150,6 +1175,7 @@ export function Board({
       setNote((e as Error).message);
     }
   }
+  const taking = useTaking(); // 🙋 whoever is taking each event: their face on it
   const onEvent = !edit
     ? undefined
     : writing
@@ -1363,9 +1389,12 @@ export function Board({
               evScale={EV_SCALE[tv.evS] ?? 1}
               handGrid={tv.grid === 'hand' ? { color: tv.lineC, res } : undefined}
               bins={extras?.bins || null}
+              faceOf={taking.faceOf}
+              clashOf={taking.clashIn(m.events)}
               bg={evBg}
               today={{ shape: tv.todayS, color: tv.todayC }}
               border={mini.on ? null : border}
+              decor={decor && !drawing && !mini.on ? { date: decor.date, pictures: decor.pictures } : null}
               onDay={onDay}
               onEvent={onEvent}
               nav={
@@ -1666,6 +1695,19 @@ export function Board({
                   </span>{' '}
                   Border
                 </button>
+                {decor && (
+                  <button
+                    type="button"
+                    className="pill"
+                    id="decorDown"
+                    onClick={() => void post('api/decorate/down', { key: decor.key }).catch(() => {})}
+                  >
+                    <span className="ic" aria-hidden="true">
+                      🎀
+                    </span>{' '}
+                    Take down the board’s decorations
+                  </button>
+                )}
                 {!!polPhotos?.photos?.length && (
                   <button type="button" className="pill" id="photosBtn" onClick={() => setEditing({ k: 'photos' })}>
                     <span className="ic" aria-hidden="true">

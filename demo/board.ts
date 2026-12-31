@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Demo | board.ts
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Claude
  Created:   2026-12-07
- Updated:   2026-12-15
+ Updated:   2026-12-23
 
  Purpose:
      The board put together for the demo, the way server/main.ts puts it
@@ -24,6 +24,19 @@
 
  1.6.0    2026-12-15   joshua    Home Assistant alerts (none in the demo).
                         claude
+
+ 1.7.0     2026-12-23   joshua    Says it isn't connected to Home Assistant.
+                        claude
+
+ 1.7.0     2026-12-23   joshua    The shopping list.
+                        claude
+
+ 1.7.0     2026-12-23   joshua    Packed lunches; who's taking what (and its
+                        claude    messages to phones).
+
+ 1.7.0     2026-12-23   joshua    🦷 Due for; a practice timer fills a jar;
+                        claude    📚 the reading log; ⭐ stickers earned; 🎀
+                                  the board decorating itself.
 ===============================================================================
 */
 
@@ -68,9 +81,16 @@ import * as chalkNotes from '../server/chalknotes.ts';
 import * as screenPower from '../server/screenpower.ts';
 import * as motion from '../server/motion.ts';
 import * as pantry from '../server/pantry.ts';
+import * as shopping from '../server/shopping.ts';
+import * as packed from '../server/packed.ts';
+import * as taking from '../server/taking.ts';
 import * as media from '../server/media.ts';
 import * as haTodos from '../server/ha-todos.ts';
 import * as haAlerts from '../server/haalerts.ts';
+import * as notify from '../server/notify.ts';
+import * as duefor from '../server/duefor.ts';
+import * as books from '../server/books.ts';
+import * as decorate from '../server/decorate.ts';
 import * as webclip from '../server/webclip.ts';
 import * as photos from '../server/photos/photos.ts';
 import { registerSettingsRoutes } from '../server/settings-routes.ts';
@@ -272,7 +292,7 @@ function assemble(opts: StartOptions, live: Live, stillAllowed: (req: Req) => bo
   const months = month.setup({ app, db, kv, broadcast, chalk: clipart.CHALK, pictureOk: pictures.pictureOk });
   art.setup({ app, db, month: months, broadcast });
   const kidName = db.prepare('SELECT name FROM people WHERE id = ? AND kid = 1');
-  kids.setup({
+  const stickers = kids.setup({
     app,
     dataDir: DATA_DIR,
     broadcast,
@@ -283,6 +303,7 @@ function assemble(opts: StartOptions, live: Live, stillAllowed: (req: Req) => bo
     today: clock.today
   });
   theme.setup({ app, kv, broadcast });
+  decorate.setup({ app, kv, broadcast }); // 🎀 the board decorating itself
   meals.setup({ app, db, broadcast });
   lunch.setup({
     app,
@@ -298,6 +319,9 @@ function assemble(opts: StartOptions, live: Live, stillAllowed: (req: Req) => bo
   chores.setup({
     app,
     reward: jarsOf.reward,
+    // ⭐ a routine 7 days in a row: a sticker of their own (shortcut: its name is in English, whatever the
+    // board's language; upgrade when a kid's sticker names are translated)
+    earned: (p, routine, n) => stickers.award(p, `⭐ ${n} days: ${routine === 'morning' ? 'Morning' : 'Bedtime'}`),
     broadcast,
     weekStart: cfg.weekStart,
     db,
@@ -308,7 +332,8 @@ function assemble(opts: StartOptions, live: Live, stillAllowed: (req: Req) => bo
   haTodos.setup({ app, ha, lists: cfg.haTodoLists, broadcast });
   haAlerts.setup({ app, ha, rules: cfg.haAlerts, broadcast });
   reminders.setup({ app, db, clock, broadcast });
-  timers.setup({ app, db, broadcast });
+  timers.setup({ app, db, broadcast, reward: jarsOf.reward }); // (a practice timer fills a kid's jar)
+  books.setup({ app, db, today: () => clock.today(), kidOf: req => who.kidOf(req), broadcast }); // 📚
   chalkNotes.setup({ app, db, broadcast, who: req => who.whoOf(req) });
   const power = screenPower.setup({
     app,
@@ -319,7 +344,31 @@ function assemble(opts: StartOptions, live: Live, stillAllowed: (req: Req) => bo
     reveal: boardSettings.reveal
   });
   motion.setup({ app, kv, ha, deviceOf: req => who.deviceOf(req), broadcast, wakeNow: power.wakeNow });
-  pantry.setup({ app, db, today: clock.today, broadcast });
+  const inPantry = pantry.setup({ app, db, today: clock.today, broadcast });
+  const shop = shopping.setup({
+    app,
+    db,
+    store: shopping.boardStore(db),
+    ha: false,
+    toPantry: inPantry.add,
+    broadcast
+  });
+  packed.setup({ app, db, shop, broadcast });
+  duefor.setup({ app, db, today: () => clock.today(), eventsForMonth: calendar.eventsForMonth, broadcast });
+  const takingOn = taking.setup({ app, db, userOf: req => who.userOf(req), broadcast });
+  // (no messages to phones: the demo is never connected to Home Assistant)
+  notify.setup({
+    app,
+    ha,
+    rules: [],
+    at: 'off',
+    lang: cfg.language,
+    zoned: clock.zoned,
+    eventsForMonth: calendar.eventsForMonth,
+    takers: takingOn.takers,
+    people: takingOn.people,
+    everyMs: 0
+  });
   if (kv.get('monthinboard') === undefined || kv.get('monthinboard') === null)
     kv.set('monthinboard', db.prepare('SELECT 1 FROM users LIMIT 1').get() ? 'off' : 'on');
   favorites.setup({
@@ -366,7 +415,8 @@ function assemble(opts: StartOptions, live: Live, stillAllowed: (req: Req) => bo
       return !!(c.user && c.password && c.calendarName);
     },
     photos: photoChecks.check,
-    outage
+    outage,
+    ha: null
   });
   registerSettingsRoutes(app, {
     settings: boardSettings,
@@ -375,7 +425,9 @@ function assemble(opts: StartOptions, live: Live, stillAllowed: (req: Req) => bo
     problems: () => Object.fromEntries(calendar.problems),
     proxySeen: who.proxySeen,
     keyInfo,
-    audit: who.audit
+    audit: who.audit,
+    connected: false, // the demo has no Home Assistant
+    calendarSwitch: null
   });
   updates.setup({ app, db, dataDir: DATA_DIR, version: VERSION, updater: 'demo', audit: who.audit });
   live.serve(app, { version: () => VERSION, stillAllowed });

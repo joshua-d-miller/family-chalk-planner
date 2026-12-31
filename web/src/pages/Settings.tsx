@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | Pages | Settings.tsx
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.0
  Author:    Joshua D. Miller, Colby Way, Jon Schiavi, Claude
  Created:   2026-11-07
- Updated:   2026-12-15
+ Updated:   2026-12-24
 
  Purpose:
      ⚙️ Settings on the board. Admins also get the calendar (Google
@@ -108,16 +108,24 @@
 
  1.6.0    2026-12-15   joshua    This screen: ▤ Minimal's layout and look.
                         claude
+
+ 1.7.0     2026-12-23   joshua    🙋 I'm…: who a signed-in person is.
+                        claude
+
+ 1.7.0     2026-12-23   joshua    "Just the month" in This screen.
+                        claude
+ 1.7.0     2026-12-24   joshua    Opening it moved to lib/settingsOpen.tsx,
+                        claude    which fetches the card when it's opened.
 ===============================================================================
 */
 
+import { useTaking } from '../board/Taking.tsx';
 import { NOTES_PAGES, boardCol, setMyCol, useMyCols } from '../lib/notesCol.ts';
 import type { BoardNotes, Col, NotesView } from '../lib/notesCol.ts';
 import { useEffect, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import { post } from '../lib/api.ts';
 import { useLive } from '../lib/live.ts';
-import { navigate } from '../lib/nav.ts';
 import { setSpeaksHere, speaksHere } from '../lib/timers.ts';
 import { DAY_NAMES } from '../lib/today.ts';
 import { RANK, useWho } from '../lib/who.ts';
@@ -189,7 +197,8 @@ export type SectionId =
   | 'week'
   | 'names'
   | 'writing'
-  | 'screen';
+  | 'screen'
+  | 'me';
 interface Section {
   id: SectionId;
   icon: string;
@@ -214,7 +223,8 @@ export const SECTIONS: Section[] = [
   { id: 'week', icon: '🗓️', title: 'Week', show: screen, El: () => <WeekPart /> },
   { id: 'names', icon: '🏷️', title: 'Section names', show: editor, El: () => <SectionNamesPart /> },
   { id: 'writing', icon: '✍️', title: 'Writing in the days', show: editor, El: () => <WritingPart /> },
-  { id: 'screen', icon: '🖥️', title: 'This screen', show: screen, El: () => <ThisScreen /> }
+  { id: 'screen', icon: '🖥️', title: 'This screen', show: screen, El: () => <ThisScreen /> },
+  { id: 'me', icon: '🙋', title: 'I’m…', show: who => !!who?.user, El: () => <WhoIAm /> }
 ];
 // an admin signed in on the board, but not in the admin console: the calendar and trash day wait for that
 function AdminNote({ who }: { who: Who | null }) {
@@ -223,6 +233,42 @@ function AdminNote({ who }: { who: Who | null }) {
     <p className="dim">
       The calendar and trash day need the admin console’s sign-in: <a href="admin">sign in there</a>, then come back.
     </p>
+  );
+}
+// 🙋 who a signed-in person is on the family list, once: their rundown, and "I'll take it" (server/taking.ts)
+function WhoIAm() {
+  const t = useTaking();
+  const [err, setErr] = useState('');
+  return (
+    <Card title="🙋 I’m…" id="setMe">
+      <p className="dim">
+        Who you are on the family list: your 📋 rundown is yours, and 🙋 I’ll take it gives an event to you.
+      </p>
+      <Pick
+        label="I’m"
+        value={t.me || ''}
+        onChange={async e => {
+          setErr('');
+          try {
+            await post('api/account/me', { person: e.target.value });
+            t.reload();
+          } catch (x) {
+            setErr((x as Error).message);
+          }
+        }}
+      >
+        <option value="">(not picked)</option>
+        {t.people
+          .filter(p => !p.kid)
+          .map(p => (
+            <option key={p.id} value={p.id} translate="no">
+              {p.name}
+            </option>
+          ))}
+      </Pick>
+      {!t.people.length && <p className="dim">Add the family in 🧹 Chores → ✎ Change the list first.</p>}
+      <div className="err">{err}</div>
+    </Card>
   );
 }
 function About() {
@@ -259,23 +305,7 @@ export function Settings({ who }: { who: Who | null }) {
 // On a wall or family screen (and a computer): over the board like every   //
 // other card, with a ✕, so closing it puts you back where you were. The    //
 // parts down the side; the one picked on the right.                        //
-const OPEN = 'chalk:settings';
-export const openSettings = (part?: SectionId) => dispatchEvent(new CustomEvent(OPEN, { detail: part || null }));
-// Settings, or a part of it: the card where there's one (a wall or family screen, a computer), else the page
-let barNow = 'none';
-export const showSettings = (part?: SectionId) =>
-  barNow === 'cork' ? openSettings(part) : navigate('settings' + (part ? '#' + part : ''));
-export function SettingsHost({ who }: { who: Who | null }) {
-  barNow = useShell().kind;
-  const [open, setOpen] = useState<{ part: SectionId | null } | null>(null);
-  useEffect(() => {
-    const show = (e: Event) => setOpen({ part: (e as CustomEvent<SectionId | null>).detail });
-    addEventListener(OPEN, show);
-    return () => removeEventListener(OPEN, show);
-  }, []);
-  return open ? <SettingsCard who={who} part={open.part} onClose={() => setOpen(null)} /> : null;
-}
-function SettingsCard({ who, part, onClose }: { who: Who | null; part: SectionId | null; onClose: () => void }) {
+export function SettingsCard({ who, part, onClose }: { who: Who | null; part: SectionId | null; onClose: () => void }) {
   const list = SECTIONS.filter(x => x.show(who));
   const [cur, setCur] = useState<SectionId | undefined>(part && list.some(x => x.id === part) ? part : list[0]?.id);
   const down = useRef(false);
@@ -1439,6 +1469,9 @@ function ThisScreen() {
   const fit = useBoardFit();
   const lang = useLanguage();
   const mini = useMinimalPref();
+  const myCols = useMyCols();
+  const extras = useLive<{ notes?: BoardNotes }>('api/extras', ['extras']).data;
+  const monthCol = myCols.data?.month || boardCol(extras?.notes, 'month'); // this screen's, else the board's
   return (
     <Card title="This screen" id="thisScreen">
       {shell.kind === 'cork' && (
@@ -1589,6 +1622,20 @@ function ThisScreen() {
         onChange={v => void setMinimal({ start: v }, mini)}
       />
       <h4>The board on this screen</h4>
+      <label className="check">
+        <input
+          id="justMonth"
+          type="checkbox"
+          checked={!!extras && !monthCol.on}
+          // the month's Notes column off on this screen; unticked, it's the board's again
+          onChange={e => {
+            const col = e.target.checked ? { on: false, pages: monthCol.pages } : null;
+            myCols.set({ week: null, ...myCols.data, month: col });
+            void setMyCol('month', col).then(myCols.set);
+          }}
+        />
+        <span className="t">Just the month: no Notes column beside it on this screen</span>
+      </label>
       <label className="check">
         <input
           id="fillBox2"
