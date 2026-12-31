@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Tests | Browser | languages.spec.ts
 ===============================================================================
- Version:   1.7.0
+ Version:   1.7.1
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-21
- Updated:   2026-12-23
+ Updated:   2026-12-31
 
  Purpose:
      The board in Spanish: a screen picks its language (⚙️ Settings → This
@@ -34,6 +34,9 @@
 
  1.7.0     2026-12-23   joshua    😄 The joke of the day, in Spanish.
                         claude
+
+ 1.7.1     2026-12-31   joshua    The Spanish question of the day can start
+                        claude    with "Si…, ¿…?", so its ¿ can be anywhere.
 ===============================================================================
 */
 
@@ -171,7 +174,7 @@ test('😄 the joke or question of the day: in the Notes column, in the screen�
     expect(en).toMatch(/\?$/);
     await setLang(f, 'es');
     await expect(slot).toContainText('Para divertirse');
-    await expect(slot.locator('.jq')).toHaveText(/^(❓ )?¿/); // (a Spanish one, never the English one put through the dictionary)
+    await expect(slot.locator('.jq')).toHaveText(/¿/); // (a Spanish one, never the English one put through the dictionary; "Si…, ¿…?" has it mid-way)
     await setLang(f, null);
     expect(f.errors).toEqual([]);
   } finally {
