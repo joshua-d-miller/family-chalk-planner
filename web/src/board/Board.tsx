@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | Board | Board.tsx
 ===============================================================================
- Version:   1.7.0
+ Version:   1.7.1
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-07
- Updated:   2026-12-24
+ Updated:   2027-01-01
 
  Purpose:
      The board: the month, the art on it, and the right-hand column, on
@@ -221,6 +221,9 @@
                                   the screen starts.
  1.7.0     2026-12-26   joshua    A tap in the page's first moment isn't a
                         claude    double tap.
+
+ 1.7.1     2027-01-01   joshua    A phone's month shows its events as dots.
+                        claude
 ===============================================================================
 */
 
@@ -1386,6 +1389,7 @@ export function Board({
               data={m}
               height={monthH}
               wide={!notesOn || mini.on}
+              dots={mini.phone && !week}
               evScale={EV_SCALE[tv.evS] ?? 1}
               handGrid={tv.grid === 'hand' ? { color: tv.lineC, res } : undefined}
               bins={extras?.bins || null}

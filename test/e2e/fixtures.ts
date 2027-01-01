@@ -2,9 +2,9 @@
 ===============================================================================
  Family Chalk Planner | Tests | Browser | fixtures.ts
 ===============================================================================
- Version:   1.5.0
+ Version:   1.7.1
  Author:    Joshua D. Miller, Claude
- Updated:   2026-12-05
+ Updated:   2027-01-01
 
  Purpose:
      A real board for the browser tests: the server with a fake calendar,
@@ -54,6 +54,9 @@
                         claude    (school lunch).
                                   The boards take more requests a minute:
                                   every tablet shares one sign-in.
+
+ 1.7.1     2027-01-01   joshua    menuStyle waits for the menu's button (a page
+                        claude    just reloaded hasn't drawn it yet).
 ===============================================================================
 */
 
@@ -368,6 +371,7 @@ const expect = base.expect;
 // The cork, the ☰ button on the right or left, or the ✏️ beside it: from   //
 // the ☰ menu's This screen… (opening the menu first if it isn't open).     //
 async function menuStyle(page: Page, v: 'cork' | 'right' | 'left' | 'draw') {
+  await page.locator('#menuPanel, #menuFab, #menuBtn').first().waitFor({ state: 'attached' }); // (a page just loaded)
   if (!(await page.locator('#menuPanel').count()))
     await ((await page.locator('#menuFab').count()) ? page.locator('#menuFab') : page.locator('#menuBtn')).click();
   await page.locator('#thisScreenBtn').click();

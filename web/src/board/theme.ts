@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | Board | theme.ts
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.1
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-07
- Updated:   2026-12-13
+ Updated:   2027-01-01
 
  Purpose:
      The board's style ("theme"): a preset plus the family's tweaks
@@ -46,6 +46,9 @@
 
  1.6.0    2026-12-13   colby     The month's event sizes (Colby Way's).
                         joshua
+                        claude
+
+ 1.7.1     2027-01-01   joshua    The colors of a phone's event dots.
                         claude
 ===============================================================================
 */
@@ -322,10 +325,11 @@ export function themeCss(v0: ThemeVals, bg: number) {
     `${S}.day.todaybg{background:${rgba(v.todayC, 0.16)}}`,
     `${S}.weekdays div{${F('wkF', 17)}color:${v.wkC}}`,
     `${S}.day .ev{${F('evF', 13 * evScale, true)}color:${v.evC}}`,
+    `${S}.evdots{color:${v.evC}}`,
     `${S}.bar span{${F('evF', 13 * evScale)}}`,
     ...(evScale !== 1 ? [`${S}.day .more{font-size:${Math.round(12 * evScale * 10) / 10}px}`] : []),
-    `${S}.day .ev.allday{color:${v.alldayC}}`,
-    `${S}.day .ev.holiday{color:${v.holC}}`,
+    `${S}.day .ev.allday,${S}.evdots .allday{color:${v.alldayC}}`,
+    `${S}.day .ev.holiday,${S}.evdots .holiday{color:${v.holC}}`,
     `${S}.notes h2{${F('headF', 40)}color:${v.notesC}}`,
     `${S}.mh{${F('headF', 26)}color:${v.mealsC}}`,
     `${S}.meals .mh{${F('headF', 32)}}`,

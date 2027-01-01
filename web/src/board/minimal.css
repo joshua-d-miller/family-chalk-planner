@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | Board | minimal.css
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.1
  Author:    Joshua D. Miller, Claude
  Created:   2026-12-15
- Updated:   2026-12-15
+ Updated:   2027-01-01
 
  Purpose:
      ▤ Minimal (an idea from Jon Schiavi), in the board's own chalk: the
@@ -20,6 +20,9 @@
  -------   ----------   -------   --------------------------------------------
  1.6.0    2026-12-15   joshua    New file.
                         claude
+
+ 1.7.1     2027-01-01   joshua    A phone's month: each day's number, with a
+                        claude    dot under it for each event.
 ===============================================================================
 */
 
@@ -204,6 +207,40 @@ html[data-minimal='phone'] .slate.mini {
 .mswitch .seg.on {
   border-color: var(--gold);
   color: var(--gold);
+}
+/* a phone's month: the number on its own, a dot under it for each event */
+html[data-minimal='phone'] .slate .day:has(> .evdots) {
+  align-items: center;
+  padding: 0;
+}
+html[data-minimal='phone'] .slate .day:has(> .evdots) .num {
+  position: static;
+  flex: none;
+  height: 22px;
+  border: 0;
+}
+html[data-minimal='phone'] .slate .week:has(.evdots) .ringAt {
+  margin: -2.5px 0 0 calc(-100% / 14 + 16px); /* (from the day's corner to round its number) */
+  transform: scale(0.72);
+}
+.evdots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+  padding: 0 4px;
+}
+.evdots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.evdots svg {
+  width: 9px;
+  height: 10px;
+  color: var(--green);
 }
 .agenda {
   flex: 1;

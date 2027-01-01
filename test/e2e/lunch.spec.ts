@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Tests | e2e/lunch.spec.ts
 ===============================================================================
- Version:   1.5.0
+ Version:   1.7.1
  Author:    Joshua D. Miller, Claude
  Created:   2026-12-05
- Updated:   2026-12-05
+ Updated:   2027-01-01
 
  Purpose:
      School lunch on the screens: a PDF menu added in ⚙️ Settings (from a
@@ -21,6 +21,9 @@
  -------   ----------   -------   --------------------------------------------
  1.5.0    2026-12-05   joshua    New file.
                         claude
+
+ 1.7.1     2027-01-01   joshua    The day read is never today, which the other
+                        claude    tests fill with events.
 ===============================================================================
 */
 
@@ -59,7 +62,8 @@ test('a PDF menu added in Settings: on its days, in the day list and on 🍎 Sch
   await expect(card.locator('.lunchstate').first()).toContainText('✓', { timeout: 90_000 });
 
   await t.goto(board.url + '/edit');
-  const day = t.locator(`.day[data-date="${ym}-01"]`);
+  // (not today, which the other tests fill with events: the menu has the 1st and the 8th)
+  const day = t.locator(`.day[data-date="${ym}-${thisMonth().day === 1 ? '08' : '01'}"]`);
   await expect(day).toContainText('🍽️ Walking Taco · Cheese Quesadilla');
   await day.click();
   await expect(t.locator('#dayView .lunchbox')).toContainText('Apple Slices');

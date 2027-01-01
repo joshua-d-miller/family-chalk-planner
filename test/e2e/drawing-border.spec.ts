@@ -2,9 +2,9 @@
 ===============================================================================
  Family Chalk Planner | Tests | Browser | drawing-border.spec.ts
 ===============================================================================
- Version:   1.7.0
+ Version:   1.7.1
  Author:    Joshua D. Miller, Colby Way, Claude
- Updated:   2026-12-23
+ Updated:   2027-01-01
 
  Purpose:
      Drawing on the board, and a holiday border that moves the art onto
@@ -39,6 +39,10 @@
 
  1.7.0     2026-12-23   joshua    🎀 The board decorating itself.
                         claude
+
+ 1.7.1     2027-01-01   joshua    A picture is dragged to another day, and
+                        claude    made bigger by its corner. The birthday
+                                  border is tested on a holiday too.
 ===============================================================================
 */
 
@@ -86,6 +90,35 @@ test('draw a chalk line, undo it, and draw again; it is saved for the month', as
   expect(stroke.p.length).toBeGreaterThan(6);
   await page.locator('#drawBtn').click(); // Done drawing
   await expect(page.locator('body')).not.toHaveClass(/drawing/);
+  expect(page.errors).toEqual([]);
+});
+
+test('a picture is dragged to another day and made bigger by its corner; it is saved there', async ({ as, board }) => {
+  const page = await as('tablet');
+  const ym = await shownYm(page);
+  await board.admin.post('/api/art/clear', { ym });
+  await board.admin.post('/api/art/bulk', {
+    ym,
+    items: [{ k: 'g', x: 300, y: 300, w: 100, h: 100, src: '/api/clip/dd-snowman.svg', mode: 'still' }]
+  });
+  const drag = async (from, to) => {
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.mouse.move(to.x, to.y, { steps: 8 });
+  };
+  await page.locator('#drawBtn').click();
+  await page.locator('#selectBtn').click();
+  const pic = page.locator('.gifLayer img[src*="dd-snowman"]');
+  const before = (await pic.boundingBox())!;
+  await drag(await onScreen(page, 300, 300), await onScreen(page, 500, 400));
+  await expect.poll(async () => (await pic.boundingBox())!.x).toBeGreaterThan(before.x + 50); // follows the finger
+  await page.mouse.up();
+  await expect.poll(async () => (await art(board, ym))[0].x).toBeGreaterThan(480);
+  const g = (await page.getByLabel('Drag to resize').boundingBox())!;
+  await drag({ x: g.x + g.width / 2, y: g.y + g.height / 2 }, { x: g.x + 60, y: g.y + 60 });
+  await page.mouse.up();
+  await expect.poll(async () => (await art(board, ym))[0].w).toBeGreaterThan(130);
+  await board.admin.post('/api/art/clear', { ym });
   expect(page.errors).toEqual([]);
 });
 
@@ -262,6 +295,10 @@ test('🎀 the board decorates itself: a birthday’s border and pictures, its o
     (await (await board.admin.api('/api/meta?ym=' + ym)).json()) as { artPad?: number; border?: unknown };
   const pad = (await meta()).artPad;
   const ev = await (await board.admin.post('/api/events', { title: 'Theo’s birthday', date, allDay: true })).json();
+  // a holiday that's today (New Year's Day) goes up before a birthday: taken down first
+  const { events } = await (await board.admin.api('/api/month?ym=' + ym)).json();
+  for (const e of events.filter(e => e.holiday && e.start === date))
+    await board.admin.post('/api/decorate/down', { key: `${e.title}|${date}` });
   await board.admin.post('/api/decorate', { on: true, birthdays: true });
   try {
     const wall = await as('wall');

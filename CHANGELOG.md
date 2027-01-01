@@ -4,6 +4,13 @@ What changed in each release. `deploy/update.sh` installs the newest release; th
 one also appear on the GitHub Releases page. Versions follow [semantic versioning](https://semver.org/)
 (while below 1.0, a new minor version can change how things work).
 
+## 1.7.1 — Moving pictures again
+- **Fixed: pictures, drawings and words can be dragged again.** Since 1.7.0, dragging something to another day, or
+  dragging its corner to resize it or its handle to turn it, did nothing.
+- **Better: the month on a phone.** A day there is too small for words, so each event is a dot in its color (and a
+  small can on trash day); tap the day to read them. The rows are all the same height, and the month's name no longer
+  runs into List | Month.
+
 ## 1.7.0 — Sharing the load
 - **New: Home Assistant from any install.** A board in Docker or installed by hand connects to Home Assistant with
   its address and a long-lived token (admin console → ⚙️ Board → 🏠 Home Assistant): its calendars, to-do lists,

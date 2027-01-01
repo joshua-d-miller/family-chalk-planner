@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Tests | Browser | minimal.spec.ts
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.1
  Author:    Joshua D. Miller, Claude
  Created:   2026-12-15
- Updated:   2026-12-15
+ Updated:   2027-01-01
 
  Purpose:
      ▤ Minimal (an idea from Jon Schiavi): a small tablet standing up and
@@ -18,6 +18,9 @@
  -------   ----------   -------   --------------------------------------------
  1.6.0    2026-12-15   joshua    New file.
                         claude
+
+ 1.7.1     2027-01-01   joshua    A phone's month: dots, rows the same height,
+                        claude    and a tap opens the day.
 ===============================================================================
 */
 
@@ -98,8 +101,10 @@ test('▤ Minimal on a small tablet: the chalk month, today under it, a chore ti
 });
 
 test('▤ Minimal on a phone by itself: the List of the days ahead, then the month', async ({ as, board }) => {
-  const { date } = thisMonth();
+  const { date, ym } = thisMonth();
   await board.admin.post('/api/events', { title: 'Piano', date, allDay: false, time: '16:00', minutes: 30 });
+  // (a big title, as one picked in 🎨 Style)
+  await board.admin.post('/api/meta', { ym, title: { f: 7, c: '#9CC9E6', o: '#FFFFFF', z: 90, l: 'sticker' } });
   const page = await as('phone', { path: '/edit' });
   await expect(page.locator('html')).toHaveAttribute('data-minimal', 'phone');
   const list = page.locator('#agenda');
@@ -109,5 +114,19 @@ test('▤ Minimal on a phone by itself: the List of the days ahead, then the mon
   await page.locator('#mswitch-month').click();
   await expect(page.locator('#grid')).toBeVisible();
   await expect(list).toHaveCount(0);
+  // a day is too small for words there: a dot for each event, and its card on a tap
+  const day = page.locator(`#grid [data-date="${date}"]`);
+  await expect(day.locator('.evdots i')).not.toHaveCount(0);
+  await expect(page.locator('#grid .ev')).toHaveCount(0);
+  // the days are all the same height, and the month's name is clear of List | Month
+  const tall = await page.locator('#grid .week').evaluateAll(l => l.map(e => e.getBoundingClientRect().height));
+  expect(Math.max(...tall) - Math.min(...tall)).toBeLessThan(2);
+  const sw = (await page.locator('.mswitch').boundingBox())!;
+  const name = (await page.locator('#monthName .mn').boundingBox())!;
+  expect(name.y).toBeGreaterThanOrEqual(sw.y + sw.height - 1);
+  await page.screenshot({ path: test.info().outputPath('phone-month.png') });
+  await day.click();
+  await expect(page.locator('.daylist')).toContainText('Piano');
+  await board.admin.post('/api/meta', { ym, title: null });
   expect(page.errors).toEqual([]);
 });
