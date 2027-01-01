@@ -1,0 +1,2 @@
+var e=[`kiosk`,`hide_header`,`hide_sidebar`];function t(t,n){let[r,i=``]=n.split(/\?(.*)/s),a=new URLSearchParams(i),o=[i,e.some(e=>a.has(e))?``:`kiosk`].filter(Boolean).join(`&`);return t.url+r+(o?`?`+o:``)}export{t};
+//# sourceMappingURL=hapage-C-clDxGP.js.map
