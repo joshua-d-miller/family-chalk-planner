@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | Drawing | useArt.ts
 ===============================================================================
- Version:   0.14.1
+ Version:   1.7.1
  Author:    Joshua D. Miller, Claude
  Created:   2026-11-07
- Updated:   2026-11-08
+ Updated:   2027-01-01
 
  Purpose:
      The month's art as this tablet changes it: shown at once, saved to
@@ -26,6 +26,9 @@
 
  0.14.1    2026-11-08   joshua    Art the board refuses comes off again, with
                         claude    Couldn't add that.
+
+ 1.7.1     2027-01-01   joshua    A picture follows the finger or Pencil again
+                        claude    when it's moved, resized or turned.
 ===============================================================================
 */
 
@@ -163,10 +166,13 @@ export function useArt(
     [ym]
   );
   // shown while dragging, saved by update() at the end
-  const preview = useCallback((list: ArtItem[]) => {
-    const m = byId(list);
-    set(now.current.map(x => (m.has(x.id) ? m.get(x.id)! : x)));
-  }, []);
+  const preview = useCallback(
+    (list: ArtItem[]) => {
+      const m = byId(list);
+      set(now.current.map(x => (m.has(x.id) ? m.get(x.id)! : x)));
+    },
+    [ym]
+  ); // (each month has its own live.set)
   const apply = (a: Action, back: boolean) => {
     if (a.t === 'upd') return doUpdate(back ? a.before : a.after);
     return (a.t === 'add') === back ? doDelete(a.items) : doRestore(a.items);
