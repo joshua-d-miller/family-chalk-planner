@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | Board | Title.tsx
 ===============================================================================
- Version:   1.4.0
+ Version:   1.7.1
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-07
- Updated:   2026-11-28
+ Updated:   2027-01-01
 
  Purpose:
      The month's name above the calendar, in the month's own style (font,
@@ -39,6 +39,9 @@
  1.4.0     2026-11-28   joshua    Measured again once its own font is here
                         claude    (WebKit sometimes left an extra-large title
                                   too big and too high).
+
+ 1.7.1     2027-01-01   joshua    The title stays clear of List | Month on a
+                        claude    phone.
 ===============================================================================
 */
 
@@ -124,9 +127,14 @@ export function Title({
       g = ink(z);
     }
     // where the line box sits on the slate (offsetTop is in board pixels, whatever the screen's scale)
-    let top0 = 0;
-    for (let n: HTMLElement | null = mn; n && !n.classList.contains('slate'); n = n.offsetParent as HTMLElement | null)
-      top0 += n.offsetTop;
+    const fromTop = (el: HTMLElement | null) => {
+      let y = 0;
+      for (let n = el; n && !n.classList.contains('slate'); n = n.offsetParent as HTMLElement | null) y += n.offsetTop;
+      return y;
+    };
+    let top0 = fromTop(mn);
+    // a phone's List | Month is above the title: TOP and BOTTOM are for a title row at the slate's top (8 down)
+    top0 -= Math.max(0, fromTop(mn.closest('.titlerow')) - 8);
     top0 -= parseFloat(mn.style.top) || 0; // without the nudge already applied
     const lineH = mn.offsetHeight;
     const base = top0 + (lineH - (g.fa + g.fd)) / 2 + g.fa;

@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Screens | Board | Month.tsx
 ===============================================================================
- Version:   1.7.0
+ Version:   1.7.1
  Author:    Joshua D. Miller, Colby Way, Claude
  Created:   2026-11-07
- Updated:   2026-12-23
+ Updated:   2027-01-01
 
  Purpose:
      The month: its name, the weekdays, and a box per day with its events,
@@ -101,9 +101,13 @@
  1.7.0     2026-12-23   joshua    🙋 The face of whoever is taking an event;
                         claude    ⚠️ a clash; 🎀 the board's own pictures on
                                   a holiday.
+
+ 1.7.1     2027-01-01   joshua    A phone's month: a dot for each event, and
+                        claude    short weekday names.
 ===============================================================================
 */
 
+import { locale } from '../../../shared/i18n.ts';
 import { ClashMark, FaceDot } from './Taking.tsx';
 import type { Face } from './Taking.tsx';
 import { useLayoutEffect, useRef } from 'react';
@@ -273,7 +277,8 @@ export function Month({
   handGrid,
   faceOf,
   clashOf,
-  decor
+  decor,
+  dots = false
 }: {
   data: MonthData;
   bins: Bins | null;
@@ -293,6 +298,7 @@ export function Month({
   handGrid?: { color: string; res: number }; // the grid drawn by hand in chalk (🎨 Board style → Chalk)
   faceOf?: (ev: BoardEvent) => Face | null; // 🙋 whoever is taking it (Taking.tsx)
   clashOf?: (ev: BoardEvent) => boolean; // ⚠️ one person's two at once
+  dots?: boolean; // a phone: a day is too small for words, so each event is a dot in its color
   decor?: { date: string; pictures: string[] } | null; // 🎀 the board's own pictures on a holiday (lib/decorate.ts)
 }) {
   const g = data.grid;
@@ -319,7 +325,7 @@ export function Month({
     const lanes: [number, number][][] = [];
     const dayLanes = [0, 0, 0, 0, 0, 0, 0];
     const bars: ReactNode[] = [];
-    for (const e of multi) {
+    for (const e of dots ? [] : multi) {
       if (e.end < weekStart || e.start > weekEnd) continue;
       const s = e.start < weekStart ? weekStart : e.start;
       const t = e.end > weekEnd ? weekEnd : e.end;
@@ -384,6 +390,33 @@ export function Month({
       }
       if (!show && list.length) show = 1;
       let topY = 0;
+      if (dots) {
+        const all = data.events.filter(e => e.start <= ds && ds <= e.end);
+        days.push(
+          <button
+            key={ds}
+            type="button"
+            className={'day' + (inMonth ? '' : ' other') + (isToday ? filled : '')}
+            style={{ gridColumn: d + 1 }}
+            data-date={ds}
+            aria-label={ds}
+            onClick={onDay && (() => onDay(ds))}
+          >
+            <div className="num">{Number(ds.slice(8))}</div>
+            <div className="evdots">
+              {b.length > 0 && <Trash />}
+              {all.slice(0, 8).map((ev, i) => (
+                <i
+                  key={i}
+                  className={ev.holiday ? 'holiday' : ev.allDay ? 'allday' : ''}
+                  style={{ color: color(ev) }}
+                />
+              ))}
+            </div>
+          </button>
+        );
+        continue;
+      }
       days.push(
         <button
           key={ds}
@@ -501,7 +534,13 @@ export function Month({
       >
         <div className="weekdays">
           {Array.from({ length: 7 }, (_, i) => (
-            <div key={i}>{WEEKDAYS[(i + ws) % 7]}</div>
+            <div key={i}>
+              {dots
+                ? new Date(Date.UTC(2023, 0, 1 + ((i + ws) % 7))) // (1 January 2023 was a Sunday)
+                    .toLocaleDateString(locale() || 'en-US', { weekday: 'short', timeZone: 'UTC' })
+                    .toUpperCase()
+                : WEEKDAYS[(i + ws) % 7]}
+            </div>
           ))}
         </div>
         <div
