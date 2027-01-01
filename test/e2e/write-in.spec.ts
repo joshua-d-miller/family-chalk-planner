@@ -2,9 +2,9 @@
 ===============================================================================
  Family Chalk Planner | Tests | Browser | write-in.spec.ts
 ===============================================================================
- Version:   1.7.0
+ Version:   1.7.1
  Author:    Joshua D. Miller, Claude
- Updated:   2026-12-24
+ Updated:   2027-01-01
 
  Purpose:
      Writing in the month like a paper planner: turn on ✍️ Write in, tap a
@@ -24,6 +24,9 @@
  1.7.0     2026-12-24   joshua    What was written is looked for on the board's
                         claude    month, not in today's square (full from other
                                   tests some days).
+
+ 1.7.1     2027-01-01   joshua    The pen line across days stays in one week,
+                        claude    whatever day the month starts on.
 ===============================================================================
 */
 
@@ -106,7 +109,9 @@ test('a pen line through an event cancels it (after asking); a line across days 
 }) => {
   const page = await as('tablet');
   const { ym } = thisMonth();
-  const [a, c] = [ym + '-09', ym + '-11'];
+  // the second week's Wednesday and Friday: in one row, whatever day the month starts on
+  const wed = 8 + ((3 - new Date(`${ym}-08T12:00:00Z`).getUTCDay() + 7) % 7);
+  const [a, c] = [wed, wed + 2].map(n => `${ym}-${String(n).padStart(2, '0')}`);
   await board.admin.post('/api/events', { title: 'Dentist', date: a, allDay: false, time: '10:00', minutes: 30 });
   await page.reload();
   await page.locator('#writeBtn').click();
@@ -131,12 +136,12 @@ test('a pen line through an event cancels it (after asking); a line across days 
   await line({ x: d1.x + 10, y: d1.y + d1.height - 12 }, { x: d3.x + d3.width - 10, y: d3.y + d3.height - 12 });
   const box = page.getByLabel(`Write an event on ${a}`);
   await expect(box).toBeFocused();
-  await box.fill('Grandma visits');
+  await box.fill('Camping trip');
   await expect(page.locator('.writein .wthrough')).toBeVisible();
   await box.press('Enter');
-  await expect(page.locator('#grid .bar', { hasText: 'Grandma visits' })).toBeVisible();
+  await expect(page.locator('#grid .bar', { hasText: 'Camping trip' })).toBeVisible();
   const evs = (await (await board.admin.api('/api/month?ym=' + ym)).json()).events;
-  const g = evs.find(e => e.title === 'Grandma visits');
+  const g = evs.find(e => e.title === 'Camping trip');
   expect([g.start, g.end]).toEqual([a, c]);
   expect(page.errors).toEqual([]);
 });

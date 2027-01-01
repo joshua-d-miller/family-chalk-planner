@@ -41,7 +41,8 @@
                         claude
 
  1.7.1     2027-01-01   joshua    A picture is dragged to another day, and
-                        claude    made bigger by its corner.
+                        claude    made bigger by its corner. The birthday
+                                  border is tested on a holiday too.
 ===============================================================================
 */
 
@@ -294,6 +295,10 @@ test('🎀 the board decorates itself: a birthday’s border and pictures, its o
     (await (await board.admin.api('/api/meta?ym=' + ym)).json()) as { artPad?: number; border?: unknown };
   const pad = (await meta()).artPad;
   const ev = await (await board.admin.post('/api/events', { title: 'Theo’s birthday', date, allDay: true })).json();
+  // a holiday that's today (New Year's Day) goes up before a birthday: taken down first
+  const { events } = await (await board.admin.api('/api/month?ym=' + ym)).json();
+  for (const e of events.filter(e => e.holiday && e.start === date))
+    await board.admin.post('/api/decorate/down', { key: `${e.title}|${date}` });
   await board.admin.post('/api/decorate', { on: true, birthdays: true });
   try {
     const wall = await as('wall');

@@ -2,10 +2,10 @@
 ===============================================================================
  Family Chalk Planner | Tests | planner.spec.ts
 ===============================================================================
- Version:   1.6.0
+ Version:   1.7.1
  Author:    Joshua D. Miller, Claude
  Created:   2026-12-15
- Updated:   2026-12-15
+ Updated:   2027-01-01
 
  Purpose:
      The planner extras in a real browser: the month's 📝 notes in the
@@ -26,6 +26,9 @@
 
  1.6.0    2026-12-15   joshua    Home Assistant alerts in the Notes column.
                         claude
+
+ 1.7.1     2027-01-01   joshua    A sticker is put down once the board is ready
+                        claude    for it.
 ===============================================================================
 */
 
@@ -138,6 +141,7 @@ test('a sticker put on a day can become that day’s event, through Write in', a
   await fam.waitForTimeout(400); // (the sheet opening)
   await fl.locator('#pack-summer').click();
   await fl.locator('.ptile .ctile img[src*="/api/clip/dd-summer-sailboat."]').first().click();
+  await expect(fam.locator('.drawLayer.tool-place')).toBeVisible(); // (ready to put it down)
   const cell = (await fam.locator(`#grid [data-date="${target}"]`).boundingBox())!;
   await fam.mouse.click(cell.x + cell.width / 2, cell.y + cell.height / 2);
   await fam.locator('#stuckEvent').click();
