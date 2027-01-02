@@ -34,6 +34,7 @@
 import type { Ctx } from './access.ts';
 import { PAIR_TTL, KEEP, C } from './access.ts';
 import { describe, parseCookies } from './http.ts';
+import { baseFor } from './ingress.ts';
 import { fmtCode, normCode, randCode, randomKey, rid, sha } from './secrets.ts';
 
 // ::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::: //
@@ -58,7 +59,7 @@ export function registerScreens({ app, q, broadcast, audit, cookie, clear, devic
     const code = randCode(8);
     const secret = rid(24);
     q.pAdd(rid(6), sha('pair:' + code), sha(secret), Date.now(), describe(req.get('user-agent')), req.ip || '');
-    cookie(req, res, C.pair, secret, PAIR_TTL, { path: '/api/pair', same: 'Strict' });
+    cookie(req, res, C.pair, secret, PAIR_TTL, { path: baseFor(req) + 'api/pair', same: 'Strict' });
     broadcast('devices', {});
     audit(req, 'screen.waiting', { target: describe(req.get('user-agent')), detail: 'showing a pairing code' });
     res.json({ code: fmtCode(code), expires: Date.now() + PAIR_TTL });

@@ -83,5 +83,13 @@ export function ingressFromElsewhere(req: ReqLike): string | null {
   return from === proxyAddress() ? null : from || 'unknown';
 }
 
-// the <base> for a page: the ingress path inside Home Assistant, else the root
-export const baseFor = (req: ReqLike) => (ingressPath(req) || '') + '/';
+// optional subpath (e.g. BASE_PATH=/planner) when served behind a path-based reverse proxy
+export const basePath = () => {
+  const raw = (process.env.BASE_PATH || '').trim().replace(/\/+$/, '');
+  if (!raw || raw === '/') return '';
+  const norm = raw.startsWith('/') ? raw : '/' + raw;
+  return /^\/[A-Za-z0-9._\-/]+$/.test(norm) ? norm : '';
+};
+
+// the <base> for a page: the ingress path inside Home Assistant, else BASE_PATH, else the root
+export const baseFor = (req: ReqLike) => (ingressPath(req) || basePath()) + '/';
